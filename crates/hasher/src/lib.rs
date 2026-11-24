@@ -3,6 +3,7 @@
 
 use std::{fmt, io};
 
+mod md5;
 mod sha256;
 mod sha512;
 
@@ -13,6 +14,7 @@ pub enum Algorithm {
     #[default]
     Sha256,
     Sha512,
+    Md5,
 }
 
 /// The input exceeds the algorithm's maximum message length.
@@ -65,6 +67,7 @@ pub struct Hasher {
 enum State {
     Sha256(sha256::Sha256),
     Sha512(sha512::Sha512),
+    Md5(md5::Md5),
 }
 
 impl Hasher {
@@ -72,6 +75,7 @@ impl Hasher {
         let state = match algorithm {
             Algorithm::Sha256 => State::Sha256(sha256::Sha256::new()),
             Algorithm::Sha512 => State::Sha512(sha512::Sha512::new()),
+            Algorithm::Md5 => State::Md5(md5::Md5::new()),
         };
         Self { state }
     }
@@ -81,6 +85,7 @@ impl Hasher {
         match &mut self.state {
             State::Sha256(state) => state.update(bytes),
             State::Sha512(state) => state.update(bytes),
+            State::Md5(state) => state.update(bytes),
         }
     }
 
@@ -93,6 +98,10 @@ impl Hasher {
             },
             State::Sha512(state) => Digest {
                 algorithm: Algorithm::Sha512,
+                bytes: state.finalize().to_vec(),
+            },
+            State::Md5(state) => Digest {
+                algorithm: Algorithm::Md5,
                 bytes: state.finalize().to_vec(),
             },
         }

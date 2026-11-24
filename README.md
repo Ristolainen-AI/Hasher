@@ -1,6 +1,6 @@
 # Hasher
 
-Hasher is an MIT-licensed Rust library and command-line tool for computing hashes and checksums. The supported algorithms are SHA-256 and SHA-512. Its implementation follows the public specification and uses only the Rust standard library.
+Hasher is an MIT-licensed Rust library and command-line tool for computing hashes and checksums. The supported algorithms are SHA-256, SHA-512, and MD5. Its implementation follows the public specification and uses only the Rust standard library.
 
 ## Build and run
 
@@ -13,7 +13,7 @@ cargo run --locked -p hasher-cli -- --algorithm sha256 first.bin second.bin
 printf abc | cargo run --locked -p hasher-cli -- -
 ```
 
-The library entry points are `hasher::hash_bytes`, `hasher::hash_reader`, and `hasher::Hasher` for incremental updates. The CLI defaults to SHA-256 and reads stdin when no files are supplied. Select SHA-512 with `--algorithm sha512` (or `sha-512`). Each successful input produces one line of lowercase hex, two spaces, and the input label. Backslashes are doubled and bytes outside printable ASCII use `\\xNN` escapes over the platform's Rust OS-string encoding. Read failures go to stderr and produce exit status 1 even if later inputs succeed. Argument errors produce status 2.
+The library entry points are `hasher::hash_bytes`, `hasher::hash_reader`, and `hasher::Hasher` for incremental updates. The CLI defaults to SHA-256 and reads stdin when no files are supplied. Select SHA-512 with `--algorithm sha512` (or `sha-512`), or MD5 with `--algorithm md5` for legacy checksum compatibility. Each successful input produces one line of lowercase hex, two spaces, and the input label. Backslashes are doubled and bytes outside printable ASCII use `\\xNN` escapes over the platform's Rust OS-string encoding. Read failures go to stderr and produce exit status 1 even if later inputs succeed. Argument errors produce status 2.
 
 ## Test and lint
 
@@ -39,4 +39,4 @@ The order below estimates how often users of a general-purpose hashing tool will
 | 10 | **SHA3-256** | SQLite’s `.sha3sum` command uses SHA3-256 by default to hash database content. This gives the crate a concrete use case for its first SHA-3 variant. [SQLite CLI](https://www.sqlite.org/cli.html#cryptographic_hashes_of_database_content) |
 | 11 | **BLAKE3** | The `b3sum` tool provides a reference for parallel file hashing and digest verification. Start with its default 32-byte output. [Official b3sum CLI](https://github.com/BLAKE3-team/BLAKE3/blob/master/b3sum/README.md) |
 
-Algorithm guides are in [docs/](docs/), including [SHA-256](docs/sha256.md) and [SHA-512](docs/sha512.md).
+Algorithm guides are in [docs/](docs/), including [SHA-256](docs/sha256.md) and [SHA-512](docs/sha512.md), and [MD5](docs/md5.md).

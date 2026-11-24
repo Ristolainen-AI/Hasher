@@ -9,6 +9,7 @@ use std::{
 const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 const SHA512_ABC: &str = "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f";
 const EMPTY: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const MD5_ABC: &str = "900150983cd24fb0d6963f7d28e17f72";
 const ALL_BYTES: &str = "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880";
 
 struct Sandbox(PathBuf);
@@ -109,7 +110,10 @@ fn sha256_cli_rejects_invalid_arguments_before_hashing() {
     fs::write(sandbox.0.join("valid"), b"abc").unwrap();
     for (args, message) in [
         (&["valid", "-", "-"][..], "stdin may appear only once"),
-        (&["valid", "-a", "md5"][..], "unsupported algorithm: md5"),
+        (
+            &["valid", "-a", "blake3"][..],
+            "unsupported algorithm: blake3",
+        ),
         (
             &["valid", "-a"][..],
             "--algorithm requires a supported name",
@@ -164,5 +168,19 @@ fn sha512_is_available_for_stdin_and_files() {
             .output()
             .unwrap(),
         &format!("{SHA512_ABC}  abc\n"),
+    );
+}
+
+#[test]
+fn md5_is_available_for_stdin_and_files() {
+    let sandbox = Sandbox::new();
+    fs::write(sandbox.0.join("abc"), b"abc").unwrap();
+    assert_success(
+        sandbox.pipe(&["--algorithm", "md5"], b"abc"),
+        &format!("{MD5_ABC}  -\n"),
+    );
+    assert_success(
+        sandbox.cli().args(["-a", "md5", "abc"]).output().unwrap(),
+        &format!("{MD5_ABC}  abc\n"),
     );
 }
