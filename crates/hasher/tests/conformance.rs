@@ -301,3 +301,32 @@ fn sha1_vectors_padding_and_million_a() {
         );
     }
 }
+
+#[test]
+fn crc32_ieee_vectors_and_incremental_updates() {
+    let cases: &[(&[u8], &str)] = &[
+        (b"", "00000000"),
+        (b"123456789", "cbf43926"),
+        (b"The quick brown fox jumps over the lazy dog", "414fa339"),
+        (b"The quick brown fox jumps over the lazy dog.", "519025e9"),
+    ];
+    for (input, expected) in cases {
+        let digest = hash_bytes(Algorithm::Crc32, input).unwrap();
+        assert_eq!(digest.as_bytes().len(), 4);
+        assert_eq!(digest.to_hex(), *expected);
+        for split in 0..=input.len() {
+            let mut state = Hasher::new(Algorithm::Crc32);
+            state.update(&input[..split]).unwrap();
+            state.update(&input[split..]).unwrap();
+            assert_eq!(state.finalize().to_hex(), *expected);
+        }
+    }
+    let input = (0..32769).map(|i| (i % 251) as u8).collect::<Vec<_>>();
+    let expected = hash_bytes(Algorithm::Crc32, &input).unwrap();
+    for split in [1, 54, 55, 56, 57, 63, 64, 65, 127, 128, 129, 32767, 32768] {
+        let mut state = Hasher::new(Algorithm::Crc32);
+        state.update(&input[..split]).unwrap();
+        state.update(&input[split..]).unwrap();
+        assert_eq!(state.finalize(), expected, "split {split}");
+    }
+}

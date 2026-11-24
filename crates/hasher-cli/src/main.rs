@@ -9,7 +9,7 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "Usage: hasher [--algorithm sha256|sha512|md5|sha1] [--] [FILE ...]\n\
+const HELP: &str = "Usage: hasher [--algorithm sha256|sha512|md5|sha1|crc32] [--] [FILE ...]\n\
                     Hash files in argument order. Use - or omit FILE to read stdin.\n";
 
 enum Command {
@@ -37,6 +37,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, String> {
                 Some("sha512" | "sha-512") => Algorithm::Sha512,
                 Some("md5") => Algorithm::Md5,
                 Some("sha1" | "sha-1") => Algorithm::Sha1,
+                Some("crc32" | "crc-32") => Algorithm::Crc32,
                 Some(name) => {
                     return Err(format!(
                         "unsupported algorithm: {}",

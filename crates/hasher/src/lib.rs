@@ -3,6 +3,7 @@
 
 use std::{fmt, io};
 
+mod crc32;
 mod md5;
 mod sha1;
 mod sha256;
@@ -17,6 +18,7 @@ pub enum Algorithm {
     Sha512,
     Md5,
     Sha1,
+    Crc32,
 }
 
 /// The input exceeds the algorithm's maximum message length.
@@ -71,6 +73,7 @@ enum State {
     Sha512(sha512::Sha512),
     Md5(md5::Md5),
     Sha1(sha1::Sha1),
+    Crc32(crc32::Crc32),
 }
 
 impl Hasher {
@@ -80,6 +83,7 @@ impl Hasher {
             Algorithm::Sha512 => State::Sha512(sha512::Sha512::new()),
             Algorithm::Md5 => State::Md5(md5::Md5::new()),
             Algorithm::Sha1 => State::Sha1(sha1::Sha1::new()),
+            Algorithm::Crc32 => State::Crc32(crc32::Crc32::new()),
         };
         Self { state }
     }
@@ -91,6 +95,10 @@ impl Hasher {
             State::Sha512(state) => state.update(bytes),
             State::Md5(state) => state.update(bytes),
             State::Sha1(state) => state.update(bytes),
+            State::Crc32(state) => {
+                state.update(bytes);
+                Ok(())
+            }
         }
     }
 
@@ -112,6 +120,10 @@ impl Hasher {
             State::Sha1(state) => Digest {
                 algorithm: Algorithm::Sha1,
                 bytes: state.finalize().to_vec(),
+            },
+            State::Crc32(state) => Digest {
+                algorithm: Algorithm::Crc32,
+                bytes: state.finalize().to_be_bytes().to_vec(),
             },
         }
     }

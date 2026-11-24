@@ -199,3 +199,30 @@ fn sha1_is_available_for_stdin_and_files() {
         &format!("{SHA1_ABC}  abc\n"),
     );
 }
+
+#[test]
+fn crc32_is_available_for_stdin_and_files() {
+    let sandbox = Sandbox::new();
+    fs::write(sandbox.0.join("check"), b"123456789").unwrap();
+    assert_success(
+        sandbox.pipe(&["--algorithm", "crc32"], b"123456789"),
+        "cbf43926  -\n",
+    );
+    assert_success(
+        sandbox
+            .cli()
+            .args(["-a", "crc-32", "check"])
+            .output()
+            .unwrap(),
+        "cbf43926  check\n",
+    );
+    fs::write(sandbox.0.join("empty"), []).unwrap();
+    assert_success(
+        sandbox
+            .cli()
+            .args(["-a", "crc32", "empty"])
+            .output()
+            .unwrap(),
+        "00000000  empty\n",
+    );
+}
