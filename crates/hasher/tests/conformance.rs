@@ -277,27 +277,23 @@ fn sha1_vectors_padding_and_million_a() {
         hash_bytes(SHA1, &million).unwrap().to_hex(),
         "34aa973cd4c4daa4f61eeb2bdbad27316534016f"
     );
-    for len in [55, 56, 57, 63, 64, 65, 127, 128, 129] {
+    let padding_vectors: &[(usize, &str)] = &[
+        (55, "8ae2d46729cfe68ff927af5eec9c7d1b66d65ac2"),
+        (56, "636e2ec698dac903498e648bd2f3af641d3c88cb"),
+        (57, "7cb1330f35244b57437539253304ea78a6b7c443"),
+        (63, "6d942da0c4392b123528f2905c713a3ce28364bd"),
+        (64, "c6138d514ffa2135bfce0ed0b8fac65669917ec7"),
+        (65, "69bd728ad6e13cd76ff19751fde427b00e395746"),
+        (127, "89d7312a903f65cd2b3e34a975e55dbea9033353"),
+        (128, "e6434bc401f98603d7eda504790c98c67385d535"),
+        (129, "3352e41cc30b40ae80108970492b21014049e625"),
+    ];
+    for &(len, expected) in padding_vectors {
         let data = (0..len).map(|i| (i % 251) as u8).collect::<Vec<_>>();
-        let ours = hash_bytes(SHA1, &data).unwrap().to_hex();
-        let expected = std::process::Command::new("shasum")
-            .args(["-a", "1"])
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped())
-            .spawn()
-            .map(|mut c| {
-                use std::io::Write;
-                c.stdin.take().unwrap().write_all(&data).unwrap();
-                c.wait_with_output().unwrap()
-            })
-            .unwrap();
         assert_eq!(
-            ours,
-            String::from_utf8(expected.stdout)
-                .unwrap()
-                .split_whitespace()
-                .next()
-                .unwrap()
+            hash_bytes(SHA1, &data).unwrap().to_hex(),
+            expected,
+            "length {len}"
         );
     }
 }
