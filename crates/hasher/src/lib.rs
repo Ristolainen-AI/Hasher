@@ -4,6 +4,7 @@
 use std::{fmt, io};
 
 mod sha256;
+mod sha512;
 
 /// Algorithms supported by this version of Hasher.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -11,6 +12,7 @@ mod sha256;
 pub enum Algorithm {
     #[default]
     Sha256,
+    Sha512,
 }
 
 /// The input exceeds the algorithm's maximum message length.
@@ -29,7 +31,7 @@ impl std::error::Error for InputTooLong {}
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Digest {
     algorithm: Algorithm,
-    bytes: [u8; 32],
+    bytes: Vec<u8>,
 }
 
 impl Digest {
@@ -62,12 +64,14 @@ pub struct Hasher {
 
 enum State {
     Sha256(sha256::Sha256),
+    Sha512(sha512::Sha512),
 }
 
 impl Hasher {
     pub fn new(algorithm: Algorithm) -> Self {
         let state = match algorithm {
             Algorithm::Sha256 => State::Sha256(sha256::Sha256::new()),
+            Algorithm::Sha512 => State::Sha512(sha512::Sha512::new()),
         };
         Self { state }
     }
@@ -76,6 +80,7 @@ impl Hasher {
     pub fn update(&mut self, bytes: &[u8]) -> Result<(), InputTooLong> {
         match &mut self.state {
             State::Sha256(state) => state.update(bytes),
+            State::Sha512(state) => state.update(bytes),
         }
     }
 
@@ -84,7 +89,11 @@ impl Hasher {
         match self.state {
             State::Sha256(state) => Digest {
                 algorithm: Algorithm::Sha256,
-                bytes: state.finalize(),
+                bytes: state.finalize().to_vec(),
+            },
+            State::Sha512(state) => Digest {
+                algorithm: Algorithm::Sha512,
+                bytes: state.finalize().to_vec(),
             },
         }
     }

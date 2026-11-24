@@ -7,6 +7,7 @@ use std::{
 };
 
 const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+const SHA512_ABC: &str = "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f";
 const EMPTY: &str = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 const ALL_BYTES: &str = "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880";
 
@@ -145,5 +146,23 @@ fn sha256_cli_escapes_line_break_and_backslash() {
     assert_success(
         sandbox.cli().arg(path).output().unwrap(),
         &format!("{ABC}  line\\x0a\\\\\n"),
+    );
+}
+
+#[test]
+fn sha512_is_available_for_stdin_and_files() {
+    let sandbox = Sandbox::new();
+    fs::write(sandbox.0.join("abc"), b"abc").unwrap();
+    assert_success(
+        sandbox.pipe(&["--algorithm", "sha512"], b"abc"),
+        &format!("{SHA512_ABC}  -\n"),
+    );
+    assert_success(
+        sandbox
+            .cli()
+            .args(["-a", "sha-512", "abc"])
+            .output()
+            .unwrap(),
+        &format!("{SHA512_ABC}  abc\n"),
     );
 }

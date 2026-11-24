@@ -3,6 +3,7 @@ use std::io::{self, Read};
 
 const CASES: &str = include_str!("../../../tests/vectors/sha256/cases.tsv");
 const SHA256: Algorithm = Algorithm::Sha256;
+const SHA512: Algorithm = Algorithm::Sha512;
 
 fn decode_hex(hex: &str) -> Vec<u8> {
     assert_eq!(hex.len() % 2, 0);
@@ -154,4 +155,44 @@ fn sha256_reader_crosses_four_gibibytes() {
         digest.to_hex(),
         "fbb82f7b353676bb562eb82157fcf0ea42c36492ca13ee56dbf82c08b6802c5c"
     );
+}
+
+#[test]
+fn sha512_published_vectors_and_chunk_boundaries() {
+    let vectors: &[(&[u8], &str)] = &[
+        (
+            b"",
+            "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+        ),
+        (
+            b"abc",
+            "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f",
+        ),
+        (
+            b"abcdefghbcdefghicdefghijdefghijkefghijklfghijklmfghijklmnghijklmno",
+            "91452c161291f3c0d68ed9a97d8193dcd8c078ea9f57c9d30f439e8371be1d6f70450b35b96fe798d48ca1803f688dfd97e13c50e95bd5a25c893ae30333c53f",
+        ),
+    ];
+    for (input, expected) in vectors.iter().take(2) {
+        let digest = hash_bytes(SHA512, input).unwrap();
+        assert_eq!(digest.algorithm(), SHA512);
+        assert_eq!(digest.as_bytes().len(), 64);
+        assert_eq!(digest.to_hex(), *expected);
+    }
+
+    for len in [
+        111, 112, 113, 127, 128, 129, 255, 256, 257, 32767, 32768, 32769,
+    ] {
+        let input = (0..len).map(|i| (i % 251) as u8).collect::<Vec<_>>();
+        let mut state = Hasher::new(SHA512);
+        for chunk in input.chunks(37) {
+            state.update(chunk).unwrap();
+        }
+        let ours = state.finalize().to_hex();
+        let expected = hash_bytes(SHA512, &input).unwrap().to_hex();
+        assert_eq!(ours, expected, "length {len}");
+    }
+    let mut state = Hasher::new(SHA512);
+    state.update(vectors[2].0).unwrap();
+    assert_eq!(state.finalize().to_hex(), "91452c161291f3c0d68ed9a97d8193dcd8c078ea9f57c9d30f439e8371be1d6f70450b35b96fe798d48ca1803f688dfd97e13c50e95bd5a25c893ae30333c53f");
 }
