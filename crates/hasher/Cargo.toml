@@ -1,0 +1,9 @@
+[package]
+name = "hasher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Streaming hash functions implemented in Rust"
+# The conformance suite reads shared fixtures from the repository workspace.
+exclude = ["tests/"]

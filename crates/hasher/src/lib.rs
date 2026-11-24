@@ -1,0 +1,115 @@
+//! Byte-oriented streaming hashes with implementations written in Rust.
+#![forbid(unsafe_code)]
+
+use std::{fmt, io};
+
+mod sha256;
+
+/// Algorithms supported by this version of Hasher.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Algorithm {
+    #[default]
+    Sha256,
+}
+
+/// The input exceeds the algorithm's maximum message length.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct InputTooLong;
+
+impl fmt::Display for InputTooLong {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("input exceeds the algorithm's message length limit")
+    }
+}
+
+impl std::error::Error for InputTooLong {}
+
+/// The final digest and the algorithm that produced it.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Digest {
+    algorithm: Algorithm,
+    bytes: [u8; 32],
+}
+
+impl Digest {
+    pub fn algorithm(&self) -> Algorithm {
+        self.algorithm
+    }
+
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+
+    pub fn to_hex(&self) -> String {
+        self.to_string()
+    }
+}
+
+impl fmt::Display for Digest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for byte in self.as_bytes() {
+            write!(formatter, "{byte:02x}")?;
+        }
+        Ok(())
+    }
+}
+
+/// Incremental hash state. Create one instance per input.
+pub struct Hasher {
+    state: State,
+}
+
+enum State {
+    Sha256(sha256::Sha256),
+}
+
+impl Hasher {
+    pub fn new(algorithm: Algorithm) -> Self {
+        let state = match algorithm {
+            Algorithm::Sha256 => State::Sha256(sha256::Sha256::new()),
+        };
+        Self { state }
+    }
+
+    /// Append bytes in message order. A rejected update leaves the state unchanged.
+    pub fn update(&mut self, bytes: &[u8]) -> Result<(), InputTooLong> {
+        match &mut self.state {
+            State::Sha256(state) => state.update(bytes),
+        }
+    }
+
+    /// Consume the state and produce the digest.
+    pub fn finalize(self) -> Digest {
+        match self.state {
+            State::Sha256(state) => Digest {
+                algorithm: Algorithm::Sha256,
+                bytes: state.finalize(),
+            },
+        }
+    }
+}
+
+/// Hash an entire byte slice.
+pub fn hash_bytes(algorithm: Algorithm, bytes: &[u8]) -> Result<Digest, InputTooLong> {
+    let mut hasher = Hasher::new(algorithm);
+    hasher.update(bytes)?;
+    Ok(hasher.finalize())
+}
+
+/// Hash a stream through EOF, retrying interrupted reads.
+/// A length overflow becomes an `InvalidData` error.
+pub fn hash_reader(algorithm: Algorithm, mut reader: impl io::Read) -> io::Result<Digest> {
+    let mut hasher = Hasher::new(algorithm);
+    let mut buffer = [0; 32 * 1024];
+    loop {
+        match reader.read(&mut buffer) {
+            Ok(0) => return Ok(hasher.finalize()),
+            Ok(count) => hasher
+                .update(&buffer[..count])
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
+    }
+}

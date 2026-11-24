@@ -1,0 +1,15 @@
+[package]
+name = "hasher-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Compute file and stream digests from the command line"
+
+[[bin]]
+name = "hasher"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+hasher = { path = "../hasher", version = "0.1.0" }
