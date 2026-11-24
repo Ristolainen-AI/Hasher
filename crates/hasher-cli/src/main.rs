@@ -80,22 +80,22 @@ fn run(
     mut input: impl Read,
     mut output: impl Write,
     mut errors: impl Write,
-) -> io::Result<ExitCode> {
+) -> io::Result<u8> {
     let (algorithm, paths) = match parse(args) {
         Ok(Command::Help) => {
             output.write_all(HELP.as_bytes())?;
             output.flush()?;
-            return Ok(ExitCode::SUCCESS);
+            return Ok(0);
         }
         Ok(Command::Hash { algorithm, paths }) => (algorithm, paths),
         Err(message) => {
             writeln!(errors, "hasher: {message}")?;
             errors.flush()?;
-            return Ok(ExitCode::from(2));
+            return Ok(2);
         }
     };
 
-    let mut exit_code = ExitCode::SUCCESS;
+    let mut exit_code = 0;
     for path in paths {
         let result = if path == "-" {
             hash_reader(algorithm, &mut input)
@@ -107,7 +107,7 @@ fn run(
             Ok(digest) => writeln!(output, "{digest}  {label}")?,
             Err(error) => {
                 writeln!(errors, "hasher: {label}: {error}")?;
-                exit_code = ExitCode::FAILURE;
+                exit_code = 1;
             }
         }
     }
@@ -123,7 +123,7 @@ fn main() -> ExitCode {
         io::stdout().lock(),
         io::stderr().lock(),
     ) {
-        Ok(code) => code,
+        Ok(code) => ExitCode::from(code),
         Err(error) => {
             let _ = writeln!(io::stderr(), "hasher: {error}");
             ExitCode::FAILURE
@@ -187,7 +187,7 @@ mod tests {
         let mut errors = Vec::new();
         assert_eq!(
             run([], failing_reader, &mut output, &mut errors).unwrap(),
-            ExitCode::FAILURE
+            1
         );
         assert!(output.is_empty());
         assert_eq!(errors, b"hasher: -: read failure\n");
