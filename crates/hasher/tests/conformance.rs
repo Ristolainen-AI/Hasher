@@ -5,6 +5,7 @@ const CASES: &str = include_str!("../../../tests/vectors/sha256/cases.tsv");
 const SHA256: Algorithm = Algorithm::Sha256;
 const SHA512: Algorithm = Algorithm::Sha512;
 const MD5: Algorithm = Algorithm::Md5;
+const SHA1: Algorithm = Algorithm::Sha1;
 
 fn decode_hex(hex: &str) -> Vec<u8> {
     assert_eq!(hex.len() % 2, 0);
@@ -242,5 +243,61 @@ fn md5_rfc_vectors_and_padding_boundaries() {
         if let Ok(output) = expected {
             assert_eq!(result, String::from_utf8(output.stdout).unwrap().trim());
         }
+    }
+}
+
+#[test]
+fn sha1_vectors_padding_and_million_a() {
+    let cases: &[(&[u8], &str)] = &[
+        (b"", "da39a3ee5e6b4b0d3255bfef95601890afd80709"),
+        (b"abc", "a9993e364706816aba3e25717850c26c9cd0d89d"),
+        (
+            b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+            "84983e441c3bd26ebaae4aa1f95129e5e54670f1",
+        ),
+        (
+            b"The quick brown fox jumps over the lazy dog",
+            "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12",
+        ),
+    ];
+    for (input, expected) in cases {
+        let digest = hash_bytes(SHA1, input).unwrap();
+        assert_eq!(digest.algorithm(), SHA1);
+        assert_eq!(digest.as_bytes().len(), 20);
+        assert_eq!(digest.to_hex(), *expected);
+        for split in 0..=input.len() {
+            let mut h = Hasher::new(SHA1);
+            h.update(&input[..split]).unwrap();
+            h.update(&input[split..]).unwrap();
+            assert_eq!(h.finalize().to_hex(), *expected);
+        }
+    }
+    let million = vec![b'a'; 1_000_000];
+    assert_eq!(
+        hash_bytes(SHA1, &million).unwrap().to_hex(),
+        "34aa973cd4c4daa4f61eeb2bdbad27316534016f"
+    );
+    for len in [55, 56, 57, 63, 64, 65, 127, 128, 129] {
+        let data = (0..len).map(|i| (i % 251) as u8).collect::<Vec<_>>();
+        let ours = hash_bytes(SHA1, &data).unwrap().to_hex();
+        let expected = std::process::Command::new("shasum")
+            .args(["-a", "1"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .map(|mut c| {
+                use std::io::Write;
+                c.stdin.take().unwrap().write_all(&data).unwrap();
+                c.wait_with_output().unwrap()
+            })
+            .unwrap();
+        assert_eq!(
+            ours,
+            String::from_utf8(expected.stdout)
+                .unwrap()
+                .split_whitespace()
+                .next()
+                .unwrap()
+        );
     }
 }
