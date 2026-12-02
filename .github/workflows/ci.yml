@@ -24,7 +24,7 @@ jobs:
   # the tag together (`git push --atomic origin main v1.2.3`).
   guard:
     if: github.event_name != 'push' || !github.event.deleted
-    runs-on: ubuntu-latest
+    runs-on: avrea-ubuntu-latest-2-vcpu
     outputs:
       run: ${{ steps.tag.outputs.run }}
     steps:
@@ -168,7 +168,7 @@ jobs:
   lint:
     needs: guard
     if: needs.guard.outputs.run == 'true'
-    runs-on: ubuntu-latest
+    runs-on: avrea-ubuntu-latest-2-vcpu
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
