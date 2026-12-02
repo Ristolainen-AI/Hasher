@@ -1,0 +1,18 @@
+# MurmurHash2 reference copy of the named inline values in crates/hasher/tests/conformance.rs and crates/hasher-cli/tests/cli.rs; no test reads this file. The digest is the 32-bit result's bytes little-endian, the byte reverse of the integer usually quoted.
+# name	recipe	input	seed	digest	source
+empty	hex		0	00000000	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0x00000000)
+empty-seed-1	hex		1	365ed15b	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0x5bd15e36)
+empty-seed-max	hex		4294967295	b06659b3	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0xb35966b0)
+hello	hex	68656c6c6f	0	cb2961e5	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0xe56129cb)
+foo	hex	666f6f	0	7563ea8f	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0x8fea6375)
+abc	hex	616263	0	9b7c5713	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0x13577c9b)
+abc-seed-max	hex	616263	4294967295	608b4bec	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0xec4b8b60)
+abc-seed-42	hex	616263	42	00140dda	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0xda0d1400)
+check	hex	313233343536373839	0	6701cbdc	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0xdccb0167)
+fox	hex	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	0	d0292721	Apache Commons Codec 1.17.1 MurmurHash2.hash32 (integer 0x212729d0)
+kafka-21	hex	3231	2538058380	ecf8f2c5	Apache Kafka UtilsTest.testMurmur2 (-973932308); see kafka-utilstest.tsv
+kafka-abc	hex	616263	2538058380	1b22941c	Apache Kafka UtilsTest.testMurmur2 (479470107); see kafka-utilstest.tsv
+pattern-65600	pattern	65600	0	2224fddf	Apache Commons Codec 1.17.1 MurmurHash2.hash32
+pattern-3000000	pattern	3000000	0	a60f4917	Apache Commons Codec 1.17.1 MurmurHash2.hash32
+pattern-4194319	pattern	4194319	0	156cf2f7	Apache Commons Codec 1.17.1 MurmurHash2.hash32
+million-a	repeat-a	1000000	0	4701b883	Apache Commons Codec 1.17.1 MurmurHash2.hash32

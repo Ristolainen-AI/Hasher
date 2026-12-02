@@ -1,0 +1,17 @@
+# SHA3-256 (FIPS 202) reference vectors. No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs.
+# Recipes: hex = input bytes in hex; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8.
+# name	recipe	input	digest	source
+empty	hex		a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0); equals NIST CAVP SHA3_256ShortMsg.rsp Len = 0
+abc	hex	616263	3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+million-a	repeat-a	1000000	5c8875ae474a3634ba4fd55ec85bffd661f32aca75c6d699d0cdcb6c115891c1	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-1	pattern	1	5d53469f20fef4f8eab52b88044ede69c77a6a68a60728609fc4a65ff531e7d0	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-134	pattern	134	644e15224f5597351aef5c4bdd22b27ca0c19db2244431534c2a4a0bebfdf39c	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-135	pattern	135	fded8fd9d6551c601eeb3b7c6bc5e5cfd8aad1d015b7e9aaa9c9b9475231d5e2	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-136	pattern	136	cf3ccff92480a29160c2d38317c430e14749bfee1788106957dfe73f8c4930e5	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-137	pattern	137	ce9d7dc90913ee5d92745019479a5352c6d6279bef18ed07dc0a83ee8084daca	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-271	pattern	271	0153fcdb6825d836b10835ccb3999dc1d8b68492f77e7e38afa31f8e244bd7af	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-272	pattern	272	b7ccd55b6c2c3fa144c9e0624059294975a348b02f321abe289701d3012f7794	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-273	pattern	273	4827800416bd25b01f53360454943ef688112eaee40422929a59af596a2c0be7	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-32768	pattern	32768	04a281a872f79da38cb892b39a427a5960f73c87f2bd0a7a5c4a74abf49308bd	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+pattern-65600	pattern	65600	ea214dd2f2e5276e235ea5d4cba6a8686b56f88b9d805620f52829fd554ba3ae	Python 3.14.8 hashlib.sha3_256 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-256 (OpenSSL 4.1.0)
+keccak-256-empty	hex		c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470	Keccak-256 (not SHA3-256) of the empty input, openssl dgst -keccak-256 (OpenSSL 4.1.0); the conformance test asserts SHA3-256 differs from it

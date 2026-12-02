@@ -1,0 +1,10 @@
+# name	input	digest	source
+empty		ffffffff	macOS /usr/bin/cksum (4294967295 0); the complement of a zero register with no length octets
+123456789	313233343536373839	377a6011	macOS /usr/bin/cksum (930766865 9); differs from the CRC RevEng CRC-32/CKSUM check 765e7680, which omits the length
+a	61	48c279fe	macOS /usr/bin/cksum (1220704766 1)
+abc	616263	48aa78a2	macOS /usr/bin/cksum (1219131554 3)
+message-digest	6d65737361676520646967657374	d934b396	macOS /usr/bin/cksum (3644109718 14)
+quick-brown-fox	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	7bab9ce8	macOS /usr/bin/cksum (2074844392 43)
+zeros-32	0000000000000000000000000000000000000000000000000000000000000000	67dc491f	macOS /usr/bin/cksum (1742489887 32)
+ff-32	ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff	a3da83e3	macOS /usr/bin/cksum (2749006819 32)
+ascending-32	000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f	f9a585ed	macOS /usr/bin/cksum (4188374509 32)

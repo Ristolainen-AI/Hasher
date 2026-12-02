@@ -1,0 +1,13 @@
+# MurmurHash3 x86_32 test material
+
+The reference `MurmurHash3.cpp` (SMHasher, public domain) publishes no test vectors. SMHasher's verification value of `MurmurHash3_x86_32`, `0xB0F57EE3`, is written inline in [`crates/hasher/tests/public_murmur3_x86_32.rs`](../../../crates/hasher/tests/public_murmur3_x86_32.rs).
+
+## Project-owned files
+
+- `Murmur3X86_32Reference.java`: a short project-written driver that calls Apache Commons Codec 1.17.1 `MurmurHash3.hash32x86(data, offset, length, seed)` (Apache-2.0), the jar already installed on this machine in the Gradle cache (`~/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.17.1/<hash>/commons-codec-1.17.1.jar`, SHA-256 `f9f6cb103f2ddc3c99a9d80ada2ae7bf0685111fd6bffccb72033d1da4e6ff23`, the jar the MurmurHash2 set was generated with); nothing was downloaded. It was compiled with `javac` and run under Java 25.0.4.1 as its header comment shows. `hash32x86` is the corrected method; the deprecated `hash32` overloads, which Commons Codec documents as sign-extending tail bytes of `0x80` and above in the finalization step, are not used. Commons Codec is an implementation independent of this project; before it was used, its `check` mode reproduced the SMHasher verification value `0xB0F57EE3` and the eleven published values that `conformance.rs` pins; its `pattern` and `a` modes reproduced the 39 other values pinned there (the 65,600- and 4,194,319-byte pattern inputs, one million `a` bytes, seeds 1 and `u32::MAX` at the 15 seed-class lengths, and seeds 1, `0x9747b28c` and `u32::MAX` at 65,549 and 1,000,003 bytes), and the first 65 lines of its seed-0 set equal the prefix values 0 to 64 pinned there. Those pinned values had been produced by this implementation; Commons Codec now confirms them.
+- `reference-lengths.tsv` and `reference-lengths-seed-9747b28c.tsv`: its output for seeds 0 and `0x9747b28c`, every prefix length 0 to 4,160 of the input where byte `i` is `(i % 251) as u8`, 4,161 lines each after a `#` header, generated on 2026-11-27. The digests are in Hasher's output byte order: the driver writes the `int` result as its bytes little-endian. The inputs and the files are original to this project.
+- `cases.tsv`: the named vectors that the conformance and CLI tests write inline, with their sources. No test reads it.
+
+SHA-256 of `reference-lengths.tsv`: `8e128b4b195b952eb75e9d65d8c8f485419a228b9c594f650ff5cc9e53611823`; of `reference-lengths-seed-9747b28c.tsv`: `3c47a1aedd27f536a7de5a3983f350c140455d5076372f217ed06cba5fab959c`.
+
+Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_murmur3_x86_32.rs`](../../../crates/hasher/tests/public_murmur3_x86_32.rs). Run them with `cargo test --locked -p hasher --test public_murmur3_x86_32`.

@@ -1,0 +1,111 @@
+{
+  "environment": {
+    "date": "2026-11-27T12:25:35+00:00",
+    "git_revision": "1b5ba4b",
+    "git_dirty": false,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "memory",
+      "large"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "1"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 15.2
+  },
+  "results": [
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.0449e-08,
+      "mib_per_s": 1508.9410430418552
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.7227e-06,
+      "mib_per_s": 2267.516108434434
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00044102,
+      "mib_per_s": 2267.4708629994107
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.028042,
+      "mib_per_s": 2282.2908494401254
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.0005e-08,
+      "mib_per_s": 1525.6881952255967
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.725e-06,
+      "mib_per_s": 2264.4927536231885
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00043757,
+      "mib_per_s": 2285.3486299334963
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.028068,
+      "mib_per_s": 2280.1767136953113
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-xz",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.12796829210128635,
+      "mib_per_s": 2000.4955586761844
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-nvme",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.1475948339793831,
+      "mib_per_s": 1734.4780511475053
+    }
+  ]
+}

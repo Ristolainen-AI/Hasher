@@ -1,0 +1,16 @@
+# name	recipe	input	digest	source
+empty	hex		ef46db3751d8e999	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+abc	hex	616263	44bc2cf5ad770999	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+check	hex	313233343536373839	8cb841db40e6ae83	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+million-a	repeat-a	1000000	dc483aaa9b4fdc40	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-1	ascending	1	e934a84adb052768	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-3	ascending	3	e5c7bb4533bc65dd	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-4	ascending	4	ffced8604453cc1e	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-7	ascending	7	14cc643f630c72d2	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-8	ascending	8	884a173614b81b8d	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-31	ascending	31	c346d2b59b4d8ee1	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-32	ascending	32	cbf59c5116ff32b4	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-33	ascending	33	0c535d1acafb8ead	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-63	ascending	63	e26aa9e2a95f8e4f	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-64	ascending	64	f7c67301db6713f0	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash
+ascending-65	ascending	65	c31eb63b2ae4465b	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH64 seed 0, XXH64_canonicalFromHash

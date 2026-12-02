@@ -1,0 +1,10 @@
+# FNV-1a 64 reference copy of the inline values in crates/hasher/tests/conformance.rs; no test reads this file.
+# name	recipe	input	digest	source
+empty	hex		cbf29ce484222325	RFC 9923 section 5 (the offset basis) and section 8.3 FNV64svalues; Go 1.27.1 hash/fnv New64a; Python
+a	hex	61	af63dc4c8601ec8c	RFC 9923 section 8.3 FNV64svalues; Go 1.27.1 hash/fnv New64a; Python
+foobar	hex	666f6f626172	85944171f73967e8	RFC 9923 section 8.3 FNV64svalues; Go 1.27.1 hash/fnv New64a; Python
+abc	hex	616263	e71fa2190541574b	Go 1.27.1 hash/fnv New64a; Python
+check	hex	313233343536373839	06d5573923c6cdfc	Go 1.27.1 hash/fnv New64a; Python
+million-a	repeat-a	1000000	24c638d05c2865e5	Go 1.27.1 hash/fnv New64a; Python
+pattern-65600	pattern	65600	5fac6942301be97c	Go 1.27.1 hash/fnv New64a; Python
+pattern-4194319	pattern	4194319	ae61489014ce570d	Go 1.27.1 hash/fnv New64a; Python

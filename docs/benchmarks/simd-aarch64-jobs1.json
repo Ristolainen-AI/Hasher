@@ -1,0 +1,112 @@
+{
+  "environment": {
+    "date": "2026-11-25T15:07:57+00:00",
+    "git_revision": "b9bae3b",
+    "git_dirty": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "large",
+      "small"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "1",
+      "--simd"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 2.4
+  },
+  "results": [
+    {
+      "case": "large",
+      "algorithm": "sha1",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.19589504098985344,
+      "mib_per_s": 1306.8222590344171
+    },
+    {
+      "case": "small",
+      "algorithm": "sha1",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.050005958997644484,
+      "mib_per_s": 624.9255214057993
+    },
+    {
+      "case": "large",
+      "algorithm": "sha224",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.1192270420724526,
+      "mib_per_s": 2147.1638946174003
+    },
+    {
+      "case": "small",
+      "algorithm": "sha224",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.038940625032410026,
+      "mib_per_s": 802.5038112251879
+    },
+    {
+      "case": "large",
+      "algorithm": "sha256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.11986945802345872,
+      "mib_per_s": 2135.656606955712
+    },
+    {
+      "case": "small",
+      "algorithm": "sha256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.038852207944728434,
+      "mib_per_s": 804.3300922422886
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.035333167063072324,
+      "mib_per_s": 7245.317113606629
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02723729202989489,
+      "mib_per_s": 1147.324042555364
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32c",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.03587358305230737,
+      "mib_per_s": 7136.170357634076
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32c",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02742012497037649,
+      "mib_per_s": 1139.6738721563502
+    }
+  ]
+}

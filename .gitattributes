@@ -1,0 +1,13 @@
+# NIST CAVP response files are vendored byte-for-byte, with CRLF line endings.
+# Their checksums are recorded beside them, so git must not convert them.
+*.rsp -text
+# The BLAKE2 known-answer file is vendored byte-for-byte with its checksum recorded.
+tests/vectors/blake2b-512/blake2-kat.json -text
+# The BLAKE3 test vectors file is vendored byte-for-byte with its checksum recorded.
+tests/vectors/blake3/test_vectors.json -text
+# The Keccak team's known-answer files are vendored byte-for-byte with their checksums recorded.
+tests/vectors/keccak-256/kat/*.txt -text
+# The SipHash reference test vectors are vendored byte-for-byte with their checksum recorded.
+tests/vectors/siphash-2-4/reference/vectors.h -text
+# The Whirlpool reference package test vectors are vendored byte-for-byte with their checksums recorded.
+tests/vectors/whirlpool/reference/*.txt -text

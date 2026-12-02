@@ -1,0 +1,13 @@
+# MurmurHash2 values from Apache Kafka's UtilsTest.testMurmur2 (clients/src/test/java/org/apache/kafka/common/utils/UtilsTest.java).
+# Source: https://github.com/apache/kafka/blob/18bc66cac9081b3916fa3dd76f69355835421c24/clients/src/test/java/org/apache/kafka/common/utils/UtilsTest.java
+# (SHA-256 of the file fa2e2c9dff972c75988021e27a0dd776ad26c1db9e695cb260de3c116814612a, downloaded 2026-11-27).
+# Copyright The Apache Software Foundation; Apache License 2.0, see LICENSE-kafka and NOTICE-kafka in this directory.
+# Only the input strings and the expected int values were extracted; no Kafka code was vendored or run.
+# Kafka's Utils.murmur2 fixes the seed to 0x9747b28c and returns the signed 32-bit result unmasked.
+# input (ASCII)	kafka int	seed	digest (the result's bytes little-endian, as Hasher prints it)
+21	-973932308	2538058380	ecf8f2c5
+foobar	-790332482	2538058380	be7be4d0
+a-little-bit-long-string	-985981536	2538058380	a01d3bc5
+a-little-bit-longer-string	-1486304829	2538058380	c3c968a7
+lkjh234lh9fiuh90y23oiuhsafujhadof229phr9h19h89h8	-58897971	2538058380	cd497dfc
+abc	479470107	2538058380	1b22941c

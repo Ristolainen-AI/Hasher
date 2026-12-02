@@ -1,0 +1,20 @@
+# XXH32 reference copy of the inline values in crates/hasher/tests/conformance.rs; no test reads this file. The specification lists no test vectors.
+# name	recipe	input	seed	digest	source
+empty	hex		0	02cc5d05	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash; cross-checked with xxhsum -H0
+abc	hex	616263	0	32d153ff	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash; cross-checked with xxhsum -H0
+check	hex	313233343536373839	0	937bad67	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+million-a	repeat-a	1000000	0	e1155920	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash; cross-checked with xxhsum -H0
+ascending-1	ascending	1	0	cf65b03e	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-3	ascending	3	0	663e9a55	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-4	ascending	4	0	80691e66	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-15	ascending	15	0	57c01ece	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-16	ascending	16	0	b72837f4	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-17	ascending	17	0	7c77adc2	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-31	ascending	31	0	ef24f709	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-32	ascending	32	0	830741c1	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-33	ascending	33	0	f1e6a545	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-63	ascending	63	0	4c80747b	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-64	ascending	64	0	31120435	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+ascending-65	ascending	65	0	a4da78a4	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0, XXH32_canonicalFromHash
+abc-seed-9e3779b1	hex	616263	0x9E3779B1	a1ae7709	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0x9E3779B1, XXH32_canonicalFromHash
+abc-seed-ffffffff	hex	616263	0xFFFFFFFF	b22b1420	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH32 seed 0xFFFFFFFF, XXH32_canonicalFromHash

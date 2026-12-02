@@ -1,0 +1,21 @@
+# SipHash-1-3 (64-bit output) reference vectors. No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs and the generated sets beside it are loaded by the tests.
+# Recipes: hex = input bytes in hex; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8. The key is 32 hex digits, the 16 key bytes in order. Digests are the 8 output bytes in little-endian order.
+# name	recipe	input	key	digest	source
+abc-zero-key	hex	616263	00000000000000000000000000000000	f2302604a0c33bc0	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0); the default key
+abc	hex	616263	000102030405060708090a0b0c0d0e0f	eb4681afe824ce6f	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+abc-other-key	hex	616263	ffeeddccbbaa99887766554433221100	8d462d06e5391678	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+empty-zero-key	hex		00000000000000000000000000000000	2c530c1562a7fbd1	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0); the default key
+empty	hex		000102030405060708090a0b0c0d0e0f	dcc40f055801acab	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+empty-other-key	hex		ffeeddccbbaa99887766554433221100	b93164aadaede038	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+pattern-65600-zero-key	pattern	65600	00000000000000000000000000000000	8ee23393d70aad97	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0); the default key
+pattern-65600	pattern	65600	000102030405060708090a0b0c0d0e0f	76549cdc88608840	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+pattern-65600-other-key	pattern	65600	ffeeddccbbaa99887766554433221100	c47e265e1cd3fd7f	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+pattern-1000003-zero-key	pattern	1000003	00000000000000000000000000000000	e52335ba56eb179e	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0); the default key
+pattern-1000003	pattern	1000003	000102030405060708090a0b0c0d0e0f	1e67b73bd23ff08d	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+pattern-1000003-other-key	pattern	1000003	ffeeddccbbaa99887766554433221100	cd469ca95817b792	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+pattern-1048576-zero-key	pattern	1048576	00000000000000000000000000000000	73085f282de8ff71	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0); the default key; equal to Rust 1.99.0 DefaultHasher
+pattern-1048576	pattern	1048576	000102030405060708090a0b0c0d0e0f	f0efc577cbaa3b89	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+pattern-1048576-other-key	pattern	1048576	ffeeddccbbaa99887766554433221100	36db55f0d8f08324	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+repeat-a-1000000-zero-key	repeat-a	1000000	00000000000000000000000000000000	094cd05cb53a207c	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0); the default key; equal to Rust 1.99.0 DefaultHasher
+repeat-a-1000000	repeat-a	1000000	000102030405060708090a0b0c0d0e0f	d647b1af59f430c5	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)
+repeat-a-1000000-other-key	repeat-a	1000000	ffeeddccbbaa99887766554433221100	2d415cb2c62d6606	openssl mac SIPHASH size:8 c-rounds:1 d-rounds:3 (OpenSSL 4.1.0)

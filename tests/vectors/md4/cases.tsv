@@ -1,0 +1,10 @@
+# MD4 test values, the seven of the RFC 1320 appendix A.5 test suite, in its order; each was confirmed with two
+# tools, OpenSSL 4.1.0 and LibreSSL 3.3.6, which agreed. Read by crates/hasher/tests/public_md4.rs.
+# name	recipe	input	digest	source
+empty	hex		31d6cfe0d16ae931b73c59d7e0c089c0	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4
+a	hex	61	bde52cb31de33e46245e05fbdbd6fb24	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4
+abc	hex	616263	a448017aaf21d8525fc10ae87aa6729d	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4
+message-digest	hex	6d65737361676520646967657374	d9130a8164549fe818874806e1c7014b	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4
+alphabet	hex	6162636465666768696a6b6c6d6e6f707172737475767778797a	d79e1c308aa5bbcdeea8ed63df412da9	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4
+alphanumeric	hex	4142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a30313233343536373839	043f8582f241db351ce627e153e7f0e4	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4
+digits-8	hex	3132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930	e33b4ddc9c38f2199c3e7b164fcc0536	RFC 1320, appendix A.5 (test suite); OpenSSL 4.1.0 dgst -md4 -provider legacy; LibreSSL 3.3.6 dgst -md4

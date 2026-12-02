@@ -1,0 +1,13 @@
+# SHA-512/224 reference vectors. No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs.
+# Recipes: hex = input bytes in hex; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8.
+# name	recipe	input	digest	source
+empty	hex		6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4	NIST CAVP SHA512_224ShortMsg.rsp Len = 0
+abc	hex	616263	4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa	NIST FIPS 180-4 example (SHA-512/224, one block)
+two-block	hex	61626364656667686263646566676869636465666768696a6465666768696a6b65666768696a6b6c666768696a6b6c6d6768696a6b6c6d6e68696a6b6c6d6e6f696a6b6c6d6e6f706a6b6c6d6e6f70716b6c6d6e6f7071726c6d6e6f707172736d6e6f70717273746e6f707172737475	23fec5bb94d60b23308192640b0c453335d664734fe40e7268674af9	NIST FIPS 180-4 example (SHA-512/224, 112-byte message)
+million-a	repeat-a	1000000	37ab331d76f0d36de422bd0edeb22a28accd487b7a8453ae965dd287	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224
+pattern-111	pattern	111	f8810ee322210d0f4cbd7a4e92e7d7e72b63d2777dcb531e13ddd690	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224
+pattern-112	pattern	112	8099918892ebbd31215c9bb5e4e53c0b52927b000ced0720d2c65a22	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224
+pattern-113	pattern	113	8aa886cfb7357d802e9043498bb9ca36c80a79dcbfe06c9324f8c027	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224
+pattern-127	pattern	127	29d2c4166a36e07b2dcd3a7c988dcb14776dc187040f6a733162efb7	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224
+pattern-128	pattern	128	49a64b72a88a3c93432b6e4c59a1b4908403f70e46e13bf7494fbe88	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224
+pattern-129	pattern	129	aa05964c59a40bb5140f3f1b9ca03c3eee0a1044bbd3fe84e5936877	Python 3.14.8 hashlib.new("sha512_224") (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 512224 and OpenSSL 4.1.0 dgst -sha512-224

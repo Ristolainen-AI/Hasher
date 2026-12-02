@@ -1,0 +1,21 @@
+# name	recipe	input	digest	source
+empty	hex		2d06800538d394c2	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+abc	hex	616263	78af5f94892f3950	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+million-a	repeat-a	1000000	b1fd6fae5285c4eb	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-1	ascending	1	c44bdff4074eecdb	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-3	ascending	3	5f4299fc161c9cbb	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-4	ascending	4	60dab036a58211f2	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-8	ascending	8	3a1c2d7c85af88f8	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-9	ascending	9	e9612598145bb9dc	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-16	ascending	16	8355e3a6f61770db	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-17	ascending	17	9ef341a99de37328	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-128	ascending	128	85c6174c7ff4c46b	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-129	ascending	129	ec7642b431ba3e5a	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-240	ascending	240	375a384d957fe865	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-241	ascending	241	02e8cd95421c6d02	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-1024	ascending	1024	e5d78bafa45b2aa5	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3
+ascending-1025	ascending	1025	e95c42288f28186e	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash
+ascending-2048	ascending	2048	25339063db861586	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash
+ascending-2049	ascending	2049	6c9600c0e506e2ae	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash
+ascending-32768	ascending	32768	e39cdfc79c863d7c	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash
+ascending-70000	ascending	70000	c30ebc4be7b94cbb	xxhash.h 0.8.5 (Cyan4973/xxHash 2ec67caeb18ec15ae60c0853174331089acddfc0) compiled with cc, XXH3_64bits, XXH64_canonicalFromHash; matches xxhsum -H3

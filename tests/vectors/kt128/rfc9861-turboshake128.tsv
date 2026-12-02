@@ -1,0 +1,23 @@
+# TurboSHAKE128(M, D, L) test vectors of RFC 9861, all 16 given for TurboSHAKE128; D is the domain byte in hex.
+# The values are quoted from RFC 9861 (IRTF, October 2025), section 5 "Test Vectors",
+# https://www.rfc-editor.org/rfc/rfc9861, retrieved 2026-11-27. RFC text is subject to BCP 78 and the IETF Trust's
+# Legal Provisions Relating to IETF Documents (https://trustee.ietf.org/license-info); see README.md in this directory.
+# Recipes: empty = no bytes; ptn(n) = n bytes of the pattern 00 01 .. FA repeated (byte i = i % 251);
+# ff*n = n bytes FF. part is all (the whole output of len bytes) or last (only its last 32 bytes are given).
+# message	domain	len	part	output	source
+empty	1f	32	all	1e415f1c5983aff2169217277d17bb538cd945a397ddec541f1ce41af2c1b74c	RFC 9861 section 5
+empty	1f	64	all	1e415f1c5983aff2169217277d17bb538cd945a397ddec541f1ce41af2c1b74c3e8ccae2a4dae56c84a04c2385c03c15e8193bdf58737363321691c05462c8df	RFC 9861 section 5
+empty	1f	10032	last	a3b9b0385900ce761f22aed548e754da10a5242d62e8c658e3f3a923a7555607	RFC 9861 section 5
+ptn(1)	1f	32	all	55cedd6f60af7bb29a4042ae832ef3f58db7299f893ebb9247247d856958daa9	RFC 9861 section 5
+ptn(17)	1f	32	all	9c97d036a3bac819db70ede0ca554ec6e4c2a1a4ffbfd9ec269ca6a111161233	RFC 9861 section 5
+ptn(289)	1f	32	all	96c77c279e0126f7fc07c9b07f5cdae1e0be60bdbe10620040e75d7223a624d2	RFC 9861 section 5
+ptn(4913)	1f	32	all	d4976eb56bcf118520582b709f73e1d6853e001fdaf80e1b13e0d0599d5fb372	RFC 9861 section 5
+ptn(83521)	1f	32	all	da67c7039e98bf530cf7a37830c6664e14cbab7f540f58403b1b82951318ee5c	RFC 9861 section 5
+ptn(1419857)	1f	32	all	b97a906fbf83ef7c812517abf3b2d0aea0c4f60318ce11cf103925127f59eecd	RFC 9861 section 5
+ptn(24137569)	1f	32	all	35cd494adeded2f25239af09a7b8ef0c4d1ca4fe2d1ac370fa63216fe7b4c2b1	RFC 9861 section 5
+ff*3	01	32	all	bf323f940494e88ee1c540fe660be8a0c93f43d15ec006998462fa994eed5dab	RFC 9861 section 5
+ff*1	06	32	all	8ec9c66465ed0d4a6c35d13506718d687a25cb05c74cca1e42501abd83874a67	RFC 9861 section 5
+ff*3	07	32	all	b658576001cad9b1e5f399a9f77723bba05458042d68206f7252682dba3663ed	RFC 9861 section 5
+ff*7	0b	32	all	8deeaa1aec47ccee569f659c21dfa8e112db3cee37b18178b2acd805b799cc37	RFC 9861 section 5
+ff*1	30	32	all	553122e2135e363c3292bed2c6421fa232bab03daa07c7d6636603286506325b	RFC 9861 section 5
+ff*3	7f	32	all	16274cc656d44cefd422395d0f9053bda6d28e122aba15c765e5ad0e6eaf26f9	RFC 9861 section 5

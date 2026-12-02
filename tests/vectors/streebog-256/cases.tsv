@@ -1,0 +1,17 @@
+# Streebog-256 reference digests, lowest byte first (RFC 6986's printed values reversed). No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs and crates/hasher-cli/tests/cli.rs.
+# Recipes: hex = input bytes in hex; text = the ASCII input; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8.
+# name	recipe	input	digest	source
+empty	hex		3f539a213e97c802cc229d474c6aa32a825a360b2a933a949fd925208d9ce1bb	Bouncy Castle 1.80.2 GOST3411_2012_256Digest, equal to streebog_reference.py; the value rhash and gost12sum print for empty input
+m1	text	012345678901234567890123456789012345678901234567890123456789012	9d151eefd8590b89daa6ba6cb74af9275dd051026bb149a452fd84e5e57b5500	RFC 6986 section 10.1.2 H(M1), bytes reversed; also Bouncy Castle
+m2	hex	d1e520e2e5f2f0e82c20d1f2f0e8e1eee6e820e2edf3f6e82c20e2e5fef2fa20f120eceef0ff20f1f2f0e5ebe0ece820ede020f5f0e0e1f0fbff20efebfaeafb20c8e3eef0e5e2fb	9dd2fe4e90409e5da87f53976d7405b0c0cac628fc669a741d50063c557e8f50	RFC 6986 section 10.2.2 H(M2) and M2, bytes reversed; also Bouncy Castle
+abc	text	abc	4e2919cf137ed41ec4fb6270c61826cc4fffb660341e0af3688cd0626d23b481	Bouncy Castle 1.80.2, equal to streebog_reference.py
+million-a	repeat-a	1000000	841af1a0b2f92a800fb1b7e4aabc8e48763153c448a0fc57c90ba830e130f152	Bouncy Castle 1.80.2, equal to streebog_reference.py
+pattern-63	pattern	63	937c66cf8c151d92d5acac335d951073c69711727172443c93aba97071b8f48b	Bouncy Castle 1.80.2
+pattern-64	pattern	64	1bce2366e4aecd63c75f972bfc6a514e03e2125920bea5b59cbd8ce0be56b8f3	Bouncy Castle 1.80.2
+pattern-65	pattern	65	3ce0351669ec6743d326120c67e27043eb7742a874c61a933c4d8970364cb97c	Bouncy Castle 1.80.2
+pattern-127	pattern	127	50e9dccd71eb50caffa51963c24d8c74d8e0e86cbf653480f3301d9ca523653e	Bouncy Castle 1.80.2
+pattern-128	pattern	128	927285165104e5587233772ce496d96bf108c942f4399986a6bc8e908e9622a4	Bouncy Castle 1.80.2
+pattern-129	pattern	129	7373f7d09afe51640d2dfdb9a2d8bd293455340c35f252906503170eb3e6a37d	Bouncy Castle 1.80.2
+pattern-1000000	pattern	1000000	a19d84b5e4e419f4e320c1b175ca8c34ceb2be7e63529762881d0f06ea5a6ccc	Bouncy Castle 1.80.2
+ff-64	hex	ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff	964a5ab60286f106288743e2fe1a422d160898ca1bd535e831aa500cfe34d7e8	Bouncy Castle 1.80.2
+large-3000001	pattern	3000001	86656386c9ad79959ffabe7ee8cb3ffc1df4b220ed028a81d50a053488253d68	Bouncy Castle 1.80.2 (Streebog256Reference.java file), equal to streebog_reference.py

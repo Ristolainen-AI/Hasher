@@ -1,0 +1,17 @@
+# QuickXorHash reference copy of the named inline values in crates/hasher/tests/conformance.rs and crates/hasher-cli/tests/cli.rs; no test reads this file. The digest is the 20 result bytes as hex, then the same bytes as base64 (as OneDrive shows them).
+# name	recipe	input	digest	base64	source
+text-empty	hex		0000000000000000000000000000000000000000	AAAAAAAAAAAAAAAAAAAAAAAAAAA=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+text-a	hex	61	6100000000000000000000000100000000000000	YQAAAAAAAAAAAAAAAQAAAAAAAAA=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+text-abc	hex	616263	6110c31800000000000000000300000000000000	YRDDGAAAAAAAAAAAAwAAAAAAAAA=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+text-hello	hex	68656c6c6f	6828031bd8f00600000000000500000000000000	aCgDG9jwBgAAAAAABQAAAAAAAAA=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+text-123456789	hex	313233343536373839	3190c10c6850031bdc0007390900000000000000	MZDBDGhQAxvcAAc5CQAAAAAAAAA=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+text-fox	hex	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	6cc4a56f2b26c492fa4bbe57c1f31c4193a972be	bMSlbysmxJL6S75XwfMcQZOpcr4=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-159	pattern	159	ffe1062e59d08b4755b393849275a1127cf9221d	/+EGLlnQi0dVs5OEknWhEnz5Ih0=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-160	pattern	160	ffe1062e59d08b4755b39384ad75a1127cf9c20e	/+EGLlnQi0dVs5OErXWhEnz5wg4=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-161	pattern	161	5fe1062e59d08b4755b39384ac75a1127cf9c20e	X+EGLlnQi0dVs5OErHWhEnz5wg4=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-320	pattern	320	fe519b75f41aae0224da60b24c8037a4826d2e02	/lGbdfQargIk2mCyTIA3pIJtLgI=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-321	pattern	321	bb519b75f41aae0224da60b24d8037a4826d2e02	u1GbdfQargIk2mCyTYA3pIJtLgI=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-65600	pattern	65600	85a55a7f8daa71051b4af2b0cf6d6e489dcc3bfe	haVaf42qcQUbSvKwz21uSJ3MO/4=	project-written quickxorhash_reference.py (C# transcription and integer form agree); script-only
+pattern-3000001	pattern	3000001	a7fdb0915c9c9e5496009730b90356583ae4509f	p/2wkVycnlSWAJcwuQNWWDrkUJ8=	project-written quickxorhash_reference.py, integer form only; script-only
+pattern-4194319	pattern	4194319	b28787349a0aabb323fc8f7047606bd37c23c40c	soeHNJoKq7Mj/I9wR2Br03wjxAw=	project-written quickxorhash_reference.py, integer form only; script-only
+million-a	repeat-61	1000000	00000000000000000000000040420f0000000000	AAAAAAAAAAAAAAAAQEIPAAAAAAA=	project-written quickxorhash_reference.py, integer form only (all phase sums cancel, only the length remains); script-only

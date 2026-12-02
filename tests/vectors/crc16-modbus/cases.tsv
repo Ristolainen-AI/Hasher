@@ -1,0 +1,13 @@
+# CRC-16/MODBUS values. Each crc is the 16-bit value as 4 lowercase hex digits, big-endian as the library prints;
+# Modbus RTU transmits the two bytes in the other order, low byte first.
+# The check value is the `check` parameter of the CRC RevEng catalogue entry CRC-16/MODBUS
+# (width=16  poly=0x8005  init=0xffff  refin=true  refout=true  xorout=0x0000  check=0x4b37  residue=0x0000).
+# Every value was reproduced with Perl Digest::CRC 0.22 and with a project-written bitwise Python script. Read by crates/hasher/tests/public_crc16-modbus.rs.
+# name	input	digest	source
+empty		ffff	CRC RevEng CRC-16/MODBUS (init 0xffff, xorout 0); Perl Digest::CRC; project-written bitwise script
+123456789	313233343536373839	4b37	CRC RevEng CRC-16/MODBUS check parameter; Perl Digest::CRC; project-written bitwise script
+a	61	a87e	Perl Digest::CRC; project-written bitwise script
+abc	616263	5749	Perl Digest::CRC; project-written bitwise script
+message-digest	6d65737361676520646967657374	3aef	Perl Digest::CRC; project-written bitwise script
+quick-brown-fox	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	a89c	Perl Digest::CRC; project-written bitwise script
+read-holding-registers	01030000000a	cdc5	Perl Digest::CRC; project-written bitwise script (a Modbus RTU request: slave 1, function 3, address 0, 10 registers; sent as c5 cd)

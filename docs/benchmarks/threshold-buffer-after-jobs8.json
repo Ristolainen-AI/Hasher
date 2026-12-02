@@ -1,0 +1,95 @@
+{
+  "environment": {
+    "date": "2026-12-01T23:20:30+00:00",
+    "git_revision": "e4a9fee",
+    "git_dirty": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "large",
+      "small"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 5,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "8"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 1.4
+  },
+  "results": [
+    {
+      "case": "large",
+      "algorithm": "blake3",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.03924300009384751,
+      "mib_per_s": 6523.456397008124
+    },
+    {
+      "case": "small",
+      "algorithm": "blake3",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.0230144162196666,
+      "mib_per_s": 1357.8445658463331
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.024478582898154855,
+      "mib_per_s": 10458.12174116079
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02009866596199572,
+      "mib_per_s": 1554.8295622749379
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-nvme",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.02515374985523522,
+      "mib_per_s": 10177.408993622437
+    },
+    {
+      "case": "small",
+      "algorithm": "crc64-nvme",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.020632083993405104,
+      "mib_per_s": 1514.6312902753225
+    },
+    {
+      "case": "large",
+      "algorithm": "adler32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.019690291956067085,
+      "mib_per_s": 13001.330837104211
+    },
+    {
+      "case": "small",
+      "algorithm": "adler32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.01984608289785683,
+      "mib_per_s": 1574.6180322251234
+    }
+  ]
+}

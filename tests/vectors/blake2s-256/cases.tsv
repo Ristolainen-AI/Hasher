@@ -1,0 +1,15 @@
+# BLAKE2s-256 (unkeyed, 32-byte digest) reference vectors. No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs.
+# Recipes: hex = input bytes in hex; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8.
+# name	recipe	input	digest	source
+empty	hex		69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0); also blake2-kat.json unkeyed blake2s case 0
+abc	hex	616263	508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982	RFC 7693 Appendix B, cross-checked with Python 3.14.8 hashlib.blake2s and openssl dgst -blake2s256 (OpenSSL 4.1.0)
+million-a	repeat-a	1000000	bec0c0e6cde5b67acb73b81f79a67a4079ae1c60dac9d2661af18e9f8b50dfa5	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-1	pattern	1	e34d74dbaf4ff4c6abd871cc220451d2ea2648846c7757fbaac82fe51ad64bea	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-63	pattern	63	e57cb79487dd57902432b250733813bd96a84efce59f650fac26e6696aefafc3	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-64	pattern	64	56f34e8b96557e90c1f24b52d0c89d51086acf1b00f634cf1dde9233b8eaaa3e	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-65	pattern	65	1b53ee94aaf34e4b159d48de352c7f0661d0a40edff95a0b1639b4090e974472	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-127	pattern	127	f18417b39d617ab1c18fdf91ebd0fc6d5516bb34cf39364037bce81fa04cecb1	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-128	pattern	128	1fa877de67259d19863a2a34bcc6962a2b25fcbf5cbecd7ede8f1fa36688a796	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-129	pattern	129	5bd169e67c82c2c2e98ef7008bdf261f2ddf30b1c00f9e7f275bb3e8a28dc9a2	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-32768	pattern	32768	f6412b05e7fb1077797c5f65effd232df1be3d585e92923cfa9981a09e4b14d8	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)
+pattern-65600	pattern	65600	2cd44b7675733b5d11fd1638af852194d494a8ba9846e026be6eb8dd16a80db5	Python 3.14.8 hashlib.blake2s (CPython built-in _blake2), cross-checked with openssl dgst -blake2s256 (OpenSSL 4.1.0)

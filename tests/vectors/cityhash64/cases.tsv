@@ -1,0 +1,16 @@
+# CityHash64 reference copy of the named inline values in crates/hasher/tests/conformance.rs and crates/hasher-cli/tests/cli.rs; no test reads this file. The digest is the 64-bit result, big-endian. Rows named *-seed-N are CityHash64WithSeed with seed N.
+# name	recipe	input	digest	source
+empty	hex		9ae16a3b2f90404f	k2, CityHash v1.1.1 city.cc HashLen0to16; first row of city-test.cc testdata
+a	hex	61	b3454265b6df75e3	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+abc	hex	616263	24a5b3a074e7f369	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+hello	hex	68656c6c6f	b48be5a931380ce8	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+check	hex	313233343536373839	6290b5b99f49dc6a	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+fox	hex	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	c268724928feca7d	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+pattern-65600	pattern	65600	0fd9e180e96ec901	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+pattern-3000000	pattern	3000000	21c783c506cc1081	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+pattern-4194319	pattern	4194319	88f7ab6713f45ced	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+million-a	repeat-a	1000000	10ab1561375117bc	Kotlin compiler 2.2.21 CityHashKt.cityHash64
+empty-seed-1234567	hex		75106db890237a4a	CityHash64WithSeed(s, 0, 1234567): row 0, column 1 of city-test.cc testdata
+abc-seed-0	hex	616263	56848711f2055db1	CityHash64WithSeed(s, 3, 0), derived from the abc row with HashLen16(h - k2, seed) (city.cc formula; not independent)
+abc-seed-0x9e3779b185ebca8d	hex	616263	fdd128b241186a7f	CityHash64WithSeed(s, 3, 0x9e3779b185ebca8d), derived as above (not independent)
+abc-seed-u64-max	hex	616263	774f109c6679e4ff	CityHash64WithSeed(s, 3, 0xffffffffffffffff), derived as above (not independent)

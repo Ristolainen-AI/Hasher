@@ -1,0 +1,62 @@
+{
+  "environment": {
+    "date": "2026-11-25T14:23:47+00:00",
+    "git_revision": "d190cb5",
+    "git_dirty": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "large",
+      "small"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--simd"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 1.2
+  },
+  "results": [
+    {
+      "case": "large",
+      "algorithm": "sha256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.12311566702555865,
+      "mib_per_s": 2079.345433322103
+    },
+    {
+      "case": "small",
+      "algorithm": "sha256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.023866957984864712,
+      "mib_per_s": 1309.341559985033
+    },
+    {
+      "case": "large",
+      "algorithm": "sha224",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.1223625410348177,
+      "mib_per_s": 2092.143541928868
+    },
+    {
+      "case": "small",
+      "algorithm": "sha224",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.023601541994139552,
+      "mib_per_s": 1324.0660295738144
+    }
+  ]
+}

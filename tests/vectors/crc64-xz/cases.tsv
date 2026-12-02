@@ -1,0 +1,10 @@
+# CRC-64/XZ values. Each crc is the 64-bit value as 16 lowercase hex digits, big-endian as the library prints.
+# The check value is the `check` parameter of the CRC RevEng catalogue entry CRC-64/XZ
+# (width=64 poly=0x42f0e1eba9ea3693 init=0xffffffffffffffff refin=true refout=true xorout=0xffffffffffffffff).
+# Every non-empty value was reproduced with XZ Utils 5.8.4: the CRC-64 that xz --check=crc64 stores in the block's
+# Check field, read back with xz --robot -lvv. Read by crates/hasher/tests/public_crc64-xz.rs.
+# name	input	digest	source
+empty		0000000000000000	CRC RevEng CRC-64/XZ (init and xorout cancel on empty input); Go hash/crc64 golden table
+123456789	313233343536373839	995dc9bbdf1939fa	CRC RevEng CRC-64/XZ check parameter; xz 5.8.4
+message-digest	6d65737361676520646967657374	5dbcc956318a9b6f	xz 5.8.4
+quick-brown-fox	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	5b5eb8c2e54aa1c4	xz 5.8.4

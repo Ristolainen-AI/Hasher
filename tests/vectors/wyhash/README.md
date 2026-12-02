@@ -1,0 +1,18 @@
+# wyhash test material
+
+## Upstream
+
+The wyhash repository publishes no expected values for final version 4.2/4.3: `test_vector.cpp` at [wangyi-fudan/wyhash e4764a0b637d34d3421a7760affada9288b625a8](https://github.com/wangyi-fudan/wyhash/blob/e4764a0b637d34d3421a7760affada9288b625a8/test_vector.cpp) (SHA-256 `f4b305be14259e5e78cb60536570dea839c7d44d495e893d2e22a8a0bc94000e`) only prints seven messages hashed with seeds 0 to 6, and the expected values its earlier revisions listed belong to an older version. Its seven inputs and seeds are used in `cases.tsv` and the tests, with values from the sources below. Nothing is vendored from the repository.
+
+SMHasher's published verification value for wyhash v4.2, `0x9DAE7DD3` ([rurban/smhasher 857c81fb5291a9f2d7e20304f92d7f0b4898ef3e](https://github.com/rurban/smhasher/blob/857c81fb5291a9f2d7e20304f92d7f0b4898ef3e/main.cpp), `main.cpp` SHA-256 `0dd7c6f8915eabc108ba5a326dd5693753de35aa2add7221ad2b727b4a47f31c`), is written inline in [`crates/hasher/tests/public_wyhash.rs`](../../../crates/hasher/tests/public_wyhash.rs), which reimplements the `VerificationTest` procedure of `KeysetTest.cpp`; SMHasher's bundled `wyhash.h` (SHA-256 `fea8f94b3aa9ce96e766b68b4d4d550edc53ae85109170b38fc8fae663164532`) has the same `wyhash` function and secret as upstream 4.2. Only the number is used.
+
+## Project-owned files
+
+- `wyhash_reference.py`: a project-written Python transcription of `wyhash()` from `wyhash.h` (final version 4.2/4.3, header SHA-256 `fdd18581ee11b60f9c8749c120214862a09af39de44bbad90883faeb732946cb`), with the default secret, `WYHASH_CONDOM 1` and the full 128-bit multiply. It is not independent of the Rust implementation's author. It reproduces SMHasher's `0x9DAE7DD3` (`python3 wyhash_reference.py smhasher`). `lengths` prints every prefix length 0 to 4,160 of the pattern input (byte `i` = `i % 251`) with seeds 0 and `0x0123456789abcdef`; `named` prints the named values of `cases.tsv`. Run under Python 3.14.
+- `WyhashReference.java`: a project-written driver that calls hash4j's `WyhashFinal4` (Dynatrace, Apache-2.0; `intellij.libraries.hash4j.jar` of IntelliJ IDEA 2026.3, SHA-256 `e9b4a1601fdf9693eaf106256fc0b7a7d3b77fc6c498c2b3204355619a443281`), an implementation independent of this project, through reflection with the 4.2 secret. hash4j implements final version 4.0, whose loop runs while more than 48 bytes remain, so its values equal wyhash 4.2 except at the positive multiples of 48. It printed the same lengths and seeds (and, with `named`, the named inputs) under Java 25.0.4.1; they agreed with the script at all 8,150 lengths where hash4j is valid and differed at all 172 multiples of 48, as expected.
+- `reference-lengths.tsv` (seed 0) and `reference-lengths-seeded.tsv` (seed `0x0123456789abcdef`): the script's output, 4,161 lines each after a `#` header, generated on 2026-11-27, with a third column: `hash4j` where hash4j gave the same value, `script` at the 86 positive multiples of 48 up to 4,128, where the value comes from the project-written script alone. The inputs and the files are original to this project.
+- `cases.tsv`: the named vectors that the conformance and CLI tests write inline, with their sources. No test reads it.
+
+SHA-256 of `reference-lengths.tsv`: `ed0947bb6a744c35f76c6ee66ccfff422d7237cec1e4d13933fa7f620199abf1`; of `reference-lengths-seeded.tsv`: `9f9295d356306e3681f81e0ff7e2ecc147e28ce2a1108d15ce6078133e8fa701`.
+
+Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_wyhash.rs`](../../../crates/hasher/tests/public_wyhash.rs). Run them with `cargo test --locked -p hasher --test public_wyhash`.

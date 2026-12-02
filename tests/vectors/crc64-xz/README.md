@@ -1,0 +1,5 @@
+# CRC-64/XZ test vectors
+
+- `cases.tsv`: the CRC RevEng catalogue check value for `123456789`, the empty input, and two strings, each non-empty value reproduced with XZ Utils 5.8.4.
+- `go-golden.tsv`: the 32 strings of the `golden` table in Go's `src/hash/crc64/crc64_test.go` with their `outECMA` values, which are CRC-64/XZ. Source: [golang/go at 16d31dcc838e87d34f670ffd00e123f7a0d00d30](https://github.com/golang/go/blob/16d31dcc838e87d34f670ffd00e123f7a0d00d30/src/hash/crc64/crc64_test.go), downloaded on 2026-11-26, file SHA-256 `67e1f9265216373e1c0e986305b95fc43860c5a8ac43af57310b0251d06e87fb`. Copyright 2009 The Go Authors, BSD 3-Clause licence; the licence is in [`LICENSE-go`](LICENSE-go), copied from the repository root at the same revision. Only the input strings and the `outECMA` values were extracted (inputs as hex); the Go code was neither vendored nor run.
+- `reference-lengths.tsv`: every prefix length 0 to 4,160 of the project-owned input `i % 251`, read back from the CRC-64 check field of `.xz` files written by XZ Utils 5.8.4; see its header.

@@ -1,0 +1,80 @@
+{
+  "environment": {
+    "date": "2026-11-25T20:45:42+00:00",
+    "git_revision": "0772864",
+    "git_dirty": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "large",
+      "small"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "1",
+      "--simd"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 1.2
+  },
+  "results": [
+    {
+      "case": "large",
+      "algorithm": "blake3",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.1352958750212565,
+      "mib_per_s": 1892.1493353716771
+    },
+    {
+      "case": "small",
+      "algorithm": "blake3",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.04401850001886487,
+      "mib_per_s": 709.928779640544
+    },
+    {
+      "case": "large",
+      "algorithm": "xxh3-64",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.020166125032119453,
+      "mib_per_s": 12694.555825289082
+    },
+    {
+      "case": "small",
+      "algorithm": "xxh3-64",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.024590665940195322,
+      "mib_per_s": 1270.8073899259266
+    },
+    {
+      "case": "large",
+      "algorithm": "xxh3-128",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.01989645801950246,
+      "mib_per_s": 12866.611723004638
+    },
+    {
+      "case": "small",
+      "algorithm": "xxh3-128",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02517087501473725,
+      "mib_per_s": 1241.5142493736707
+    }
+  ]
+}

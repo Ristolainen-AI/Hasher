@@ -1,0 +1,19 @@
+# SipHash-2-4 (64-bit output) reference vectors. No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs and the generated sets beside it are loaded by the tests.
+# Recipes: hex = input bytes in hex; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8. The key is 32 hex digits, the 16 key bytes in order. Digests are the 8 output bytes in little-endian order.
+# name	recipe	input	key	digest	source
+empty-zero-key	hex		00000000000000000000000000000000	d70077739d4b921e	openssl mac SIPHASH size:8 (OpenSSL 4.1.0); the default key
+empty	hex		000102030405060708090a0b0c0d0e0f	310e0edd47db6f72	reference vectors.h vectors_sip64 entry 0; openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+paper-appendix-a	hex	000102030405060708090a0b0c0d0e	000102030405060708090a0b0c0d0e0f	e545be4961ca29a1	Aumasson and Bernstein (2012) Appendix A, result 0xa129ca6149be45e5 written little-endian; reference vectors.h vectors_sip64 entry 15; openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+seven	hex	00010203040506	000102030405060708090a0b0c0d0e0f	37d1018bf50002ab	reference vectors.h vectors_sip64 entry 7; openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+eight	hex	0001020304050607	000102030405060708090a0b0c0d0e0f	6224939a79f5f593	reference vectors.h vectors_sip64 entry 8; openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+abc-zero-key	hex	616263	00000000000000000000000000000000	deee70479684c83f	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+abc	hex	616263	000102030405060708090a0b0c0d0e0f	a50720aa53fabc5d	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+abc-reversed-key	hex	616263	ffeeddccbbaa99887766554433221100	0042357fb4137366	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+empty-reversed-key	hex		ffeeddccbbaa99887766554433221100	e93c6eeaf4f3166d	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+million-a-zero-key	repeat-a	1000000	00000000000000000000000000000000	4ade05fc0bdd2af8	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+million-a	repeat-a	1000000	000102030405060708090a0b0c0d0e0f	fd36d9944e629d02	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+million-a-reversed-key	repeat-a	1000000	ffeeddccbbaa99887766554433221100	1208997d2873d683	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+pattern-65600-zero-key	pattern	65600	00000000000000000000000000000000	07891dd27d62b02f	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+pattern-65600	pattern	65600	000102030405060708090a0b0c0d0e0f	ae223010e001c45b	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+pattern-1000003-zero-key	pattern	1000003	00000000000000000000000000000000	38810e9889e7a899	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)
+pattern-1000003	pattern	1000003	000102030405060708090a0b0c0d0e0f	6ce0a22686b7be44	openssl mac SIPHASH size:8 (OpenSSL 4.1.0)

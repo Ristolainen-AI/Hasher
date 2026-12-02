@@ -1,0 +1,17 @@
+# name	recipe	input	digest	source
+empty	hex		d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f	CAVP SHA224ShortMsg.rsp Len = 0; Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+abc	hex	616263	23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7	NIST FIPS 180-4 SHA-224 example; Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+two-block	hex	6162636462636465636465666465666765666768666768696768696a68696a6b696a6b6c6a6b6c6d6b6c6d6e6c6d6e6f6d6e6f706e6f7071	75388b16512776cc5dba5da1fd890150b0c6455cb4f58b1952522525	NIST FIPS 180-4 SHA-224 example (56-byte message); Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+million-a	repeat-a	1000000	20794655980c91d8bbb4c1ea97618a4bf03f42581948b2ee4ee7ad67	NIST example value (one million a); Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-55	ascending	55	8991dfba74284e04dc7581c7c3e4068ff6cb7a63733361429834bb56	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-56	ascending	56	2b2cd637c16ad7290bb067ad7d8fd04e204fa43a84366afc7130f4ef	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-57	ascending	57	e87f5bc938c3b981c197d4b163c635a5049fac81c4c6467e1251be48	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-63	ascending	63	049e8dd7eab3378ce9f823bfb569e5b270235d4b7f9623606971998f	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-64	ascending	64	c37b88a3522dbf7ac30d1c68ea397ac11d4773571aed01ddab73531e	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-65	ascending	65	114b5fd665736a96585c5d5837d35250aed73c725252cbf7f8b121f6	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-119	ascending	119	762f18c0df65c3d0ea64126c8a6e51db4425e76d4d969ed0f83899be	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-120	ascending	120	d022deb78772a77e8b91d68f90ca1f636e8fe047ae219434ced18eef	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-121	ascending	121	a802d8b618a503352cdbcc1fbef04ea36499ea72d0e32d314caf83e5	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-127	ascending	127	554c9c3f7e92b80f4121e00cc147535d377eaeb4fb1fa8e25c7f81c1	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-128	ascending	128	67d88da33fd632d8742424791dface672ff59d597fe38b3f2a998386	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224
+ascending-129	ascending	129	a80cb91e08a62f062bd17db00d0e1979d041edeb52b497b205266b9c	Python 3.14.8 hashlib.sha224 (OpenSSL 3.5.9), cross-checked with OpenSSL 4.1.0 openssl dgst -sha224

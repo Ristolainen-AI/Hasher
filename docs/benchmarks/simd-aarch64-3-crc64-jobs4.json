@@ -1,0 +1,39 @@
+{
+  "environment": {
+    "date": "2026-11-25T16:38:27+00:00",
+    "git_revision": "8becfc0",
+    "git_dirty": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "large"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "4",
+      "--simd"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 0.1
+  },
+  "results": [
+    {
+      "case": "large",
+      "algorithm": "crc64-nvme",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.016459250007756054,
+      "mib_per_s": 15553.564097961069
+    }
+  ]
+}

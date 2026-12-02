@@ -1,0 +1,17 @@
+# POSIX cksum CRC reference values at the input lengths where the number of length octets changes (1 to 2, 2 to 3, 3 to 4).
+# recipe pattern251: byte i = (i % 251) as u8 for i in 0..length; nothing else is stored, so the file stays small.
+# A line gives the recipe, the length in bytes and the checksum as 8 lowercase hex digits, big-endian as the library prints.
+# Generator: the macOS 27.2.1 (build 26B131) /usr/bin/cksum with no options, the input streamed to its stdin from Python 3.14
+# in 1,028,096-byte blocks (4,096 periods of the pattern); the decimal first field converted with format(value, "08x") and the
+# second field checked to equal the length. Cross-checked with Perl 5.34 Digest::CRC 0.22 as for reference-lengths.tsv.
+# Generated 2026-11-25. The inputs and this file are original to this project; no upstream test data is included.
+# recipe	length	cksum
+pattern251	255	28e7f613
+pattern251	256	ccd12e5c
+pattern251	257	0a24149a
+pattern251	65535	b1327730
+pattern251	65536	07dc6815
+pattern251	65537	764b5abc
+pattern251	16777215	cda3e41a
+pattern251	16777216	d38ff63c
+pattern251	16777217	8601b852

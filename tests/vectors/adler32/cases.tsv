@@ -1,0 +1,7 @@
+# name	input	digest	source
+empty		00000001	RFC 1950 section 2.2 (s1 = 1, s2 = 0); Python zlib.adler32
+a	61	00620062	Python zlib.adler32; Go hash/adler32 golden table
+abc	616263	024d0127	Python zlib.adler32; Go hash/adler32 golden table
+Wikipedia	57696b697065646961	11e60398	Python zlib.adler32
+1000000-ff	fill:ff:1000000	3843e1be	Python zlib.adler32
+1000000-a	fill:61:1000000	15d870f9	Python zlib.adler32

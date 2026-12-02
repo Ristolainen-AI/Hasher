@@ -1,0 +1,80 @@
+{
+  "environment": {
+    "date": "2026-11-25T16:38:26+00:00",
+    "git_revision": "8becfc0",
+    "git_dirty": true,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "large",
+      "small"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "1",
+      "--simd"
+    ],
+    "example_args": [],
+    "seconds_elapsed": 1.9
+  },
+  "results": [
+    {
+      "case": "large",
+      "algorithm": "sha512",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.17121487495023757,
+      "mib_per_s": 1495.197190515162
+    },
+    {
+      "case": "small",
+      "algorithm": "sha512",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.049420416937209666,
+      "mib_per_s": 632.3297522905199
+    },
+    {
+      "case": "large",
+      "algorithm": "sha384",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.17891387501731515,
+      "mib_per_s": 1430.8560472195045
+    },
+    {
+      "case": "small",
+      "algorithm": "sha384",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.04890858300495893,
+      "mib_per_s": 638.9471556931328
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-nvme",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.018214750103652477,
+      "mib_per_s": 14054.543627730918
+    },
+    {
+      "case": "small",
+      "algorithm": "crc64-nvme",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.027963917003944516,
+      "mib_per_s": 1117.5115415909709
+    }
+  ]
+}

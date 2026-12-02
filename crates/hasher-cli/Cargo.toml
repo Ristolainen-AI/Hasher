@@ -1,0 +1,23 @@
+[package]
+name = "hasher-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Compute file and stream digests from the command line"
+
+[[bin]]
+name = "hasher"
+path = "src/main.rs"
+doc = false
+
+[features]
+default = ["simd"]
+# Compiles in the library's accelerated back ends, which `--simd` selects.
+simd = ["hasher/simd"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+hasher = { path = "../hasher", version = "0.2.0", features = ["all"] }
+rayon = "1.12"

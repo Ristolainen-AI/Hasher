@@ -1,0 +1,227 @@
+{
+  "environment": {
+    "date": "2026-12-01T20:34:00+00:00",
+    "git_revision": null,
+    "git_dirty": null,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "memory",
+      "large",
+      "small"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [
+      "--jobs",
+      "1",
+      "--simd"
+    ],
+    "example_args": [
+      "--simd"
+    ],
+    "seconds_elapsed": 31.2
+  },
+  "results": [
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.3886e-08,
+      "mib_per_s": 1801.190941686832
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.7551e-07,
+      "mib_per_s": 8214.864040714181
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0001151,
+      "mib_per_s": 8688.097306689835
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0074153,
+      "mib_per_s": 8630.803878467494
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.3155e-08,
+      "mib_per_s": 1840.9035213391644
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.5368e-07,
+      "mib_per_s": 8610.143713630752
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00011741,
+      "mib_per_s": 8517.162081594413
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.007483,
+      "mib_per_s": 8552.719497527729
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.746e-08,
+      "mib_per_s": 1629.3421316070476
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.0936e-07,
+      "mib_per_s": 35719.18434528164
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 2.0286e-05,
+      "mib_per_s": 49295.08035098098
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0010871,
+      "mib_per_s": 58872.22886578972
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.2565e-08,
+      "mib_per_s": 1874.2562951021034
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 9.2425e-08,
+      "mib_per_s": 42263.99783608331
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 1.7116e-05,
+      "mib_per_s": 58424.86562280907
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0010787,
+      "mib_per_s": 59330.67581347919
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.04273245809599757,
+      "mib_per_s": 5990.762324622219
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030291707953438163,
+      "mib_per_s": 1031.6354577310346
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32c",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.04279233398847282,
+      "mib_per_s": 5982.3799297547075
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32c",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030307207955047488,
+      "mib_per_s": 1031.1078488771018
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-nvme",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.021891916170716286,
+      "mib_per_s": 11693.814191671276
+    },
+    {
+      "case": "small",
+      "algorithm": "crc64-nvme",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028180917026475072,
+      "mib_per_s": 1108.9064266660173
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-xz",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.021487792022526264,
+      "mib_per_s": 11913.741520377147
+    },
+    {
+      "case": "small",
+      "algorithm": "crc64-xz",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030029040994122624,
+      "mib_per_s": 1040.6592740046658
+    }
+  ]
+}

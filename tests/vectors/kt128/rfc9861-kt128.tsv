@@ -1,0 +1,25 @@
+# KT128(M, C, L) test vectors of RFC 9861, all 18 given for KT128; 12 have the empty customization string C.
+# The values are quoted from RFC 9861 (IRTF, October 2025), section 5 "Test Vectors",
+# https://www.rfc-editor.org/rfc/rfc9861, retrieved 2026-11-27. RFC text is subject to BCP 78 and the IETF Trust's
+# Legal Provisions Relating to IETF Documents (https://trustee.ietf.org/license-info); see README.md in this directory.
+# Recipes: empty = no bytes; ptn(n) = n bytes of the pattern 00 01 .. FA repeated (byte i = i % 251);
+# ff*n = n bytes FF. part is all (the whole output of len bytes) or last (only its last 32 bytes are given).
+# message	customization	len	part	output	source
+empty	empty	32	all	1ac2d450fc3b4205d19da7bfca1b37513c0803577ac7167f06fe2ce1f0ef39e5	RFC 9861 section 5
+empty	empty	64	all	1ac2d450fc3b4205d19da7bfca1b37513c0803577ac7167f06fe2ce1f0ef39e54269c056b8c82e48276038b6d292966cc07a3d4645272e31ff38508139eb0a71	RFC 9861 section 5
+empty	empty	10032	last	e8dc563642f7228c84684c898405d3a834799158c079b12880277a1d28e2ff6d	RFC 9861 section 5
+ptn(1)	empty	32	all	2bda92450e8b147f8a7cb629e784a058efca7cf7d8218e02d345dfaa65244a1f	RFC 9861 section 5
+ptn(17)	empty	32	all	6bf75fa2239198db4772e36478f8e19b0f371205f6a9a93a273f51df37122888	RFC 9861 section 5
+ptn(289)	empty	32	all	0c315ebcdedbf61426de7dcf8fb725d1e74675d7f5327a5067f367b108ecb67c	RFC 9861 section 5
+ptn(4913)	empty	32	all	cb552e2ec77d9910701d578b457ddf772c12e322e4ee7fe417f92c758f0d59d0	RFC 9861 section 5
+ptn(83521)	empty	32	all	8701045e22205345ff4dda05555cbb5c3af1a771c2b89baef37db43d9998b9fe	RFC 9861 section 5
+ptn(1419857)	empty	32	all	844d610933b1b9963cbdeb5ae3b6b05cc7cbd67ceedf883eb678a0a8e0371682	RFC 9861 section 5
+ptn(24137569)	empty	32	all	3c390782a8a4e89fa6367f72feaaf13255c8d95878481d3cd8ce85f58e880af8	RFC 9861 section 5
+empty	ptn(1)	32	all	fab658db63e94a246188bf7af69a133045f46ee984c56e3c3328caaf1aa1a583	RFC 9861 section 5
+ff*1	ptn(41)	32	all	d848c5068ced736f4462159b9867fd4c20b808acc3d5bc48e0b06ba0a3762ec4	RFC 9861 section 5
+ff*3	ptn(1681)	32	all	c389e5009ae57120854c2e8c64670ac01358cf4c1baf89447a724234dc7ced74	RFC 9861 section 5
+ff*7	ptn(68921)	32	all	75d2f86a2e644566726b4fbcfc5657b9dbcf070c7b0dca06450ab291d7443bcf	RFC 9861 section 5
+ptn(8191)	empty	32	all	1b577636f723643e990cc7d6a659837436fd6a103626600eb8301cd1dbe553d6	RFC 9861 section 5
+ptn(8192)	empty	32	all	48f256f6772f9edfb6a8b661ec92dc93b95ebd05a08a17b39ae3490870c926c3	RFC 9861 section 5
+ptn(8192)	ptn(8189)	32	all	3ed12f70fb05ddb58689510ab3e4d23c6c6033849aa01e1d8c220a297fedcd0b	RFC 9861 section 5
+ptn(8192)	ptn(8190)	32	all	6a7c1b6a5cd0d8c9ca943a4a216cc64604559a2ea45f78570a15253d67ba00ae	RFC 9861 section 5

@@ -1,0 +1,13 @@
+# MurmurHash3 x64_128 reference copy of the inline values in crates/hasher/tests/conformance.rs; no test reads this file. The digest is the reference's output bytes on a little-endian machine: h1 then h2, each little-endian. The reference source publishes no test vectors.
+# name	recipe	input	seed	digest	source
+empty	hex		0	00000000000000000000000000000000	Widely published value of MurmurHash3_x64_128; recalled, not fetched; agrees with this implementation after it passed the SMHasher verification value
+hello	hex	68656c6c6f	0	029bbd41b3a7d8cb191dae486a901e5b	Widely published value of MurmurHash3_x64_128; recalled, not fetched; agrees with this implementation after it passed the SMHasher verification value (Python mmh3.hash64: -3758069500696749310, 6565844092913065241)
+quick-brown-fox	hex	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	0	6c1b07bc7bbc4be347939ac4a93c437a	Widely published value of MurmurHash3_x64_128; recalled, not fetched; agrees with this implementation after it passed the SMHasher verification value (Guava HashCode.toString())
+abc	hex	616263	0	6778ad3f3f3f96b4522dca264174a23b	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+abc-seeded	hex	616263	2538058380	dccec3bf0d634337bf04b52034a2e0cd	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+empty-seed-max	hex		4294967295	ecc93b9d4ddff16a6b44e61e12217485	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+million-a	repeat-a	1000000	0	2ea511ec04d5a6e089b4df9789c62eb7	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+pattern-65600	pattern	65600	0	cdfd5116fac4cf5fa75bf16e4b10af68	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+pattern-4194319	pattern	4194319	0	73d9259a7943dcc9419126e6e3562e3c	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+pattern-65549-seed-1	pattern	65549	1	71d56a105e90bd665345f53c0d56e4b3	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available
+pattern-1000003-seed-max	pattern	1000003	4294967295	e4c7240cb6bee13332cbc6b802072f5e	This implementation, after it passed the SMHasher verification value 0x6384BA69; no independent implementation was available

@@ -1,0 +1,26 @@
+# rapidhash V3 (rapidhash_withSeed, default secret) reference copy of the named inline values in crates/hasher/tests/conformance.rs and crates/hasher-cli/tests/cli.rs; no test reads this file. The digest is the 64-bit result, big-endian; the seed is decimal.
+# name	recipe	input	seed	digest	source
+smhasher-verification	smhasher	-	-	1fdc65ee	SMHasher main.cpp (rurban/smhasher 857c81f) VerificationTest value for rapidhash v3, a 32-bit value; reproduced by hash4j and the script
+text-empty	hex		0	0338dc4be2cecdae	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-a	hex	61	0	599f47df33a2e1eb	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-abc	hex	616263	0	cb475beafa9c0da2	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-hello	hex	68656c6c6f	0	2e2d7651b45f7946	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-123456789	hex	313233343536373839	0	7e7d033b96b916a1	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-fox	hex	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	0	91722dc8d52a3f7b	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-abc	hex	616263	42	c9ec8265a55d0854	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+text-abc	hex	616263	18446744073709551615	ac0a982a5654a40d	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-5	pattern	5	0	780350d4a370d3f5	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-6	pattern	6	0	0f63754d0338d55a	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-7	pattern	7	0	7f403e573bb8ebc1	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-16	pattern	16	0	d6bfc1bcf7e9ca19	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-17	pattern	17	0	7508c9e74d5b5366	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-112	pattern	112	0	667174637fd34ae7	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-113	pattern	113	0	abaf0e2bdacf7e23	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-224	pattern	224	0	eefa9c2e54fc0df1	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-225	pattern	225	0	f6c6e7081ab8456d	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-65600	pattern	65600	0	ff88f98114ca2812	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-3000001	pattern	3000001	0	e7e3a4d9624b09df	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-4194319	pattern	4194319	0	390715bca584fafa	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+million-a	repeat-61	1000000	0	ad28481e936de4b7	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-1000	pattern	1000	81985529216486895	0608b3a6802f598a	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py
+pattern-100	pattern	100	18446744073709551615	153008484a1b8800	hash4j Hashing.rapidhashV3 (RapidhashV3Reference.java named); equals hash4j in Android Studio and project-written rapidhash_v3_reference.py

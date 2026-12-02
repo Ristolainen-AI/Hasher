@@ -1,0 +1,8 @@
+# RFC 3720 Appendix B.4 "CRC Examples", https://www.rfc-editor.org/rfc/rfc3720#appendix-B.4
+# The RFC prints each CRC as its four bytes least significant first (for example "aa 36 91 8a"); the crc column here is
+# the 32-bit value big-endian, as the library prints it. Each message is 32 bytes, written here in hex.
+# name	message	crc
+zeros	0000000000000000000000000000000000000000000000000000000000000000	8a9136aa
+ones	ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff	62a8ab43
+ascending	000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f	46dd794e
+descending	1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100	113fdb5c

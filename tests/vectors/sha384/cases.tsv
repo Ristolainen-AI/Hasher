@@ -1,0 +1,11 @@
+# name	recipe	input	digest	source
+empty	hex		38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b	NIST FIPS 180-4 / CAVP SHA384ShortMsg.rsp empty
+abc	hex	616263	cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7	NIST FIPS 180-4 example
+two-block	hex	61626364656667686263646566676869636465666768696a6465666768696a6b65666768696a6b6c666768696a6b6c6d6768696a6b6c6d6e68696a6b6c6d6e6f696a6b6c6d6e6f706a6b6c6d6e6f70716b6c6d6e6f7071726c6d6e6f707172736d6e6f70717273746e6f707172737475	09330c33f71147e83d192fc782cd1b4753111b173b3b05d22fa08086e3b0f712fcc7c71a557e2db966c3e9fa91746039	NIST FIPS 180-4 example (112-byte message)
+million-a	repeat-a	1000000	9d0e1809716474cb086e834e310a4a1ced149e9c00f248527972cec5704c2a5b07b8b3dc38ecc4ebae97ddd87f3d8985	NIST example value (one million a)
+ascending-111	ascending	111	f5f9fe110d809d34029de262a01b208356caec6e054c7f926b2591f6c9780579d4b59f5578c6f531a84f158a33660cef	Python 3.14.8 hashlib.sha384 (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 384
+ascending-112	ascending	112	33ba080ec0ccb378e4e95fed3b26c23aa1a280476e007519ee47f60cd9c5c8a65d627259a9aa2fd33ca06d3c14ee5548	Python 3.14.8 hashlib.sha384 (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 384
+ascending-113	ascending	113	f14fc73c4192759b70993dc35fbee193a60a98dbd1f8b2421afa253dec63015a0d6b75fb50f9f9a5f7fb8e7241540699	Python 3.14.8 hashlib.sha384 (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 384
+ascending-127	ascending	127	d5fcfe2fcf6b3ef375ede37c8123d9b78065fecc1d55197e2f7721e6e9a93d0ba4d7fd15f9b96dea2744df24141ba2ef	Python 3.14.8 hashlib.sha384 (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 384
+ascending-128	ascending	128	ca2385773319124534111a36d0581fc3f00815e907034b90cff9c3a861e126a741d5dfcff65a417b6d7296863ac0ec17	Python 3.14.8 hashlib.sha384 (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 384
+ascending-129	ascending	129	ef49ae5b9ad51433d00323528d81ea8d2e4d2b507dbd9f1cb84f952b66249a788b1c89fcdb77a0db9f1feb901d47fc73	Python 3.14.8 hashlib.sha384 (OpenSSL 3.5.9), cross-checked with shasum 6.02 -a 384

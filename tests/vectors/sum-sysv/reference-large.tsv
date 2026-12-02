@@ -1,0 +1,14 @@
+# System V sum reference values of multi-megabyte inputs, including byte sums of 2^32 and more.
+# recipe ff: length bytes of 0xff; recipe pattern251: byte i = (i % 251) as u8. Nothing else is stored, so the file stays small.
+# A line gives the recipe, the length in bytes, the checksum as 4 lowercase hex digits, big-endian as the library prints,
+# and the exact (unwrapped) sum of all bytes, for reference.
+# Generator: the macOS 27.2.1 (build 26B131) /usr/bin/cksum -o 2 (FreeBSD cksum, historic algorithm 2), the input streamed to its stdin from Python 3.14
+# in 1,028,096-byte blocks; the decimal first field converted with format(value, "04x") and the block count checked. Cross-checked as reference-lengths.tsv.
+# Generated 2026-11-26. The inputs and this file are original to this project; no upstream test data is included.
+# recipe	length	sum-sysv	byte-sum
+ff	16843009	ffff	4294967295
+ff	16843010	00fe	4294967550
+ff	20000000	02fc	5100000000
+pattern251	3000000	0f12	374995128
+pattern251	34230000	6b76	4278742125
+pattern251	40000000	fd90	4999992203

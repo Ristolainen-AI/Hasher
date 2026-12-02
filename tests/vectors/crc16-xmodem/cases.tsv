@@ -1,0 +1,14 @@
+# CRC-16/XMODEM values. Each crc is the 16-bit value as 4 lowercase hex digits, big-endian as the library prints.
+# The check value is the `check` parameter of the CRC RevEng catalogue entry CRC-16/XMODEM
+# (width=16  poly=0x1021  init=0x0000  refin=false  refout=false  xorout=0x0000  check=0x31c3  residue=0x0000);
+# T and CatMouse987654321 are the two codewords the catalogue quotes from Numerical Recipes, the message followed by its CRC, high byte first.
+# Every value was reproduced with Python 3.14.8 binascii.crc_hqx(data, 0) and with Perl Digest::CRC 0.22. Read by crates/hasher/tests/public_crc16-xmodem.rs.
+# name	input	digest	source
+empty		0000	CRC RevEng CRC-16/XMODEM (init and xorout zero); Python binascii.crc_hqx; Perl Digest::CRC
+123456789	313233343536373839	31c3	CRC RevEng CRC-16/XMODEM check parameter; Python binascii.crc_hqx; Perl Digest::CRC
+T	54	1a71	CRC RevEng CRC-16/XMODEM codeword 541A71 (Numerical Recipes in C, 2nd ed., p.898); Python binascii.crc_hqx; Perl Digest::CRC
+CatMouse987654321	4361744d6f757365393837363534333231	e556	CRC RevEng CRC-16/XMODEM codeword 4361744D...31E556 (Numerical Recipes in C, 2nd ed., p.898); Python binascii.crc_hqx; Perl Digest::CRC
+a	61	7c87	Python binascii.crc_hqx; Perl Digest::CRC
+abc	616263	9dd6	Python binascii.crc_hqx; Perl Digest::CRC
+message-digest	6d65737361676520646967657374	9ba6	Python binascii.crc_hqx; Perl Digest::CRC
+quick-brown-fox	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	f0c8	Python binascii.crc_hqx; Perl Digest::CRC

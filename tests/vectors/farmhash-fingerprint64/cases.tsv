@@ -1,0 +1,21 @@
+# FarmHash Fingerprint64 reference copy of the named inline values in crates/hasher/tests/conformance.rs, crates/hasher/tests/public_farmhash-fingerprint64.rs and crates/hasher-cli/tests/cli.rs; no test reads this file. The digest is the 64-bit result, big-endian.
+# name	recipe	input	digest	source
+empty	hex		9ae16a3b2f90404f	k2, FarmHash 1.1 farmhash.cc HashLen0to16; first row of the farmhashnaTest self-test
+a	hex	61	b3454265b6df75e3	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+abc	hex	616263	24a5b3a074e7f369	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+hello	hex	68656c6c6f	b48be5a931380ce8	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+check	hex	313233343536373839	6290b5b99f49dc6a	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+fox	hex	54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67	abbe83f33b1b5134	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+bigquery-1footrue	hex	31666f6f74727565	ea9af1c357a4ccc9	BigQuery documentation, FARM_FINGERPRINT example: -1541654101129638711; also Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+bigquery-2applefalse	hex	326170706c6566616c7365	26c7d758028ba93b	BigQuery documentation, FARM_FINGERPRINT example: 2794438866806483259; also Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+bigquery-3true	hex	3374727565	bc4631f2e60ee4d0	BigQuery documentation, FARM_FINGERPRINT example: -4880158226897771312; also Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-64	pattern	64	f58504bb53decc4b	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-65	pattern	65	c6a3282c3e793dbe	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-128	pattern	128	1c484c95f0ea5dd3	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-129	pattern	129	ce8ba3741121083e	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-192	pattern	192	6a48f302825fe8d4	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-193	pattern	193	7c2613a6ee7a0ecb	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-65600	pattern	65600	df088eb58a73ccac	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-3000000	pattern	3000000	367e0eed9e71343b	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+pattern-4194319	pattern	4194319	97096cf73ee10d76	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree
+million-a	repeat-a	1000000	e8997dde2feb6349	Guava 33.4.6 Hashing.farmHashFingerprint64() and hash4j Hashing.farmHashNa(), which agree

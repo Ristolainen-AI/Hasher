@@ -1,0 +1,21 @@
+# SHA3-224 (FIPS 202) reference vectors. No test reads this file; the same values are inline in crates/hasher/tests/conformance.rs.
+# Recipes: hex = input bytes in hex; repeat-a = that many 'a' bytes; pattern = that many bytes with byte i = (i % 251) as u8.
+# name	recipe	input	digest	source
+empty	hex		6b4e03423667dbb73b6e15454f0eb1abd4597f9a1b078e3f5b5a6bc7	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0); equals NIST CAVP SHA3_224ShortMsg.rsp Len = 0
+abc	hex	616263	e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+million-a	repeat-a	1000000	d69335b93325192e516a912e6d19a15cb51c6ed5c15243e7a7fd653c	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-1	pattern	1	bdd5167212d2dc69665f5a8875ab87f23d5ce7849132f56371a19096	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-142	pattern	142	4353e7ed38eb9cc41abbf0709c6ab707de70d759e5d6eedf09043fd0	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-143	pattern	143	64d0e8a1be3cf30ef6727b30a6e428f7f068d44634c943d277ad8e7f	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-144	pattern	144	5be75e6a08f19913a1d8036c056cc4556b98dc90aeca3f2a0664dedc	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-145	pattern	145	90b861ac1b1598459ad8337afa9933ce2f1a6f972c57daf8fc2737e4	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-287	pattern	287	15a2f08845143cf999c3235ed78c568278a3469f9f27d6e8eed61589	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-288	pattern	288	c31edb82e0debcac85099028f8dda66900e716217b7f30e003d611bc	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-289	pattern	289	94030cc380f90034f5bf5d2e10c7e9d939152a9e5eecf5534af22948	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-431	pattern	431	e05c6e8fac8c7915d57bd7f480c95314f1f048e99e5c0da607795ead	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-432	pattern	432	8ba0332ca37c19b73cd0600133507e63121154a13b1a87a3ff6d9131	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-433	pattern	433	a12d94f233763c58edf27f84c2472d8ff7b768c2e8d6b4dd5798176d	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-32768	pattern	32768	cda7a6dba7f9ae60383a770050faefec373e5f485a626d195505d584	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+pattern-65600	pattern	65600	e8ae6f5028f9df36c0a803fc13d27dafb60895504b887fa984d88a3c	Python 3.14.8 hashlib.sha3_224 (CPython built-in _sha3), cross-checked with openssl dgst -sha3-224 (OpenSSL 4.1.0)
+sha3-256-abc	hex	616263	3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532	SHA3-256 (not SHA3-224) of "abc", Python 3.14.8 hashlib.sha3_256; the conformance test asserts that SHA3-224("abc") is not SHA3-256("abc") cut to 28 bytes
+sha224-abc	hex	616263	23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7	SHA-224 (not SHA3-224) of "abc", FIPS 180-4 example; the conformance test asserts that SHA3-224 differs from SHA-224
