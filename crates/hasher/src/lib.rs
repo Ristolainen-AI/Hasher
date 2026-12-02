@@ -93,7 +93,7 @@
 //! needs only SHA-256 depends on Hasher like this:
 //!
 //! ```toml
-//! hasher = { version = "0.2", default-features = false, features = ["sha256"] }
+//! hasher = { package = "hasher-lib", version = "0.3", default-features = false, features = ["sha256"] }
 //! ```
 //!
 //! [`Algorithm::all`] lists the algorithms compiled into the current build.

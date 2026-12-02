@@ -24,7 +24,7 @@ Accelerated back end (x86-64). With the library's `simd` feature, on x86-64, CRC
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance crc64_nvme_` for the library conformance tests alone, and `cargo test --locked -p hasher-cli --test cli crc64_nvme_` for the CLI tests.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance crc64_nvme_` for the library conformance tests alone, and `cargo test --locked -p hasher-cli --test cli crc64_nvme_` for the CLI tests.
 
 The conformance tests in `conformance.rs` cover the following, with the expected values written inline:
 
@@ -36,7 +36,7 @@ The conformance tests in `conformance.rs` cover the following, with the expected
 
 Every test asserts `as_bytes().len() == 8` and `algorithm()`. The values for the four strings come from the `crc` crate 3.4.0 and `crc64fast-nvme` 1.2.1, which agree, and are not from a published source. [`tests/vectors/crc64-nvme/cases.tsv`](../tests/vectors/crc64-nvme/cases.tsv) is a reference copy of the named vectors and the NVMe blocks, with their sources. No test reads it.
 
-Public test material. [`crates/hasher/tests/public_crc64-nvme.rs`](../crates/hasher/tests/public_crc64-nvme.rs) loads two vector files with `include_str!`; run it alone with `cargo test --locked -p hasher --test public_crc64-nvme`.
+Public test material. [`crates/hasher/tests/public_crc64-nvme.rs`](../crates/hasher/tests/public_crc64-nvme.rs) loads two vector files with `include_str!`; run it alone with `cargo test --locked -p hasher-lib --test public_crc64-nvme`.
 
 - [`tests/vectors/crc64-nvme/published.tsv`](../tests/vectors/crc64-nvme/published.tsv) holds six published values, each with its source:
   - the catalogue check value `ae8b14860a799888` for `123456789`;

@@ -22,7 +22,7 @@ No parameter (`Algorithm::FarmHashFingerprint64.parameters()` is empty; `--seed`
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance farmhash_fingerprint64_`, `cargo test --locked -p hasher --test public_farmhash-fingerprint64`, `cargo test --locked -p hasher farmhash::` and `cargo test --locked -p hasher city::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli farmhash_fingerprint64_` for the CLI tests. The test-name prefix is `farmhash_fingerprint64_`.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance farmhash_fingerprint64_`, `cargo test --locked -p hasher-lib --test public_farmhash-fingerprint64`, `cargo test --locked -p hasher-lib farmhash::` and `cargo test --locked -p hasher-lib city::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli farmhash_fingerprint64_` for the CLI tests. The test-name prefix is `farmhash_fingerprint64_`.
 
 Public test material found and used:
 

@@ -29,13 +29,13 @@ The library selects this implementation with `Algorithm::Blake3`, behind the `bl
 Run `cargo test --workspace --locked`, or for this algorithm only:
 
 ```sh
-cargo test --locked -p hasher --test conformance blake3_
-cargo test --locked -p hasher --test public_blake3
-cargo test --locked -p hasher blake3::
-cargo test --locked -p hasher parallel
-cargo test --locked -p hasher segment::
+cargo test --locked -p hasher-lib --test conformance blake3_
+cargo test --locked -p hasher-lib --test public_blake3
+cargo test --locked -p hasher-lib blake3::
+cargo test --locked -p hasher-lib parallel
+cargo test --locked -p hasher-lib segment::
 cargo test --locked -p hasher-cli --test cli blake3_
-cargo test --locked -p hasher --no-default-features --features blake3
+cargo test --locked -p hasher-lib --no-default-features --features blake3
 ```
 
 Public test material. The specification contains no test vectors. The official repository [BLAKE3-team/BLAKE3](https://github.com/BLAKE3-team/BLAKE3) publishes `test_vectors/test_vectors.json`, released under CC0 1.0 and alternatively under Apache 2.0 or Apache 2.0 with LLVM exceptions. It has 35 cases with input lengths from 0 to 102,400 bytes, each with 131-byte extended outputs for the `hash`, `keyed_hash` and `derive_key` modes; its comment defines the inputs as the repeating byte sequence 0, 1, ..., 250.

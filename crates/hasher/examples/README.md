@@ -8,7 +8,7 @@ Cargo examples of the `hasher` library crate. The one example, `throughput.rs`, 
 
 `throughput.rs` is a binary (`fn main() -> ExitCode`); it exports no symbols. Its command line:
 
-- `cargo run --release --locked -p hasher --example throughput -- [OPTIONS] [ALGORITHM]...`
+- `cargo run --release --locked -p hasher-lib --example throughput -- [OPTIONS] [ALGORITHM]...`
 - `ALGORITHM`: a canonical name as `Algorithm::name()` returns it, matched against `Algorithm::all()`; none means every algorithm compiled in. A name given twice is measured twice.
 - `--sizes N,N,...`: input sizes in bytes (`DEFAULT_SIZES`: 64, 4096, 1048576 and 67108864). 0 is accepted, and its rows print 0.0 MiB/s.
 - `--piece N`: bytes per `Hasher::update` call (`DEFAULT_PIECE`: 65536).
@@ -37,6 +37,6 @@ Exit status: 0 on success, 2 for an argument error, with `throughput: <message>`
 
 ## Verification
 
-- Run: `cargo build --locked -p hasher --examples` (the example has no tests; `cargo test --locked -p hasher` also builds it)
-- A short run: `cargo run --release --locked -p hasher --example throughput -- --sizes 4096 --min-time 0.01 sha256`
-- With the back ends: `cargo run --release --locked -p hasher --features simd --example throughput -- --simd sha256`
+- Run: `cargo build --locked -p hasher-lib --examples` (the example has no tests; `cargo test --locked -p hasher-lib` also builds it)
+- A short run: `cargo run --release --locked -p hasher-lib --example throughput -- --sizes 4096 --min-time 0.01 sha256`
+- With the back ends: `cargo run --release --locked -p hasher-lib --features simd --example throughput -- --simd sha256`

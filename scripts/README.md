@@ -119,7 +119,7 @@ python3 scripts/test-results.py
 - For every algorithm feature of the `hasher` package (`algorithm_features`:
   every feature in `cargo metadata` except `default`, `all` and `simd`, in the
   order of `all`) it runs
-  `cargo test --locked -p hasher --no-default-features --features <name>` and
+  `cargo test --locked -p hasher-lib --no-default-features --features <name>` and
   `cargo test --locked -p hasher-cli --test cli <prefix>`.
 - Writes `docs/test-results/<name>.md` per feature (`write_page`) and the
   index `docs/test-results/README.md` (`write_index`), sorted by display name.

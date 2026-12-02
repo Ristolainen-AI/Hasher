@@ -49,7 +49,7 @@ Items the back ends read from the algorithm modules (all `pub(crate)`): `sha256:
 
 ## Verification
 
-- Run: `cargo test --locked -p hasher --features simd`
+- Run: `cargo test --locked -p hasher-lib --features simd`
 - The AArch64 back ends compile and run only on an AArch64 host, the x86-64 ones only on an x86-64 host. Without `--features simd` this directory is not compiled.
-- One algorithm's back end alone: `cargo test --locked -p hasher --no-default-features --features sha256,simd`
+- One algorithm's back end alone: `cargo test --locked -p hasher-lib --no-default-features --features sha256,simd`
 - Differential tests against the portable code through the public API are in `crates/hasher/tests/simd.rs`.

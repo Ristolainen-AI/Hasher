@@ -20,7 +20,7 @@ There are no parameters, no accelerated back end (`Algorithm::SumSysv.accelerate
 
 ## Verification
 
-Run `cargo test --locked -p hasher --no-default-features --features sum-sysv`, or `cargo test --locked -p hasher --test conformance sum_sysv_`, `cargo test --locked -p hasher --test public_sum-sysv`, `cargo test --locked -p hasher sum_sysv::` and `cargo test --locked -p hasher-cli --test cli sum_sysv_`. All tests use the prefix `sum_sysv_`, which no other algorithm's filter in `scripts/test-results.py` selects (the BSD tests use `sum_bsd_`).
+Run `cargo test --locked -p hasher-lib --no-default-features --features sum-sysv`, or `cargo test --locked -p hasher-lib --test conformance sum_sysv_`, `cargo test --locked -p hasher-lib --test public_sum-sysv`, `cargo test --locked -p hasher-lib sum_sysv::` and `cargo test --locked -p hasher-cli --test cli sum_sysv_`. All tests use the prefix `sum_sysv_`, which no other algorithm's filter in `scripts/test-results.py` selects (the BSD tests use `sum_bsd_`).
 
 **Public test material.** None was found. POSIX dropped `sum`, the GNU manual and the FreeBSD man page give no example values, and no catalogue or validation suite lists this checksum. GNU coreutils' test suite has `sum` cases, but it is GPL-licensed and was not vendored or used. Every reference value was therefore generated with the tools on this machine, from project-owned inputs. GNU coreutils is not installed here (`gsum` and `gcksum` are absent); its source was read, not compiled or run.
 

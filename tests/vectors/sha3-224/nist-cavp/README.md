@@ -17,4 +17,4 @@ These are the SHA3-224 response files from the NIST Cryptographic Algorithm Vali
 
 The `[L = 224]` header of these files gives the digest length in bits, where the SHA-1 and SHA-2 files give it in bytes. With these, every SHA-3 hash file of the archive is vendored, each width in its own directory.
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha3-224.rs`](../../../../crates/hasher/tests/public_sha3-224.rs). Run them with `cargo test --locked -p hasher --test public_sha3-224`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha3-224.rs`](../../../../crates/hasher/tests/public_sha3-224.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha3-224`.

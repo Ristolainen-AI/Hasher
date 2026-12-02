@@ -22,7 +22,7 @@ No parallel path and no accelerated back end. The code is safe, portable Rust. `
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance wyhash_`, `cargo test --locked -p hasher --test public_wyhash` and `cargo test --locked -p hasher wyhash::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli wyhash_` for the CLI tests. The test-name prefix is `wyhash_`.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance wyhash_`, `cargo test --locked -p hasher-lib --test public_wyhash` and `cargo test --locked -p hasher-lib wyhash::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli wyhash_` for the CLI tests. The test-name prefix is `wyhash_`.
 
 Public test material found:
 

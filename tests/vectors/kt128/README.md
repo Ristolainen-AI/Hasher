@@ -16,4 +16,4 @@
 
 SHA-256 of `rfc9861-kt128.tsv`: `7570400e5e212b315df304cf91c64b778b33881c54b3bb03ae93605a99e01189`; of `rfc9861-turboshake128.tsv`: `581b0dd78fad5963f8fcdbd5ce547ea2d6a75bb60d09dfdcadbf8dff24c62fed`; of `reference-lengths.tsv`: `f1268c590653296bef17506b5cd35b172147c78db1c6af73dd51678bf0ce4476`.
 
-The RFC files are read with `include_str!` by `crates/hasher/src/kt128.rs` (unit tests) and `crates/hasher/tests/public_kt128.rs`; the reference set by `public_kt128.rs`. Run them with `cargo test --locked -p hasher kt128` and `cargo test --locked -p hasher --test public_kt128`.
+The RFC files are read with `include_str!` by `crates/hasher/src/kt128.rs` (unit tests) and `crates/hasher/tests/public_kt128.rs`; the reference set by `public_kt128.rs`. Run them with `cargo test --locked -p hasher-lib kt128` and `cargo test --locked -p hasher-lib --test public_kt128`.

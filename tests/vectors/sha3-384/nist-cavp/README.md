@@ -17,4 +17,4 @@ These are the SHA3-384 response files from the NIST Cryptographic Algorithm Vali
 
 The `[L = 384]` header of these files gives the digest length in bits, where the SHA-1 and SHA-2 files give it in bytes. The archive also holds the SHA3-224 files, vendored in [`../../sha3-224/nist-cavp/`](../../sha3-224/nist-cavp/README.md).
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha3-384.rs`](../../../../crates/hasher/tests/public_sha3-384.rs). Run them with `cargo test --locked -p hasher --test public_sha3-384`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha3-384.rs`](../../../../crates/hasher/tests/public_sha3-384.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha3-384`.

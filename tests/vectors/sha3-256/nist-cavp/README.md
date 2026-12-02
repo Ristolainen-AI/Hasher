@@ -17,4 +17,4 @@ These are the SHA3-256 response files from the NIST Cryptographic Algorithm Vali
 
 The `[L = 256]` header of these files gives the digest length in bits, where the SHA-1 and SHA-2 files give it in bytes. The archive also holds the SHA3-224, SHA3-384 and SHA3-512 files. The SHA3-512 files are vendored in [`../../sha3-512/nist-cavp/`](../../sha3-512/nist-cavp/README.md), the SHA3-384 files in [`../../sha3-384/nist-cavp/`](../../sha3-384/nist-cavp/README.md) and the SHA3-224 files in [`../../sha3-224/nist-cavp/`](../../sha3-224/nist-cavp/README.md).
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha3-256.rs`](../../../../crates/hasher/tests/public_sha3-256.rs). Run them with `cargo test --locked -p hasher --test public_sha3-256`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha3-256.rs`](../../../../crates/hasher/tests/public_sha3-256.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha3-256`.

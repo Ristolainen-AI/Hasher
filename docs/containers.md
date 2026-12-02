@@ -56,8 +56,8 @@ Platforms run one after another; each build already uses every CPU the container
 
 ## Levels
 
-- `quick`: `cargo test --locked -p hasher` (the library, default features).
-- `standard`: `quick`, then `cargo test --locked -p hasher --features simd`, `cargo test --locked -p hasher --no-default-features`, `cargo test --locked -p hasher-cli`, `cargo test --locked -p hasher-cli --no-default-features`, `cargo build --locked -p hasher-cli`, `hasher algorithms` (its table goes into the log, and the summary counts the rows whose `SIMD` column reads `yes`), and `hasher benchmark --size 1 --min-time 0`, which hashes 1 MiB with every algorithm through every back end and thread count available and exits 1 if their digests disagree, a cheap cross-back-end check.
+- `quick`: `cargo test --locked -p hasher-lib` (the library, default features).
+- `standard`: `quick`, then `cargo test --locked -p hasher-lib --features simd`, `cargo test --locked -p hasher-lib --no-default-features`, `cargo test --locked -p hasher-cli`, `cargo test --locked -p hasher-cli --no-default-features`, `cargo build --locked -p hasher-cli`, `hasher algorithms` (its table goes into the log, and the summary counts the rows whose `SIMD` column reads `yes`), and `hasher benchmark --size 1 --min-time 0`, which hashes 1 MiB with every algorithm through every back end and thread count available and exits 1 if their digests disagree, a cheap cross-back-end check.
 - `full`: `standard`, then `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo clippy` of the library with no features, and for each feature in the library's `all` list one step that runs `cargo clippy ... -- -D warnings` and `cargo test` with that feature alone and with `<feature>,simd`, as CI does. `full` is meant for the native and Rosetta platforms; on a QEMU platform the script runs the `standard` steps, prints that the rest was not run, and reports the level as `standard (full refused under QEMU)`.
 
 ## Timings

@@ -15,4 +15,4 @@ These are the SHA-384 response files from the NIST Cryptographic Algorithm Valid
 | `SHA384LongMsg.rsp` | 1683749 | 128 messages, 227 to 12800 bytes | `536171765a4278c000ac3c9913edb2eed0ca7ccd5a10b72ed79fdfe7901a6d6a` |
 | `SHA384Monte.rsp` | 11983 | 1 seed, 100 checkpoints | `4270099431ff52ee1686dc472351e681c26c507433df8f107c7de203b771424e` |
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha384.rs`](../../../../crates/hasher/tests/public_sha384.rs). Run them with `cargo test --locked -p hasher --test public_sha384`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha384.rs`](../../../../crates/hasher/tests/public_sha384.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha384`.

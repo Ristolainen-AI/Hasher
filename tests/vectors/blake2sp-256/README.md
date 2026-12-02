@@ -16,4 +16,4 @@ The BLAKE2sp-256 test uses the 256 records with `"hash": "blake2sp"` and an empt
 
 SHA-256 of `reference-lengths.tsv`: `23bebde2755b5b584eeadbc39e30c9ff4dbcd982ad0921d6453d3dede5685494` (the data lines are unchanged since the set was first generated; only the `#` header was relabelled on 2026-11-27).
 
-`../blake2b-512/blake2-kat.json` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_blake2sp-256.rs`](../../../crates/hasher/tests/public_blake2sp-256.rs). Run them with `cargo test --locked -p hasher --test public_blake2sp-256`.
+`../blake2b-512/blake2-kat.json` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_blake2sp-256.rs`](../../../crates/hasher/tests/public_blake2sp-256.rs). Run them with `cargo test --locked -p hasher-lib --test public_blake2sp-256`.

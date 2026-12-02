@@ -10,4 +10,4 @@ The reference `MurmurHash3.cpp` (SMHasher, public domain) publishes no test vect
 
 SHA-256 of `reference-lengths.tsv`: `9e37023aa7a210eac53cbfdae695c6e1c4764a53582d4a2aada77c6307c4adcf`; of `reference-lengths-seed-9747b28c.tsv`: `0e111550f6efd0919cbb96ecbaeecd72b8de3294ab6834c7685de4b3e2b6a0b0`.
 
-Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_murmur3_x64_128.rs`](../../../crates/hasher/tests/public_murmur3_x64_128.rs). Run them with `cargo test --locked -p hasher --test public_murmur3_x64_128`.
+Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_murmur3_x64_128.rs`](../../../crates/hasher/tests/public_murmur3_x64_128.rs). Run them with `cargo test --locked -p hasher-lib --test public_murmur3_x64_128`.

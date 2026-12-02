@@ -15,4 +15,4 @@ The SMHasher verification value of `MurmurHash2`, `0x27864C1E` (SMHasher `main.c
 
 SHA-256 of `reference-lengths.tsv`: `28f96ace6949ec40e8e88da5080e6d60d8e76c43ded01c7b8766236370ed9377`; of `reference-lengths-seed-9747b28c.tsv`: `538a0b7f6305f79d97fc727f737b92191163c7fa0cdfdcb8369149e39c2953db`.
 
-`kafka-utilstest.tsv` and both reference sets are read with `include_str!` by [`crates/hasher/tests/public_murmur2.rs`](../../../crates/hasher/tests/public_murmur2.rs). Run them with `cargo test --locked -p hasher --test public_murmur2`.
+`kafka-utilstest.tsv` and both reference sets are read with `include_str!` by [`crates/hasher/tests/public_murmur2.rs`](../../../crates/hasher/tests/public_murmur2.rs). Run them with `cargo test --locked -p hasher-lib --test public_murmur2`.

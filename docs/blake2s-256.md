@@ -26,11 +26,11 @@ The library selects this implementation with `Algorithm::Blake2s256`, behind the
 Run `cargo test --workspace --locked`, or for this algorithm only:
 
 ```sh
-cargo test --locked -p hasher --test conformance blake2s256_
-cargo test --locked -p hasher --test public_blake2s-256
-cargo test --locked -p hasher blake2s::
+cargo test --locked -p hasher-lib --test conformance blake2s256_
+cargo test --locked -p hasher-lib --test public_blake2s-256
+cargo test --locked -p hasher-lib blake2s::
 cargo test --locked -p hasher-cli --test cli blake2s256_
-cargo test --locked -p hasher --no-default-features --features blake2s-256
+cargo test --locked -p hasher-lib --no-default-features --features blake2s-256
 ```
 
 The test-name prefix is `blake2s256_`, as `blake2b512_` is for BLAKE2b-512, so neither the `blake2b512_` nor the `blake3_` filter selects these tests, and the `blake2s256_` filter selects none of theirs.

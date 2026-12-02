@@ -12,4 +12,4 @@
 
 SHA-256 of `farmhash-test.tsv`: `8f25c3e1ae262607cc897ab724c3a69ef3c825c6dbc917b1a11c4e7fa25ce508`; of `reference-lengths.tsv`: `e6ba06edfa47941468eb299d487df8480a9fde06418709d2ec4a2ae711a7ff1e`.
 
-`farmhash-test.tsv` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_farmhash-fingerprint64.rs`](../../../crates/hasher/tests/public_farmhash-fingerprint64.rs). Run them with `cargo test --locked -p hasher --test public_farmhash-fingerprint64`.
+`farmhash-test.tsv` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_farmhash-fingerprint64.rs`](../../../crates/hasher/tests/public_farmhash-fingerprint64.rs). Run them with `cargo test --locked -p hasher-lib --test public_farmhash-fingerprint64`.

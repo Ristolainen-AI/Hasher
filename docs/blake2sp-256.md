@@ -24,11 +24,11 @@ The library selects this implementation with `Algorithm::Blake2sp256`, behind th
 ## Verification
 
 ```sh
-cargo test --locked -p hasher --test conformance blake2sp256_
-cargo test --locked -p hasher --test public_blake2sp-256
-cargo test --locked -p hasher blake2sp::
+cargo test --locked -p hasher-lib --test conformance blake2sp256_
+cargo test --locked -p hasher-lib --test public_blake2sp-256
+cargo test --locked -p hasher-lib blake2sp::
 cargo test --locked -p hasher-cli --test cli blake2sp256_
-cargo test --locked -p hasher --no-default-features --features blake2sp-256
+cargo test --locked -p hasher-lib --no-default-features --features blake2sp-256
 ```
 
 The test-name prefix is `blake2sp256_`, which the `blake2s256_` and `blake2b512_` filters do not select, and which selects none of their tests.

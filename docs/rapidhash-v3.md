@@ -24,7 +24,7 @@ No parallel path and no accelerated back end. The code is safe, portable Rust. `
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance rapidhash_v3_`, `cargo test --locked -p hasher --test public_rapidhash-v3` and `cargo test --locked -p hasher rapidhash::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli rapidhash_v3_` for the CLI tests. The test-name prefix is `rapidhash_v3_`.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance rapidhash_v3_`, `cargo test --locked -p hasher-lib --test public_rapidhash-v3` and `cargo test --locked -p hasher-lib rapidhash::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli rapidhash_v3_` for the CLI tests. The test-name prefix is `rapidhash_v3_`.
 
 Public test material found:
 

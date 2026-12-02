@@ -12,4 +12,4 @@
 
 SHA-256 of `city-test.tsv`: `1b9db5a53f5f5a6c1a5e44a11388debf0384ddf1f2766649f8d46de6d660a3e4`; of `reference-lengths.tsv`: `bc946b70de2b58b0411bca7dfd3c40a93ce1192a7ee6f82e156e3eb4046ff561`.
 
-`city-test.tsv` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_cityhash64.rs`](../../../crates/hasher/tests/public_cityhash64.rs). Run them with `cargo test --locked -p hasher --test public_cityhash64`.
+`city-test.tsv` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_cityhash64.rs`](../../../crates/hasher/tests/public_cityhash64.rs). Run them with `cargo test --locked -p hasher-lib --test public_cityhash64`.

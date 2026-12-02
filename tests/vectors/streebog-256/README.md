@@ -13,4 +13,4 @@
 
 SHA-256 of `reference-lengths.tsv`: `3473dca3fd076730f0d538e4ff071de22b937df54e9330d6d224a78e475ea6e2`.
 
-The reference set is read with `include_str!` by [`crates/hasher/tests/public_streebog-256.rs`](../../../crates/hasher/tests/public_streebog-256.rs). Run it with `cargo test --locked -p hasher --test public_streebog-256`.
+The reference set is read with `include_str!` by [`crates/hasher/tests/public_streebog-256.rs`](../../../crates/hasher/tests/public_streebog-256.rs). Run it with `cargo test --locked -p hasher-lib --test public_streebog-256`.

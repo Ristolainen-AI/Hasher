@@ -66,26 +66,26 @@ jobs:
       # The workspace build enables the library's `simd` feature through the
       # CLI's default features, so also test the library alone without and
       # with it.
-      - run: cargo test -p hasher --locked
-      - run: cargo test -p hasher --features simd --locked
+      - run: cargo test -p hasher-lib --locked
+      - run: cargo test -p hasher-lib --features simd --locked
       - if: runner.os == 'Linux'
         run: |
           cargo test --workspace --all-features --locked
-          cargo test -p hasher --no-default-features --locked
-          cargo test --release --locked -p hasher --test conformance sha256_reader_crosses_four_gibibytes -- --ignored
+          cargo test -p hasher-lib --no-default-features --locked
+          cargo test --release --locked -p hasher-lib --test conformance sha256_reader_crosses_four_gibibytes -- --ignored
       - name: Build and test the library with each algorithm feature alone, without and with simd
         if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
           features=$(cargo metadata --locked --no-deps --format-version 1 \
-            | jq -r '.packages[] | select(.name == "hasher") | .features | keys[] | select(. != "default" and . != "all" and . != "simd")')
+            | jq -r '.packages[] | select(.name == "hasher-lib") | .features | keys[] | select(. != "default" and . != "all" and . != "simd")')
           [[ -n "$features" ]]
           for f in $features; do
             for extra in "" ",simd"; do
               echo "::group::hasher with features $f$extra"
-              cargo clippy --locked -p hasher --no-default-features --features "$f$extra" --all-targets -- -D warnings
-              cargo test --locked -p hasher --no-default-features --features "$f$extra"
+              cargo clippy --locked -p hasher-lib --no-default-features --features "$f$extra" --all-targets -- -D warnings
+              cargo test --locked -p hasher-lib --no-default-features --features "$f$extra"
               # Every feature set links its own copy of each test binary, and
               # the loop filled the runner's disk (the linker died with a bus
               # error), so drop the build output before the next set. Nothing
@@ -96,8 +96,8 @@ jobs:
             done
           done
           echo "::group::hasher with simd and no algorithm"
-          cargo clippy --locked -p hasher --no-default-features --features simd --all-targets -- -D warnings
-          cargo test --locked -p hasher --no-default-features --features simd
+          cargo clippy --locked -p hasher-lib --no-default-features --features simd --all-targets -- -D warnings
+          cargo test --locked -p hasher-lib --no-default-features --features simd
           echo "::endgroup::"
       # Every subset of features must lint cleanly too; this is a fixed
       # sample of subsets whose `cfg` combinations once failed or are easy
@@ -110,7 +110,7 @@ jobs:
           for subset in xxh64,sha256 siphash-2-4,crc32 siphash-1-3,siphash-2-4 blake3,xxh3-64 shake256,shake128,sha3-256,keccak-256,sha3-384,sha3-224,kt128 crc32,crc32c,crc64-nvme,crc32-cksum,adler32,crc64-xz,crc16-xmodem,crc16-modbus md4,md5 whirlpool,sha512 sum-bsd,adler32,crc32-cksum sum-bsd,sum-sysv crc16-xmodem,crc32-cksum crc16-xmodem,crc16-modbus crc16-modbus,crc32 sha512-224,sha512-256 sha512-224,sha512,sha384 blake2sp-256,blake2s-256 blake2sp-256,blake2b-512 blake2sp-256,blake3,sha256 blake2s-256 murmur2,murmur3-x86-32 murmur2 cityhash64 cityhash64,xxh64 murmur2,cityhash64 farmhash-fingerprint64 farmhash-fingerprint64,cityhash64 wyhash wyhash,xxh64 rapidhash-v3 rapidhash-v3,wyhash rapidhash-v3,xxh64 quickxorhash quickxorhash,adler32 kt128 kt128,shake128 kt128,sha3-256,keccak-256 streebog-256 streebog-256,sha256,whirlpool; do
             for extra in "" ",simd"; do
               echo "::group::hasher with features $subset$extra"
-              cargo clippy --locked -p hasher --no-default-features --features "$subset$extra" --all-targets -- -D warnings
+              cargo clippy --locked -p hasher-lib --no-default-features --features "$subset$extra" --all-targets -- -D warnings
               echo "::endgroup::"
             done
           done
@@ -130,16 +130,16 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$(uname -m)" == arm64 ]]
-          cargo clippy --locked -p hasher --features simd --all-targets -- -D warnings
+          cargo clippy --locked -p hasher-lib --features simd --all-targets -- -D warnings
           for f in sha256 sha224 sha1 crc32 crc32c sha512 sha384 sha512-256 sha512-224 crc64-nvme crc64-xz blake3 xxh3-64 xxh3-128; do
             echo "::group::hasher with features $f,simd"
-            cargo clippy --locked -p hasher --no-default-features --features "$f,simd" --all-targets -- -D warnings
-            cargo test --locked -p hasher --no-default-features --features "$f,simd"
+            cargo clippy --locked -p hasher-lib --no-default-features --features "$f,simd" --all-targets -- -D warnings
+            cargo test --locked -p hasher-lib --no-default-features --features "$f,simd"
             echo "::endgroup::"
           done
           for subset in xxh64,sha256 siphash-2-4,crc32 siphash-1-3,siphash-2-4 blake3,xxh3-64 shake256,shake128,sha3-256,keccak-256,sha3-384,sha3-224,kt128 crc32,crc32c,crc64-nvme,crc32-cksum,adler32,crc64-xz,crc16-xmodem,crc16-modbus md4,md5 whirlpool,sha512 sum-bsd,adler32,crc32-cksum sum-bsd,sum-sysv crc16-xmodem,crc32-cksum crc16-xmodem,crc16-modbus crc16-modbus,crc32 sha512-224,sha512-256 sha512-224,sha512,sha384 blake2sp-256,blake2s-256 blake2sp-256,blake2b-512 blake2sp-256,blake3,sha256 blake2s-256 murmur2,murmur3-x86-32 murmur2 cityhash64 cityhash64,xxh64 murmur2,cityhash64 farmhash-fingerprint64 farmhash-fingerprint64,cityhash64 wyhash wyhash,xxh64 rapidhash-v3 rapidhash-v3,wyhash rapidhash-v3,xxh64 quickxorhash quickxorhash,adler32 kt128 kt128,shake128 kt128,sha3-256,keccak-256 streebog-256 streebog-256,sha256,whirlpool; do
             echo "::group::hasher with features $subset,simd"
-            cargo clippy --locked -p hasher --no-default-features --features "$subset,simd" --all-targets -- -D warnings
+            cargo clippy --locked -p hasher-lib --no-default-features --features "$subset,simd" --all-targets -- -D warnings
             echo "::endgroup::"
           done
       # On the x86-64 runners (Ubuntu and Windows) the CRC-32C (SSE4.2),
@@ -178,5 +178,8 @@ jobs:
       - name: Verify the production library dependency graph
         shell: bash
         run: |
-          graph=$(cargo tree --locked -p hasher --edges normal,build --all-features --prefix none --format '{p}')
-          [[ "$graph" != *$'\n'* && "$graph" == hasher\ v* ]]
+          graph=$(cargo tree --locked -p hasher-lib --edges normal,build --all-features --prefix none --format '{p}')
+          [[ "$graph" != *$'\n'* && "$graph" == hasher-lib\ v* ]]
+      - name: Check the crate licence copies
+        shell: bash
+        run: cmp LICENSE crates/hasher/LICENSE && cmp LICENSE crates/hasher-cli/LICENSE

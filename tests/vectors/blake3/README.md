@@ -26,4 +26,4 @@ The test reads the input rule (the period 251) from `_comment`, regenerates each
 
 SHA-256 of `reference-lengths.tsv`: `46abd1b58157bbe91bd6081ca68f35b7f544897cddf343b1325109f463d842ae`.
 
-`test_vectors.json` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_blake3.rs`](../../../crates/hasher/tests/public_blake3.rs). Run them with `cargo test --locked -p hasher --test public_blake3`.
+`test_vectors.json` and `reference-lengths.tsv` are read with `include_str!` by [`crates/hasher/tests/public_blake3.rs`](../../../crates/hasher/tests/public_blake3.rs). Run them with `cargo test --locked -p hasher-lib --test public_blake3`.

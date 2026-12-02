@@ -25,11 +25,11 @@ The library selects this implementation with `Algorithm::Keccak256`, behind the 
 Run `cargo test --workspace --locked`, or for this algorithm only:
 
 ```sh
-cargo test --locked -p hasher --test conformance keccak256_
-cargo test --locked -p hasher --test public_keccak-256
-cargo test --locked -p hasher keccak::
+cargo test --locked -p hasher-lib --test conformance keccak256_
+cargo test --locked -p hasher-lib --test public_keccak-256
+cargo test --locked -p hasher-lib keccak::
 cargo test --locked -p hasher-cli --test cli keccak256_
-cargo test --locked -p hasher --no-default-features --features keccak-256
+cargo test --locked -p hasher-lib --no-default-features --features keccak-256
 ```
 
 Specification documents. Both PDFs were downloaded, but no PDF renderer or text extractor was available, so their prose could not be read. Raw text recovered from the submission's content streams shows the parameter table entry n = 256: Keccak[r = 1088, c = 512] and the padding pad10*1. The byte-level padding described above was confirmed against the known-answer tests and OpenSSL below, as was done for FIPS 202.

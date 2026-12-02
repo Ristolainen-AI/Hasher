@@ -20,7 +20,7 @@ Seed. `Algorithm::Murmur3X64_128.parameters()` is `[Parameter::Seed]`, default 0
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance murmur3_x64_128_`, `cargo test --locked -p hasher --test public_murmur3_x64_128`, `cargo test --locked -p hasher murmur3::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli murmur3_x64_128_` for the CLI tests.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance murmur3_x64_128_`, `cargo test --locked -p hasher-lib --test public_murmur3_x64_128`, `cargo test --locked -p hasher-lib murmur3::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli murmur3_x64_128_` for the CLI tests.
 
 Public test material. The reference source contains no test vectors. SMHasher's verification test is the public check: hash the keys `{}`, `{0}`, …, `{0, 1, …, 254}` with seed `256 − length`, concatenate the 16-byte outputs, hash those 4,096 bytes with seed 0, and read the first four output bytes as a little-endian `u32`. The published value for `MurmurHash3_x64_128` is `0x6384BA69`. `murmur3_x64_128_smhasher_verification_value` in `crates/hasher/tests/public_murmur3_x64_128.rs` implements it through the public API, with one update per key and with 1-, 7-, 9- and 17-byte updates, and gets `0x6384BA69`. It checks every tail length, the seed in both halves and the output byte order together, and needs no tool on this machine. SMHasher's own source was not retrieved; the value is not vendored as a file.
 

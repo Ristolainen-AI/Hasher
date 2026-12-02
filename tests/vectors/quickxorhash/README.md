@@ -13,4 +13,4 @@ Microsoft's "QuickXorHash Algorithm" code snippet (https://learn.microsoft.com/e
 - `reference-lengths.tsv`: the script's `lengths` output, 4,161 `length<TAB>digest` lines after a `#` header, generated on 2026-11-27. Script-only: no independent implementation was available on this machine, so the lines above 333 bytes, where the rclone table stops, still need an outside cross-check. The input and the file are original to this project. SHA-256: `3c1a6cdab50fa0984319dd618daa5f55a00a685d40f54405b6532210d18b295f`.
 - `cases.tsv`: the named vectors that the conformance and CLI tests write inline, with their sources and their base64 form. No test reads it.
 
-Both TSV sets are read with `include_str!` by [`crates/hasher/tests/public_quickxorhash.rs`](../../../crates/hasher/tests/public_quickxorhash.rs). Run them with `cargo test --locked -p hasher --test public_quickxorhash`.
+Both TSV sets are read with `include_str!` by [`crates/hasher/tests/public_quickxorhash.rs`](../../../crates/hasher/tests/public_quickxorhash.rs). Run them with `cargo test --locked -p hasher-lib --test public_quickxorhash`.

@@ -67,10 +67,10 @@ Each algorithm in the `hasher` library is behind a Cargo feature with the algori
 | `default` | `["all"]` |
 | `simd` | Accelerated back ends with CPU-specific instructions, off by default; used only when requested through `Execution::simd`. On AArch64: SHA-256 and SHA-224 with the ARMv8 SHA-2 instructions, SHA-1 with the SHA-1 instructions, SHA-512, SHA-384, SHA-512/256 and SHA-512/224 with the ARMv8.2 SHA-512 instructions, CRC-32 and CRC-32C with the CRC32 instructions, CRC-64/NVME and CRC-64/XZ with carry-less multiplication (`PMULL`), and BLAKE3, XXH3-64 and XXH3-128 with NEON. On x86-64: CRC-32, CRC-64/NVME and CRC-64/XZ with carry-less multiplication (`PCLMULQDQ`), CRC-32C with the SSE4.2 `CRC32` instruction, and BLAKE3 (four chunks at a time), XXH3-64 and XXH3-128 with SSE2, executed so far only under Rosetta 2 and unmeasured. With it the library contains `unsafe` code, confined to `crates/hasher/src/simd/` |
 
-To compile only SHA-256:
+The library's Cargo package is named `hasher-lib` (the name `hasher` is taken on crates.io) and its crate name is `hasher`, so a dependent declares `hasher = { package = "hasher-lib", version = "0.3" }` or `hasher-lib = "0.3"` and writes `use hasher::...` either way. To compile only SHA-256:
 
 ```toml
-hasher = { version = "0.2", default-features = false, features = ["sha256"] }
+hasher = { package = "hasher-lib", version = "0.3", default-features = false, features = ["sha256"] }
 ```
 
 `hasher::Algorithm::all()` returns the algorithms compiled into the build, and `Algorithm::name()` returns each one's canonical name. `Algorithm::default()` (SHA-256) exists only with the `sha256` feature. The `hasher` binary depends on the library with `features = ["all"]`, and its own default feature `simd` enables the library's `simd`; build it with `--no-default-features` to leave the back ends out.

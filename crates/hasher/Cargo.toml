@@ -1,13 +1,19 @@
 [package]
-name = "hasher"
+name = "hasher-lib"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 description = "Streaming hash functions implemented in Rust"
+readme = "README.md"
+keywords = ["hash", "checksum", "crc", "sha2", "blake3"]
+categories = ["algorithms", "cryptography"]
 # The conformance suite reads shared fixtures from the repository workspace.
 exclude = ["tests/"]
+
+[lib]
+name = "hasher"
 
 [features]
 default = ["all"]

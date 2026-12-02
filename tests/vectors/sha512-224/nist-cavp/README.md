@@ -18,4 +18,4 @@ These are the SHA-512/224 response files from the NIST Cryptographic Algorithm V
 
 The archive also holds `SHA512_224Monte.txt`, the intermediate values of the Monte Carlo run, which is not vendored: the checkpoints in the `.rsp` file are what the test compares.
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha512-224.rs`](../../../../crates/hasher/tests/public_sha512-224.rs). Run them with `cargo test --locked -p hasher --test public_sha512-224`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha512-224.rs`](../../../../crates/hasher/tests/public_sha512-224.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha512-224`.

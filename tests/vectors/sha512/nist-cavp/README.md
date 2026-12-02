@@ -15,4 +15,4 @@ These are the SHA-512 response files from the NIST Cryptographic Algorithm Valid
 | `SHA512LongMsg.rsp` | 1687845 | 128 messages, 227 to 12800 bytes | `b1f3f05d5c209777954d49521d7ea1349447c36a0c52849e044bc397a27dd410` |
 | `SHA512Monte.rsp` | 15215 | 1 seed, 100 checkpoints | `8ca78659286c2f01667a98fc7accd32fc171ae7b24ac00f1a8ce6b77770247fa` |
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha512.rs`](../../../../crates/hasher/tests/public_sha512.rs). Run them with `cargo test --locked -p hasher --test public_sha512`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha512.rs`](../../../../crates/hasher/tests/public_sha512.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha512`.

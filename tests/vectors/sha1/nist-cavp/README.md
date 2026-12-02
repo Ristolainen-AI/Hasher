@@ -15,4 +15,4 @@ These are the SHA-1 response files from the NIST Cryptographic Algorithm Validat
 | `SHA1LongMsg.rsp` | 424667 | 64 messages, 163 to 6400 bytes | `c765dbc1609e9046b12f60a5285a88128dab4315080c94ce9f2a57a7b0b980be` |
 | `SHA1Monte.rsp` | 6321 | 1 seed, 100 checkpoints | `d458fa7e39095b4e292a75b0cd224f90b72dc801a63ad2c0d75b8f10d745ab6d` |
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha1.rs`](../../../../crates/hasher/tests/public_sha1.rs). Run them with `cargo test --locked -p hasher --test public_sha1`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha1.rs`](../../../../crates/hasher/tests/public_sha1.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha1`.

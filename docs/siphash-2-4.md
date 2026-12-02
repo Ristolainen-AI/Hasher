@@ -25,7 +25,7 @@ The state is four `u64`, the 8-byte tail and the length byte, 48 bytes; `size_of
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or for this algorithm only `cargo test --locked -p hasher --test conformance siphash_2_4_`, `cargo test --locked -p hasher --test public_siphash-2-4`, `cargo test --locked -p hasher siphash::` and `cargo test --locked -p hasher-cli --test cli siphash_2_4_`.
+Run `cargo test --workspace --locked`, or for this algorithm only `cargo test --locked -p hasher-lib --test conformance siphash_2_4_`, `cargo test --locked -p hasher-lib --test public_siphash-2-4`, `cargo test --locked -p hasher-lib siphash::` and `cargo test --locked -p hasher-cli --test cli siphash_2_4_`.
 
 Public test material found:
 

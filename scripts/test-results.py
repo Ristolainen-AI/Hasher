@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate the per-algorithm test-results pages under docs/test-results/.
 
-For every algorithm feature of the `hasher` package (every feature except
+For every algorithm feature of the `hasher-lib` package (every feature except
 `default` and `all`, as reported by `cargo metadata`), this script runs
 
   * the library tests with that feature alone:
-      cargo test --locked -p hasher --no-default-features --features <name>
+      cargo test --locked -p hasher-lib --no-default-features --features <name>
   * the CLI integration tests whose names carry the algorithm's prefix:
       cargo test --locked -p hasher-cli --test cli <prefix>
 
@@ -68,13 +68,13 @@ def algorithm_features():
         sys.exit(f"cargo metadata failed:\n{out}")
     meta = json.loads(out)
     for package in meta["packages"]:
-        if package["name"] == "hasher":
+        if package["name"] == "hasher-lib":
             # `simd` selects accelerated back ends; it is not an algorithm.
             features = [k for k in package["features"] if k not in ("default", "all", "simd")]
             # The order of the `all` feature (the README order), then any others by name.
             order = package["features"].get("all", [])
             return sorted(features, key=lambda k: (order.index(k) if k in order else len(order), k))
-    sys.exit("package `hasher` not found in cargo metadata")
+    sys.exit("package `hasher-lib` not found in cargo metadata")
 
 
 def display_names():
@@ -340,7 +340,7 @@ def main():
     rows = []
     for feature in features:
         print(f"testing {feature} ...", file=sys.stderr, flush=True)
-        lib_cmd = ["cargo", "test", "--locked", "-p", "hasher", "--no-default-features",
+        lib_cmd = ["cargo", "test", "--locked", "-p", "hasher-lib", "--no-default-features",
                    "--features", feature]
         suites = [run_suite(lib_cmd, feature, expect_target="unittests src/lib.rs")]
         prefix = cli_prefix(feature, cli_names)

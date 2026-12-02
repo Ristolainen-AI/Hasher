@@ -15,4 +15,4 @@ SMHasher's published verification value for wyhash v4.2, `0x9DAE7DD3` ([rurban/s
 
 SHA-256 of `reference-lengths.tsv`: `ed0947bb6a744c35f76c6ee66ccfff422d7237cec1e4d13933fa7f620199abf1`; of `reference-lengths-seeded.tsv`: `9f9295d356306e3681f81e0ff7e2ecc147e28ce2a1108d15ce6078133e8fa701`.
 
-Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_wyhash.rs`](../../../crates/hasher/tests/public_wyhash.rs). Run them with `cargo test --locked -p hasher --test public_wyhash`.
+Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_wyhash.rs`](../../../crates/hasher/tests/public_wyhash.rs). Run them with `cargo test --locked -p hasher-lib --test public_wyhash`.

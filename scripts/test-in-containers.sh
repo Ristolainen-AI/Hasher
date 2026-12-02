@@ -377,7 +377,7 @@ run_platform() {
 		rustc -vV
 		cargo -V'
 
-	local lib="cargo test --locked --no-fail-fast -p hasher"
+	local lib="cargo test --locked --no-fail-fast -p hasher-lib"
 	step "library tests (default features)" "$lib"
 	if [[ $LEVEL != quick ]]; then
 		step "library tests (--features simd)" "$lib --features simd"
@@ -405,11 +405,11 @@ run_platform() {
 		else
 			step "cargo fmt --check" "cargo fmt --all -- --check"
 			step "clippy (workspace, all targets)" "cargo clippy --workspace --all-targets --locked -- -D warnings"
-			step "clippy (library, no features)" "cargo clippy --locked -p hasher --no-default-features --all-targets -- -D warnings"
+			step "clippy (library, no features)" "cargo clippy --locked -p hasher-lib --no-default-features --all-targets -- -D warnings"
 			local f
 			for f in "${FEATURES[@]}"; do
-				local c="cargo clippy --locked -p hasher --no-default-features --all-targets"
-				local t="cargo test --locked --no-fail-fast -p hasher --no-default-features"
+				local c="cargo clippy --locked -p hasher-lib --no-default-features --all-targets"
+				local t="cargo test --locked --no-fail-fast -p hasher-lib --no-default-features"
 				step "feature $f (clippy, test; alone and with simd)" "
 					$c --features $f -- -D warnings
 					$t --features $f

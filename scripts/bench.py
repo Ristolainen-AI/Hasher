@@ -78,7 +78,7 @@ def build(root):
     """Builds the release CLI and example; returns their paths."""
     for args in (
         ["cargo", "build", "--release", "--locked", "-p", "hasher-cli"],
-        ["cargo", "build", "--release", "--locked", "-p", "hasher",
+        ["cargo", "build", "--release", "--locked", "-p", "hasher-lib",
          "--example", "throughput"],
     ):
         print("+ " + " ".join(args), file=sys.stderr, flush=True)

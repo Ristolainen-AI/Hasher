@@ -10,9 +10,9 @@
 //! Run from the repository root:
 //!
 //! ```sh
-//! cargo run --release --locked -p hasher --example throughput
-//! cargo run --release --locked -p hasher --example throughput -- sha256 xxh3-64
-//! cargo run --release --locked -p hasher --example throughput -- --sizes 4096,1048576
+//! cargo run --release --locked -p hasher-lib --example throughput
+//! cargo run --release --locked -p hasher-lib --example throughput -- sha256 xxh3-64
+//! cargo run --release --locked -p hasher-lib --example throughput -- --sizes 4096,1048576
 //! ```
 //!
 //! Options: `--sizes N,N,...` input sizes in bytes (default 64, 4096,
@@ -25,7 +25,7 @@
 //! algorithm compiled in.
 //!
 //! ```sh
-//! cargo run --release --locked -p hasher --features simd --example throughput -- --simd sha256
+//! cargo run --release --locked -p hasher-lib --features simd --example throughput -- --simd sha256
 //! ```
 //!
 //! The output is tab-separated with a header line:

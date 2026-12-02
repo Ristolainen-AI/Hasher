@@ -10750,7 +10750,7 @@ fn murmur2_reader_crosses_the_stack_and_heap_buffer_edges() {
 /// `int len`. Needs about 2 GiB of memory, about 3 GiB at the last growth
 /// step (twice, one after the other), so
 /// it does not run by default:
-/// `cargo test --release --locked -p hasher --test conformance murmur2_rejects -- --ignored`.
+/// `cargo test --release --locked -p hasher-lib --test conformance murmur2_rejects -- --ignored`.
 /// On a 32-bit target the allocation may fail earlier, which is
 /// `UpdateError::OutOfMemory`, so the test is for 64-bit targets.
 #[cfg(feature = "murmur2")]
@@ -11395,7 +11395,7 @@ fn cityhash64_reader_crosses_the_stack_and_heap_buffer_edges() {
 
 /// The whole input is buffered, at most 4 GiB. Needs about 4 GiB of memory,
 /// about 6 GiB at the last growth step (twice, one after the other), so it does not run by default:
-/// `cargo test --release --locked -p hasher --test conformance cityhash64_rejects -- --ignored`.
+/// `cargo test --release --locked -p hasher-lib --test conformance cityhash64_rejects -- --ignored`.
 /// On a 32-bit target the buffer stops at 2^31 - 1 bytes, so the test is
 /// for 64-bit targets.
 #[cfg(feature = "cityhash64")]

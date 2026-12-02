@@ -20,7 +20,7 @@ SipHash-1-3 is the member of that family with c = 1 and d = 3. It is not a separ
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or for this algorithm only `cargo test --locked -p hasher --test conformance siphash_1_3_`, `cargo test --locked -p hasher --test public_siphash-1-3`, `cargo test --locked -p hasher siphash::` and `cargo test --locked -p hasher-cli --test cli siphash_1_3_`.
+Run `cargo test --workspace --locked`, or for this algorithm only `cargo test --locked -p hasher-lib --test conformance siphash_1_3_`, `cargo test --locked -p hasher-lib --test public_siphash-1-3`, `cargo test --locked -p hasher-lib siphash::` and `cargo test --locked -p hasher-cli --test cli siphash_1_3_`.
 
 Public test material:
 

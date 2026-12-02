@@ -29,11 +29,11 @@ The code uses only safe, portable Rust. There is no accelerated back end (the AA
 Run `cargo test --workspace --locked`, or for this algorithm only:
 
 ```sh
-cargo test --locked -p hasher --test conformance shake256_
-cargo test --locked -p hasher --test public_shake256
-cargo test --locked -p hasher keccak::
+cargo test --locked -p hasher-lib --test conformance shake256_
+cargo test --locked -p hasher-lib --test public_shake256
+cargo test --locked -p hasher-lib keccak::
 cargo test --locked -p hasher-cli --test cli shake256_
-cargo test --locked -p hasher --no-default-features --features shake256
+cargo test --locked -p hasher-lib --no-default-features --features shake256
 ```
 
 Public test material. NIST publishes CAVP validation vectors for the SHAKE functions, linked from the [CAVP secure hashing page](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing) (`shakebytetestvectors.zip` for byte-oriented messages and a bit-oriented archive, CAVS 19.0, generated 28 January 2016). For each of SHAKE128 and SHAKE256 the byte archive holds a ShortMsg file, a LongMsg file, a VariableOut file (one input length, many output lengths) and a Monte Carlo file. NIST also publishes example files with intermediate values on its [examples page](https://csrc.nist.gov/projects/cryptographic-standards-and-guidelines/example-values).

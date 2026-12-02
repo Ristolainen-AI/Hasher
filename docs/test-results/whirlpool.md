@@ -5,7 +5,7 @@
 ## Environment
 
 - Date (UTC): 2026-12-02
-- Git revision: `193d9aa`
+- Git revision: `417cb17`
 - Uncommitted changes: yes (uncommitted or untracked changes outside docs/test-results/)
 - Compiler: `rustc 1.100.0 (0ef1bc386 2026-11-09)`
 - OS and architecture: Darwin 27.2.0, arm64
@@ -13,11 +13,11 @@
 ## Commands
 
 ```sh
-cargo test --locked -p hasher --no-default-features --features whirlpool
+cargo test --locked -p hasher-lib --no-default-features --features whirlpool
 cargo test --locked -p hasher-cli --test cli whirlpool_
 ```
 
-`cargo test --locked -p hasher --no-default-features --features whirlpool` also ran 50 test targets with no tests (the public suites of other algorithms, which are empty with this feature alone).
+`cargo test --locked -p hasher-lib --no-default-features --features whirlpool` also ran 50 test targets with no tests (the public suites of other algorithms, which are empty with this feature alone).
 
 ## Library unit tests
 

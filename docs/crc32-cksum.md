@@ -32,7 +32,7 @@ The MSB-first engine lives in [`crc.rs`](../crates/hasher/src/crc.rs) beside the
 - The test-only `update_msb_first` is the bitwise reference.
 - The reflected functions and their gates are unchanged.
 
-The table loop runs at the speed of the portable CRC-32 loop. This was measured with `cargo run --release --locked -p hasher --example throughput -- crc32-cksum crc32` on one Apple-silicon Mac on 2026-11-25, in memory:
+The table loop runs at the speed of the portable CRC-32 loop. This was measured with `cargo run --release --locked -p hasher-lib --example throughput -- crc32-cksum crc32` on one Apple-silicon Mac on 2026-11-25, in memory:
 
 | Algorithm | 4 KiB | 1 MiB | 64 MiB |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ There is no accelerated back end: `Algorithm::Crc32Cksum.accelerated()` is false
 
 ## Verification
 
-Run `cargo test --locked -p hasher --no-default-features --features crc32-cksum` and `cargo test --locked -p hasher-cli --test cli crc32cksum_`. The library tests use the prefix `crc32_cksum_`. The CLI tests use `crc32cksum_`, so that the `crc32_` filter of the CRC-32 CLI tests and of `scripts/test-results.py` does not select them.
+Run `cargo test --locked -p hasher-lib --no-default-features --features crc32-cksum` and `cargo test --locked -p hasher-cli --test cli crc32cksum_`. The library tests use the prefix `crc32_cksum_`. The CLI tests use `crc32cksum_`, so that the `crc32_` filter of the CRC-32 CLI tests and of `scripts/test-results.py` does not select them.
 
 **Public test material.** POSIX defines the algorithm but publishes no test vectors. The CRC RevEng catalogue gives only the check value `765e7680` of CRC-32/CKSUM without the length, which a test asserts this digest is not. GNU coreutils' test suite has `cksum` cases, but it is GPL-licensed and was not vendored. Every reference value below was therefore generated with tools on this machine, from project-owned inputs:
 

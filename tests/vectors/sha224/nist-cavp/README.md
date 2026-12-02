@@ -15,4 +15,4 @@ These are the SHA-224 response files from the NIST Cryptographic Algorithm Valid
 | `SHA224LongMsg.rsp` | 425697 | 64 messages, 163 to 6400 bytes | `d37115e5d2286dde969c5e1b2275cd83ecb066366d7a38bb6b2b3adb4a88de89` |
 | `SHA224Monte.rsp` | 7943 | 1 seed, 100 checkpoints | `7854d388666ea3eb01bdaca37dc8ae0bc39d30f8731d9a5487cbd61de47d1d59` |
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha224.rs`](../../../../crates/hasher/tests/public_sha224.rs). Run them with `cargo test --locked -p hasher --test public_sha224`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha224.rs`](../../../../crates/hasher/tests/public_sha224.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha224`.

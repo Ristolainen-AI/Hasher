@@ -19,6 +19,8 @@ global-artifacts-jobs = ["./release-smoke"]
 pr-run-mode = "skip"
 # GitHub attaches the source to every release itself
 source-tarball = false
+# Every published binary is built with every Cargo feature, not only the defaults
+all-features = true
 # Ship the repository's README and licence, not the crate's contract README
 auto-includes = false
 include = ["README.md", "LICENSE"]

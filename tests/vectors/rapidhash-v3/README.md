@@ -15,4 +15,4 @@ SMHasher's published verification value for rapidhash v3, `0x1FDC65EE` ([rurban/
 
 SHA-256 of `reference-lengths.tsv`: `5e0c922304dbb6a54037a834502fc36b535ba0117ef8b0c74888d2c7b721641d`; of `reference-lengths-seeded.tsv`: `f3d5f220dd11f8beec39e59840b321babe6fb039ae9caaf1b87b4270cb8c13d7`.
 
-Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_rapidhash-v3.rs`](../../../crates/hasher/tests/public_rapidhash-v3.rs). Run them with `cargo test --locked -p hasher --test public_rapidhash-v3`.
+Both reference sets are read with `include_str!` by [`crates/hasher/tests/public_rapidhash-v3.rs`](../../../crates/hasher/tests/public_rapidhash-v3.rs). Run them with `cargo test --locked -p hasher-lib --test public_rapidhash-v3`.

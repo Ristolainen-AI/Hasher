@@ -21,11 +21,11 @@ The library selects this implementation with `Algorithm::Blake2b512`, behind the
 Run `cargo test --workspace --locked`, or for this algorithm only:
 
 ```sh
-cargo test --locked -p hasher --test conformance blake2b512_
-cargo test --locked -p hasher --test public_blake2b-512
-cargo test --locked -p hasher blake2b::
+cargo test --locked -p hasher-lib --test conformance blake2b512_
+cargo test --locked -p hasher-lib --test public_blake2b-512
+cargo test --locked -p hasher-lib blake2b::
 cargo test --locked -p hasher-cli --test cli blake2b512_
-cargo test --locked -p hasher --no-default-features --features blake2b-512
+cargo test --locked -p hasher-lib --no-default-features --features blake2b-512
 ```
 
 Public test material. RFC 7693 contains one BLAKE2b example, the hash of `abc` with intermediate values in Appendix A, and a self-test program in Appendix E that hashes generated inputs and compares a single combined digest; it does not list per-input vectors. The reference repository [BLAKE2/BLAKE2](https://github.com/BLAKE2/BLAKE2) publishes known-answer tests in `testvectors/`, triple-licensed under CC0 1.0, the OpenSSL Licence and Apache 2.0. `blake2-kat.json` holds unkeyed and keyed cases for every BLAKE2 variant; `blake2b-kat.txt` holds only the keyed BLAKE2b cases.

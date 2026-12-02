@@ -20,7 +20,7 @@ Parallel hashing. `Algorithm::supports_parallel` is true for Adler-32, so `Hashe
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance adler32_` for the library conformance tests alone, `cargo test --locked -p hasher --test public_adler32` for the reference sets, `cargo test --locked -p hasher adler32::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli adler32_` for the CLI tests.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance adler32_` for the library conformance tests alone, `cargo test --locked -p hasher-lib --test public_adler32` for the reference sets, `cargo test --locked -p hasher-lib adler32::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli adler32_` for the CLI tests.
 
 Every expected value in the tests was computed with `zlib.adler32` of Python 3.14.8, whose `zlib` module reports zlib 1.2.12, on arm64 macOS on 2026-11-25. Each value was then compared with `hash/adler32` of Go 1.27.1, a separate Go implementation, which gave the same result. No value comes from this implementation.
 

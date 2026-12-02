@@ -169,7 +169,7 @@ fn whirlpool_nessie_test_vectors_file() {
 /// The last line of the NESSIE file: starting from 64 zero bytes, the
 /// digest of the previous digest, 100,000,000 times. It takes minutes in a
 /// release build, so it is ignored by default; run it with
-/// `cargo test --release --locked -p hasher --test public_whirlpool -- --ignored`.
+/// `cargo test --release --locked -p hasher-lib --test public_whirlpool -- --ignored`.
 #[test]
 #[ignore]
 fn whirlpool_nessie_iterated_digest() {

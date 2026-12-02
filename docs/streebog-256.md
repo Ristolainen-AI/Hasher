@@ -33,11 +33,11 @@ Size. The state is three 64-byte vectors, a 64-byte block and its fill count, ab
 Run `cargo test --workspace --locked`, or for this algorithm only:
 
 ```sh
-cargo test --locked -p hasher streebog::
-cargo test --locked -p hasher --test conformance streebog_256_
-cargo test --locked -p hasher --test public_streebog-256
+cargo test --locked -p hasher-lib streebog::
+cargo test --locked -p hasher-lib --test conformance streebog_256_
+cargo test --locked -p hasher-lib --test public_streebog-256
 cargo test --locked -p hasher-cli --test cli streebog_256_
-cargo test --locked -p hasher --no-default-features --features streebog-256
+cargo test --locked -p hasher-lib --no-default-features --features streebog-256
 ```
 
 Public test material. RFC 6986 section 10 gives two examples, M1 (63 bytes) and M2 (72 bytes), each for both hash-code lengths, with intermediate values; the GOST R 34.11-2012 standard's appendix has the same examples. There is no NIST-style validation suite. The Linux kernel's `crypto/testmgr.h` has `streebog256` templates, but the kernel is GPL-2.0, so they are not vendored and were not used. The OpenSSL GOST engine's tests were not looked up.

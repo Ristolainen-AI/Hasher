@@ -23,7 +23,7 @@ The CLI integration tests `base64_hash_prints_padded_standard_base64` and `base6
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance quickxorhash_`, `cargo test --locked -p hasher --test public_quickxorhash` and `cargo test --locked -p hasher quickxorhash::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli quickxorhash_` for the CLI tests. The test-name prefix is `quickxorhash_`.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance quickxorhash_`, `cargo test --locked -p hasher-lib --test public_quickxorhash` and `cargo test --locked -p hasher-lib quickxorhash::` for the unit tests, and `cargo test --locked -p hasher-cli --test cli quickxorhash_` for the CLI tests. The test-name prefix is `quickxorhash_`.
 
 Public test material found:
 

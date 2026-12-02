@@ -22,9 +22,9 @@ CRC-64/XZ detects accidental corruption. It is not cryptographic: anyone can con
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher crc64_xz` for this algorithm's library tests, and `cargo test --locked -p hasher-cli --test cli crc64_xz_` for the CLI tests. The prefix `crc64_xz_` is not selected by the `crc64_nvme_` filter, and the other way round.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib crc64_xz` for this algorithm's library tests, and `cargo test --locked -p hasher-cli --test cli crc64_xz_` for the CLI tests. The prefix `crc64_xz_` is not selected by the `crc64_nvme_` filter, and the other way round.
 
-Public test material. [`crates/hasher/tests/public_crc64-xz.rs`](../crates/hasher/tests/public_crc64-xz.rs) loads three vector files from [`tests/vectors/crc64-xz/`](../tests/vectors/crc64-xz/) with `include_str!`; run it alone with `cargo test --locked -p hasher --test public_crc64-xz`.
+Public test material. [`crates/hasher/tests/public_crc64-xz.rs`](../crates/hasher/tests/public_crc64-xz.rs) loads three vector files from [`tests/vectors/crc64-xz/`](../tests/vectors/crc64-xz/) with `include_str!`; run it alone with `cargo test --locked -p hasher-lib --test public_crc64-xz`.
 
 - [`cases.tsv`](../tests/vectors/crc64-xz/cases.tsv): the catalogue check value `995dc9bbdf1939fa` for `123456789`, the empty input, and `message digest` and `The quick brown fox jumps over the lazy dog` with values from XZ Utils. `crc64_xz_catalogue_and_xz_values` checks each with `hash_bytes`, a split at half its length, one-byte and 5-byte chunk updates, and `digest_reader`.
 - [`go-golden.tsv`](../tests/vectors/crc64-xz/go-golden.tsv): the 32 strings of the `golden` table in Go's `src/hash/crc64/crc64_test.go` with their `outECMA` values (`crc64.New(crc64.MakeTable(crc64.ECMA))`, which complements before and after, so it is CRC-64/XZ), from revision `16d31dcc838e87d34f670ffd00e123f7a0d00d30` of the Go repository, downloaded on 2026-11-26. Go is BSD 3-Clause licensed; the licence is vendored as `LICENSE-go`, and only the strings and values were extracted (the ISO column and the marshalled states were left out). The Go code was not run. `crc64_xz_go_golden_table` checks all 32 rows the same way.

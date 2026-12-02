@@ -18,7 +18,7 @@ There are no parameters, no accelerated back end (`Algorithm::SumBsd.accelerated
 
 ## Verification
 
-Run `cargo test --locked -p hasher --no-default-features --features sum-bsd`, or `cargo test --locked -p hasher --test conformance sum_bsd_`, `cargo test --locked -p hasher --test public_sum-bsd`, `cargo test --locked -p hasher sum_bsd::` and `cargo test --locked -p hasher-cli --test cli sum_bsd_`. All tests use the prefix `sum_bsd_`, which no other algorithm's filter in `scripts/test-results.py` selects.
+Run `cargo test --locked -p hasher-lib --no-default-features --features sum-bsd`, or `cargo test --locked -p hasher-lib --test conformance sum_bsd_`, `cargo test --locked -p hasher-lib --test public_sum-bsd`, `cargo test --locked -p hasher-lib sum_bsd::` and `cargo test --locked -p hasher-cli --test cli sum_bsd_`. All tests use the prefix `sum_bsd_`, which no other algorithm's filter in `scripts/test-results.py` selects.
 
 **Public test material.** None was found. POSIX dropped `sum`, the GNU manual and the FreeBSD man page give no example values, and no catalogue or validation suite lists this checksum. GNU coreutils' test suite has `sum` cases, but it is GPL-licensed and was not vendored or used. Every reference value was therefore generated with the tools on this machine, from project-owned inputs. GNU coreutils is not installed here (`gsum` and `gcksum` are absent), so no value was produced by GNU's program; its source was read, not compiled or run.
 

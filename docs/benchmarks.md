@@ -18,15 +18,15 @@ MiB/s is `bytes / seconds / 2^20` throughout.
 From the repository root, with Python 3 and the pinned Rust toolchain:
 
 ```sh
-cargo run --release --locked -p hasher --example throughput                 # in-memory only, every algorithm
-cargo run --release --locked -p hasher --example throughput -- xxh3-64 sha256 --sizes 4096,1048576
+cargo run --release --locked -p hasher-lib --example throughput                 # in-memory only, every algorithm
+cargo run --release --locked -p hasher-lib --example throughput -- xxh3-64 sha256 --sizes 4096,1048576
 python3 scripts/bench.py                                                      # everything, table only
 python3 scripts/bench.py --json docs/benchmarks/baseline-<revision>.json      # save a run
 python3 scripts/bench.py --compare docs/benchmarks/baseline-3879635.json      # ratio per row against a saved run
 python3 scripts/bench.py --cases large --algorithms xxh3-64,blake2b-512,sha256
 python3 scripts/bench.py --hasher-args="--jobs 4"                             # extra options for `hasher hash`
 python3 scripts/bench.py --hasher-args="--jobs 1 --simd"                      # the accelerated back ends
-cargo run --release --locked -p hasher --features simd --example throughput -- sha256 sha224 --simd
+cargo run --release --locked -p hasher-lib --features simd --example throughput -- sha256 sha224 --simd
 python3 scripts/bench.py --statistic median                                   # median of the runs instead of the best
 ```
 
@@ -379,7 +379,7 @@ Every ratio is between 0.964 and 1.003; the lowest are the 64-byte rows. The CLI
 
 ### SHA-256 and SHA-224 on AArch64
 
-In memory, `cargo run --release --locked -p hasher --features simd --example throughput -- sha256 sha224 --simd` (MiB/s):
+In memory, `cargo run --release --locked -p hasher-lib --features simd --example throughput -- sha256 sha224 --simd` (MiB/s):
 
 | Algorithm | 64 B | 4 KiB | 1 MiB | 64 MiB |
 | --- | ---: | ---: | ---: | ---: |
@@ -647,7 +647,7 @@ The 64-byte rows run the same CRC32-instruction path before and after; their rat
 
 **Method.** Three kinds of measurement, none of them in the tree:
 
-- *In memory, through a reader.* A temporary Cargo example in `crates/hasher/examples/` builds a 256 MiB buffer (byte `i` is `i % 251`) and, for each line `algorithm simd bytes threads` read from stdin, times `Hasher::with_execution(algorithm, &Params::new(), &Execution::new().simd(simd)).digest_reader_parallel(&buffer[..bytes], threads)`. It first checks that the digest equals `Hasher::new(algorithm).digest_reader`'s, then doubles the repetitions until one measurement takes at least 0.2 s, and reports the best of 7 such measurements (the threshold sweep below: 0.15 s and best of 5). With 1 thread this is `digest_reader`, which copies the input through its read buffer, so it is slower than `update` for the fastest back ends. Built with `cargo build --release --locked -p hasher --features simd --example <name>`.
+- *In memory, through a reader.* A temporary Cargo example in `crates/hasher/examples/` builds a 256 MiB buffer (byte `i` is `i % 251`) and, for each line `algorithm simd bytes threads` read from stdin, times `Hasher::with_execution(algorithm, &Params::new(), &Execution::new().simd(simd)).digest_reader_parallel(&buffer[..bytes], threads)`. It first checks that the digest equals `Hasher::new(algorithm).digest_reader`'s, then doubles the repetitions until one measurement takes at least 0.2 s, and reports the best of 7 such measurements (the threshold sweep below: 0.15 s and best of 5). With 1 thread this is `digest_reader`, which copies the input through its read buffer, so it is slower than `update` for the fastest back ends. Built with `cargo build --release --locked -p hasher-lib --features simd --example <name>`.
 - *Tuning hook (tables B and C only).* To vary the threshold and the segment size at run time, `lib.rs` temporarily had two `static AtomicU64`s and a `#[doc(hidden)] pub fn tune_parallel(threshold, segment)` that set them; `digest_reader_parallel` passed `if t == 0 { PARALLEL_THRESHOLD } else { t }` and `if s == 0 { PARALLEL_SEGMENT_SIZE } else { s as usize }` to `digest_reader_parallel_with`, and the example called `tune_parallel` per line. Table B forces the threshold to 1 byte, so it shows where parallel work pays off with no sequential prefix.
 - *Threshold sweep.* A prototype of per-back-end thresholds (a private `Hasher::parallel_threshold` returning a larger value when the CRC state had its back end selected) was rebuilt with the CRC thresholds set to 1, 2, 4 and 8 MiB in turn, and the example above, without the hook, ran each build.
 - *End to end.* One 256 MiB file of the same pattern, in the page cache, `target/release/hasher hash -a <name> -j N [--simd] <file>`, one warm-up run and then the best of 7 wall-clock runs of the whole process, start-up included. The before and after check used `python3 scripts/bench.py --cases large --algorithms crc64-nvme,crc64-xz,crc32,crc32c --hasher-args "--simd --jobs 8" --runs 7`, saved with `--json` and compared with `--compare`.

@@ -15,4 +15,4 @@ These are the SHA-256 response files from the NIST Cryptographic Algorithm Valid
 | `SHA256LongMsg.rsp` | 426209 | 64 messages, 163 to 6400 bytes | `6fac36f37360bcf74ffcf4465c18e30d6d5a04cc90885b901fc3130c16060974` |
 | `SHA256Monte.rsp` | 8751 | 1 seed, 100 checkpoints | `29ea30c6bb4b84e425fb8c1d731c6bb852dac935825f2bd1143e5d3c4f10bfb9` |
 
-The files are read with `include_str!` by [`crates/hasher/tests/public_sha256.rs`](../../../../crates/hasher/tests/public_sha256.rs). Run them with `cargo test --locked -p hasher --test public_sha256`.
+The files are read with `include_str!` by [`crates/hasher/tests/public_sha256.rs`](../../../../crates/hasher/tests/public_sha256.rs). Run them with `cargo test --locked -p hasher-lib --test public_sha256`.

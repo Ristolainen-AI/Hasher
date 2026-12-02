@@ -16,7 +16,7 @@ The library selects this implementation with `Algorithm::Xxh32`, behind the `xxh
 
 ## Verification
 
-Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher --test conformance xxh32_` and `cargo test --locked -p hasher --test public_xxh32` for this algorithm only, `cargo test --locked -p hasher xxh32::` for the unit test, and `cargo test --locked -p hasher-cli --test cli xxh32_` for the CLI tests.
+Run `cargo test --workspace --locked`, or `cargo test --locked -p hasher-lib --test conformance xxh32_` and `cargo test --locked -p hasher-lib --test public_xxh32` for this algorithm only, `cargo test --locked -p hasher-lib xxh32::` for the unit test, and `cargo test --locked -p hasher-cli --test cli xxh32_` for the CLI tests.
 
 The expected values were produced independently of this code by the official reference implementation, `xxhash.h` 0.8.5 from [Cyan4973/xxHash at commit `2ec67ca`](https://github.com/Cyan4973/xxHash/blob/2ec67caeb18ec15ae60c0853174331089acddfc0/xxhash.h) (BSD 2-Clause), through a small C program compiled with `cc -O2 -std=c99 -DXXH_VECTOR=XXH_SCALAR` that calls `XXH32(buffer, length, seed)` and prints `XXH32_canonicalFromHash`. The empty input (`02cc5d05`), `abc` (`32d153ff`), one million `a` bytes (`e1155920`), the 4,194,319-byte pattern input and lengths 0, 1, 3, 4, 15, 16, 17, 31, 32, 33, 4095, 4096 and 4160 of the pattern input were cross-checked with `xxhsum -H0` 0.8.5 built from the same commit. Python's `xxhash` module was not available.
 
