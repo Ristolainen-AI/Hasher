@@ -96,10 +96,8 @@ fn parse_args() -> Result<Options, String> {
             "--best-of" => options.best_of = parse_number("--best-of", args.next())?,
             "--min-time" => {
                 let seconds: f64 = parse_number("--min-time", args.next())?;
-                if !(seconds.is_finite() && seconds >= 0.0) {
-                    return Err(format!("--min-time: invalid value {seconds}"));
-                }
-                options.min_time = Duration::from_secs_f64(seconds);
+                options.min_time = Duration::try_from_secs_f64(seconds)
+                    .map_err(|_| format!("--min-time: invalid value {seconds}"))?;
             }
             name => {
                 let algorithm = Algorithm::all()

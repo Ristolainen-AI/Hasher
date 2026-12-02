@@ -1,11 +1,11 @@
 # CityHash64 test results
 
-**Summary:** 62 passed, 0 failed, 1 ignored.
+**Summary:** 72 passed, 0 failed, 1 ignored.
 
 ## Environment
 
-- Date (UTC): 2026-12-01
-- Git revision: `c4e5bb3`
+- Date (UTC): 2026-12-02
+- Git revision: `193d9aa`
 - Uncommitted changes: yes (uncommitted or untracked changes outside docs/test-results/)
 - Compiler: `rustc 1.100.0 (0ef1bc386 2026-11-09)`
 - OS and architecture: Darwin 27.2.0, arm64
@@ -21,7 +21,7 @@ cargo test --locked -p hasher-cli --test cli cityhash64_
 
 ## Library unit tests
 
-Target `unittests src/lib.rs`: 29 passed, 0 failed, 0 ignored.
+Target `unittests src/lib.rs`: 30 passed, 0 failed, 0 ignored.
 
 | Test | Result |
 | --- | --- |
@@ -41,6 +41,7 @@ Target `unittests src/lib.rs`: 29 passed, 0 failed, 0 ignored.
 | `city::tests::cityhash64_hash_len16_is_hash128to64` | ok |
 | `cityhash64::tests::cityhash64_empty_input_is_k2` | ok |
 | `cityhash64::tests::cityhash64_input_max_is_four_gibibytes` | ok |
+| `cityhash64::tests::cityhash64_seed0_is_applied_in_finalize` | ok |
 | `cityhash64::tests::cityhash64_seed_is_applied_in_finalize` | ok |
 | `cityhash64::tests::cityhash64_state_hashes_the_concatenated_updates` | ok |
 | `tests::all_lists_exactly_the_enabled_algorithms_in_order` | ok |
@@ -57,17 +58,18 @@ Target `unittests src/lib.rs`: 29 passed, 0 failed, 0 ignored.
 
 ## Documentation tests
 
-Target `doc-tests hasher`: 3 passed, 0 failed, 0 ignored.
+Target `doc-tests hasher`: 4 passed, 0 failed, 0 ignored.
 
 | Test | Result |
 | --- | --- |
-| `crates/hasher/src/lib.rs - (line 102)` | ok |
-| `crates/hasher/src/lib.rs - (line 118)` | ok |
-| `crates/hasher/src/lib.rs - (line 85)` | ok |
+| `crates/hasher/src/lib.rs - (line 10)` | ok |
+| `crates/hasher/src/lib.rs - (line 115)` | ok |
+| `crates/hasher/src/lib.rs - (line 134)` | ok |
+| `crates/hasher/src/lib.rs - (line 150)` | ok |
 
 ## Conformance tests
 
-Target `tests/conformance.rs`: 15 passed, 0 failed, 1 ignored.
+Target `tests/conformance.rs`: 19 passed, 0 failed, 1 ignored.
 
 | Test | Result |
 | --- | --- |
@@ -76,9 +78,13 @@ Target `tests/conformance.rs`: 15 passed, 0 failed, 1 ignored.
 | `cityhash64_named_values` | ok |
 | `cityhash64_reader_crosses_the_stack_and_heap_buffer_edges` | ok |
 | `cityhash64_rejects_input_over_four_gibibytes` | ignored |
+| `cityhash64_seed0_k2_is_the_one_seed_digest` | ok |
+| `cityhash64_seed0_needs_the_seed` | ok |
 | `cityhash64_seeded_named_values` | ok |
 | `cityhash64_seeded_vectors_cover_all_two_way_splits_and_byte_updates` | ok |
 | `cityhash64_takes_a_seed_and_has_no_back_end` | ok |
+| `cityhash64_two_seed_named_values` | ok |
+| `cityhash64_two_seed_vectors_cover_all_two_way_splits_and_byte_updates` | ok |
 | `cityhash64_vectors_cover_all_two_way_splits_and_byte_updates` | ok |
 | `parameters_are_the_seed_for_xxhash_the_key_for_siphash_and_the_length_for_shake` | ok |
 | `params_empty_set_is_accepted_by_every_algorithm` | ok |
@@ -108,7 +114,7 @@ Target `tests/simd.rs`: 1 passed, 0 failed, 0 ignored.
 
 ## CLI tests
 
-Target `tests/cli.rs`: 11 passed, 0 failed, 0 ignored.
+Target `tests/cli.rs`: 15 passed, 0 failed, 0 ignored.
 
 | Test | Result |
 | --- | --- |
@@ -121,6 +127,10 @@ Target `tests/cli.rs`: 11 passed, 0 failed, 0 ignored.
 | `cityhash64_large_file_matches_the_kotlin_port` | ok |
 | `cityhash64_one_large_file_is_identical_for_every_job_count` | ok |
 | `cityhash64_other_city_names_are_not_aliases` | ok |
+| `cityhash64_seed0_check_and_expect` | ok |
+| `cityhash64_seed0_selects_cityhash64_with_seeds` | ok |
+| `cityhash64_seed0_with_another_algorithm_is_a_usage_error` | ok |
+| `cityhash64_seed0_without_seed_is_a_usage_error` | ok |
 | `cityhash64_seed_selects_cityhash64_with_seed` | ok |
 | `cityhash64_seeded_check_and_expect` | ok |
 

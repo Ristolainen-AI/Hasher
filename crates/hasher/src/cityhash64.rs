@@ -3,10 +3,10 @@
 //! is no other specification; the constants and steps below are those of
 //! that file, and, when a seed is given, `CityHash64WithSeed(s, len, seed)`,
 //! which is `CityHash64WithSeeds(s, len, k2, seed)` =
-//! `HashLen16(CityHash64(s, len) - k2, seed)`. It is not the two-seed
-//! `CityHash64WithSeeds` with other first seeds, `CityHash32`, `CityHash128`
-//! or the CRC-based variants, and not the pre-1.1 CityHash, whose results
-//! differ. See the implementation guide at repository path
+//! `HashLen16(CityHash64(s, len) - k2, seed)`, or, when `seed0` is given as
+//! well, the two-seed `CityHash64WithSeeds(s, len, seed0, seed)`. It is not
+//! `CityHash32`, `CityHash128` or the CRC-based variants, and not the pre-1.1
+//! CityHash, whose results differ. See the implementation guide at repository path
 //! `docs/cityhash64.md`.
 //!
 //! For inputs over 64 bytes the state is initialised from the last 64 bytes
@@ -27,20 +27,24 @@ use crate::city::{
 /// most a `Vec` can hold (`buffered.rs:effective_limit`).
 pub(crate) const INPUT_MAX: u64 = 1 << 32;
 
-/// The CityHash64 state: the whole input, and the seed if one was given.
+/// The CityHash64 state: the whole input, and the seeds `(seed0, seed1)`
+/// of `CityHash64WithSeeds` if a seed was given.
 pub(crate) struct CityHash64 {
     input: Buffered,
-    seed: Option<u64>,
+    seeds: Option<(u64, u64)>,
 }
 
 impl CityHash64 {
-    /// The state for `CityHash64(s, len)` without a seed, and for
-    /// `CityHash64WithSeed(s, len, seed)` with one. Seed 0 is a seed:
-    /// `CityHash64WithSeed(s, len, 0)` is not `CityHash64(s, len)`.
-    pub(crate) fn new(seed: Option<u64>) -> Self {
+    /// The state for `CityHash64(s, len)` without a seed, for
+    /// `CityHash64WithSeed(s, len, seed)` with one, and for
+    /// `CityHash64WithSeeds(s, len, seed0, seed)` with both. Seed 0 is a seed:
+    /// `CityHash64WithSeed(s, len, 0)` is not `CityHash64(s, len)`. `seed0`
+    /// without `seed` is rejected in `lib.rs` before this is called; here it
+    /// would be ignored.
+    pub(crate) fn new(seed: Option<u64>, seed0: Option<u64>) -> Self {
         Self {
             input: Buffered::new(),
-            seed,
+            seeds: seed.map(|seed1| (seed0.unwrap_or(K2), seed1)),
         }
     }
 
@@ -53,12 +57,12 @@ impl CityHash64 {
     }
 
     /// The 64-bit result; `lib.rs` writes it big-endian, as for XXH64.
-    /// The seed is applied here, to the unseeded result.
+    /// The seeds are applied here, to the unseeded result.
     pub(crate) fn finalize(self) -> u64 {
         let hash = city_hash64(self.input.as_slice());
-        match self.seed {
+        match self.seeds {
             None => hash,
-            Some(seed) => with_seeds(hash, K2, seed),
+            Some((seed0, seed1)) => with_seeds(hash, seed0, seed1),
         }
     }
 }
@@ -202,7 +206,7 @@ mod tests {
     #[test]
     fn cityhash64_state_hashes_the_concatenated_updates() {
         let input = (0..200u8).collect::<Vec<_>>();
-        let mut state = CityHash64::new(None);
+        let mut state = CityHash64::new(None, None);
         for piece in input.chunks(7) {
             state.update(piece).unwrap();
         }
@@ -217,11 +221,31 @@ mod tests {
     fn cityhash64_seed_is_applied_in_finalize() {
         let input = (0..100u8).collect::<Vec<_>>();
         for seed in [0, 1, 1_234_567, u64::MAX] {
-            let mut state = CityHash64::new(Some(seed));
+            let mut state = CityHash64::new(Some(seed), None);
             state.update(&input).unwrap();
             let expected = hash_len16(city_hash64(&input).wrapping_sub(K2), seed);
             assert_eq!(state.finalize(), expected, "seed {seed}");
             assert_ne!(expected, city_hash64(&input), "seed {seed}");
         }
+    }
+
+    /// With both seeds, `finalize` is `HashLen16(CityHash64 - seed0, seed)`,
+    /// and `seed0 = k2` is the one-seed result. This restates the code's own
+    /// formula; the independent check is the `CityHash64WithSeeds` column of
+    /// `city-test.cc` in `tests/public_cityhash64.rs`.
+    #[test]
+    fn cityhash64_seed0_is_applied_in_finalize() {
+        let input = (0..100u8).collect::<Vec<_>>();
+        for (seed0, seed) in [(0, 0), (1_234_567, crate::city::K0), (u64::MAX, 1), (K2, 5)] {
+            let mut state = CityHash64::new(Some(seed), Some(seed0));
+            state.update(&input).unwrap();
+            let expected = hash_len16(city_hash64(&input).wrapping_sub(seed0), seed);
+            assert_eq!(state.finalize(), expected, "seed0 {seed0}, seed {seed}");
+        }
+        let mut one_seed = CityHash64::new(Some(7), None);
+        let mut two_seeds = CityHash64::new(Some(7), Some(K2));
+        one_seed.update(&input).unwrap();
+        two_seeds.update(&input).unwrap();
+        assert_eq!(one_seed.finalize(), two_seeds.finalize());
     }
 }

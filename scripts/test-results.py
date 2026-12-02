@@ -82,10 +82,10 @@ def display_names():
     names = {}
     for line in (ROOT / "README.md").read_text(encoding="utf-8").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 5:
-            match = re.fullmatch(r"`([^`]+)`", cells[4])
+        if len(cells) >= 3:
+            match = re.fullmatch(r"`([^`]+)`", cells[2])
             if match:
-                names[match.group(1)] = cells[2]
+                names[match.group(1)] = cells[1]
     return names
 
 

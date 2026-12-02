@@ -1,11 +1,11 @@
 # FarmHash Fingerprint64 test results
 
-**Summary:** 46 passed, 0 failed, 0 ignored.
+**Summary:** 47 passed, 0 failed, 0 ignored.
 
 ## Environment
 
-- Date (UTC): 2026-12-01
-- Git revision: `c4e5bb3`
+- Date (UTC): 2026-12-02
+- Git revision: `193d9aa`
 - Uncommitted changes: yes (uncommitted or untracked changes outside docs/test-results/)
 - Compiler: `rustc 1.100.0 (0ef1bc386 2026-11-09)`
 - OS and architecture: Darwin 27.2.0, arm64
@@ -43,13 +43,14 @@ Target `unittests src/lib.rs`: 15 passed, 0 failed, 0 ignored.
 
 ## Documentation tests
 
-Target `doc-tests hasher`: 3 passed, 0 failed, 0 ignored.
+Target `doc-tests hasher`: 4 passed, 0 failed, 0 ignored.
 
 | Test | Result |
 | --- | --- |
-| `crates/hasher/src/lib.rs - (line 102)` | ok |
-| `crates/hasher/src/lib.rs - (line 118)` | ok |
-| `crates/hasher/src/lib.rs - (line 85)` | ok |
+| `crates/hasher/src/lib.rs - (line 10)` | ok |
+| `crates/hasher/src/lib.rs - (line 115)` | ok |
+| `crates/hasher/src/lib.rs - (line 134)` | ok |
+| `crates/hasher/src/lib.rs - (line 150)` | ok |
 
 ## Conformance tests
 

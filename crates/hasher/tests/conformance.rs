@@ -9351,18 +9351,19 @@ fn parameters_are_the_seed_for_xxhash_the_key_for_siphash_and_the_length_for_sha
         let expected: &[hasher::Parameter] = if [
             "xxh32",
             "xxh64",
-            "xxh3-64",
-            "xxh3-128",
             "murmur3-x86-32",
             "murmur3-x64-128",
             "murmur2",
-            "cityhash64",
             "wyhash",
             "rapidhash-v3",
         ]
         .contains(&algorithm.name())
         {
             &[hasher::Parameter::Seed]
+        } else if algorithm.name() == "cityhash64" {
+            &[hasher::Parameter::Seed, hasher::Parameter::Seed0]
+        } else if ["xxh3-64", "xxh3-128"].contains(&algorithm.name()) {
+            &[hasher::Parameter::Seed, hasher::Parameter::Key]
         } else if ["siphash-2-4", "siphash-1-3"].contains(&algorithm.name()) {
             &[hasher::Parameter::Key]
         } else if ["shake256", "shake128", "kt128"].contains(&algorithm.name()) {
@@ -9375,6 +9376,7 @@ fn parameters_are_the_seed_for_xxhash_the_key_for_siphash_and_the_length_for_sha
     assert_eq!(hasher::Parameter::Seed.name(), "seed");
     assert_eq!(hasher::Parameter::Key.name(), "key");
     assert_eq!(hasher::Parameter::OutputLength.name(), "output-length");
+    assert_eq!(hasher::Parameter::Seed0.name(), "seed0");
 }
 
 #[test]
@@ -11060,7 +11062,7 @@ fn cityhash64_takes_a_seed_and_has_no_back_end() {
     assert_eq!(Algorithm::CityHash64.name(), "cityhash64");
     assert_eq!(
         Algorithm::CityHash64.parameters(),
-        &[hasher::Parameter::Seed]
+        &[hasher::Parameter::Seed, hasher::Parameter::Seed0]
     );
     assert!(!Algorithm::CityHash64.accelerated());
     for params in [
@@ -11095,14 +11097,227 @@ fn cityhash64_takes_a_seed_and_has_no_back_end() {
 /// `tests/public_cityhash64.rs`.
 #[cfg(feature = "cityhash64")]
 fn cityhash64_with_seed_from(unseeded: &str, seed: u64) -> String {
-    const K2: u64 = 0x9ae1_6a3b_2f90_404f;
+    cityhash64_with_seeds_from(unseeded, CITYHASH64_K2, seed)
+}
+
+/// `k2` of city.cc, the `seed0` that `CityHash64WithSeed` passes to
+/// `CityHash64WithSeeds`.
+#[cfg(feature = "cityhash64")]
+const CITYHASH64_K2: u64 = 0x9ae1_6a3b_2f90_404f;
+
+/// `CityHash64WithSeeds(s, len, seed0, seed1)` = `HashLen16(CityHash64(s,
+/// len) - seed0, seed1)` (city.cc), restated like
+/// [`cityhash64_with_seed_from`]; not an independent value. The independent
+/// check is the `CityHash64WithSeeds` column of `city-test.cc` in
+/// `tests/public_cityhash64.rs`.
+#[cfg(feature = "cityhash64")]
+fn cityhash64_with_seeds_from(unseeded: &str, seed0: u64, seed1: u64) -> String {
     const K_MUL: u64 = 0x9ddf_ea08_eb38_2d69;
-    let u = u64::from_str_radix(unseeded, 16).unwrap().wrapping_sub(K2);
-    let mut a = (u ^ seed).wrapping_mul(K_MUL);
+    let u = u64::from_str_radix(unseeded, 16)
+        .unwrap()
+        .wrapping_sub(seed0);
+    let mut a = (u ^ seed1).wrapping_mul(K_MUL);
     a ^= a >> 47;
-    let mut b = (seed ^ a).wrapping_mul(K_MUL);
+    let mut b = (seed1 ^ a).wrapping_mul(K_MUL);
     b ^= b >> 47;
     format!("{:016x}", b.wrapping_mul(K_MUL))
+}
+
+/// `seed0` is accepted only with `seed`, any `u64`, and by no other algorithm.
+#[cfg(feature = "cityhash64")]
+#[test]
+fn cityhash64_seed0_needs_the_seed() {
+    let params = hasher::Params::new().seed0(7);
+    assert_eq!(params.get_seed0(), Some(7));
+    assert_eq!(params.get_seed(), None);
+    let error = Hasher::with_params(Algorithm::CityHash64, &params)
+        .err()
+        .unwrap();
+    assert_eq!(
+        error,
+        hasher::ParamError::Seed0WithoutSeed {
+            algorithm: Algorithm::CityHash64
+        }
+    );
+    assert_eq!(error.algorithm(), Algorithm::CityHash64);
+    assert_eq!(error.parameter(), hasher::Parameter::Seed0);
+    assert_eq!(hasher::Parameter::Seed0.name(), "seed0");
+    assert_eq!(
+        error.to_string(),
+        "cityhash64 takes seed0 only together with seed"
+    );
+    // The same through `with_execution`, with and without `simd`.
+    for simd in [false, true] {
+        let execution = hasher::Execution::new().simd(simd);
+        assert_eq!(
+            Hasher::with_execution(Algorithm::CityHash64, &params, &execution).err(),
+            Some(error)
+        );
+    }
+    for seed0 in [0, 1, u64::from(u32::MAX) + 1, u64::MAX] {
+        for seed in [0, u64::MAX] {
+            let params = hasher::Params::new().seed(seed).seed0(seed0);
+            Hasher::with_params(Algorithm::CityHash64, &params).unwrap();
+        }
+    }
+    // Every other algorithm rejects it as unsupported, with or without a seed.
+    for &algorithm in Algorithm::all() {
+        if algorithm == Algorithm::CityHash64 {
+            continue;
+        }
+        assert!(
+            !algorithm.parameters().contains(&hasher::Parameter::Seed0),
+            "{}",
+            algorithm.name()
+        );
+        let error = Hasher::with_params(algorithm, &hasher::Params::new().seed0(0))
+            .err()
+            .unwrap();
+        assert_eq!(
+            error,
+            hasher::ParamError::Unsupported {
+                algorithm,
+                parameter: hasher::Parameter::Seed0
+            }
+        );
+        assert_eq!(
+            error.to_string(),
+            format!("{} does not support the seed0 parameter", algorithm.name())
+        );
+        if algorithm.parameters().contains(&hasher::Parameter::Seed) {
+            let params = hasher::Params::new().seed(1).seed0(0);
+            assert_eq!(
+                Hasher::with_params(algorithm, &params)
+                    .err()
+                    .map(|error| error.parameter()),
+                Some(hasher::Parameter::Seed0),
+                "{}",
+                algorithm.name()
+            );
+        }
+    }
+}
+
+/// `CityHash64WithSeed(s, len, seed)` is `CityHash64WithSeeds(s, len, k2,
+/// seed)`: `seed0 = k2` with a seed gives the one-seed digest, at every
+/// length class.
+#[cfg(feature = "cityhash64")]
+#[test]
+fn cityhash64_seed0_k2_is_the_one_seed_digest() {
+    let input = common::pattern(300);
+    for len in [0, 1, 3, 4, 8, 16, 17, 32, 33, 64, 65, 128, 129, 300] {
+        for seed in [0, 1, 1_234_567, u64::MAX] {
+            let one = hasher::Params::new().seed(seed);
+            let two = hasher::Params::new().seed(seed).seed0(CITYHASH64_K2);
+            let mut one = Hasher::with_params(Algorithm::CityHash64, &one).unwrap();
+            let mut two = Hasher::with_params(Algorithm::CityHash64, &two).unwrap();
+            one.update(&input[..len]).unwrap();
+            two.update(&input[..len]).unwrap();
+            assert_eq!(one.finalize(), two.finalize(), "length {len}, seed {seed}");
+        }
+    }
+    // Another seed0 gives another digest.
+    let mut other = Hasher::with_params(
+        Algorithm::CityHash64,
+        &hasher::Params::new().seed(5).seed0(CITYHASH64_K2 + 1),
+    )
+    .unwrap();
+    other.update(b"abc").unwrap();
+    let mut one =
+        Hasher::with_params(Algorithm::CityHash64, &hasher::Params::new().seed(5)).unwrap();
+    one.update(b"abc").unwrap();
+    assert_ne!(other.finalize(), one.finalize());
+}
+
+#[cfg(feature = "cityhash64")]
+#[test]
+fn cityhash64_two_seed_named_values() {
+    // The first row of city-test.cc: the empty input with kSeed0 = 1234567
+    // and kSeed1 = k0 is 3feac5f636039766 (an upstream value, not derived).
+    const K0: u64 = 0xc3a5_c85c_97cb_3127;
+    let params = hasher::Params::new().seed0(1_234_567).seed(K0);
+    let digest = Hasher::with_params(Algorithm::CityHash64, &params)
+        .unwrap()
+        .finalize();
+    cityhash64_check(
+        digest,
+        "3feac5f636039766",
+        "empty input, seed0 1234567, seed k0",
+    );
+    // The CLI example: `abc` with --seed 5 --seed0 7.
+    let params = hasher::Params::new().seed(5).seed0(7);
+    let mut state = Hasher::with_params(Algorithm::CityHash64, &params).unwrap();
+    state.update(b"abc").unwrap();
+    cityhash64_check(
+        state.finalize(),
+        &cityhash64_with_seeds_from("24a5b3a074e7f369", 7, 5),
+        "abc, seed0 7, seed 5",
+    );
+}
+
+#[cfg(feature = "cityhash64")]
+#[test]
+fn cityhash64_two_seed_vectors_cover_all_two_way_splits_and_byte_updates() {
+    for (seed0, seed) in [
+        (0, 0),
+        (7, 5),
+        (1_234_567, 0xc3a5_c85c_97cb_3127),
+        (u64::MAX, 1),
+    ] {
+        let params = hasher::Params::new().seed(seed).seed0(seed0);
+        let hasher = || Hasher::with_params(Algorithm::CityHash64, &params).unwrap();
+        for (len, unseeded) in CITYHASH64_ASCENDING.iter().enumerate() {
+            let expected = &cityhash64_with_seeds_from(unseeded, seed0, seed);
+            let input = common::pattern(len);
+            let context = format!("seed0 {seed0}, seed {seed}, length {len}");
+            let mut state = hasher();
+            state.update(&input).unwrap();
+            cityhash64_check(state.finalize(), expected, &format!("{context}, one-shot"));
+            for split in 0..=len {
+                let mut state = hasher();
+                state.update(&input[..split]).unwrap();
+                state.update(&[]).unwrap();
+                state.update(&input[split..]).unwrap();
+                cityhash64_check(
+                    state.finalize(),
+                    expected,
+                    &format!("{context}, split {split}"),
+                );
+            }
+            let mut state = hasher();
+            for byte in input.chunks(1) {
+                state.update(byte).unwrap();
+            }
+            cityhash64_check(
+                state.finalize(),
+                expected,
+                &format!("{context}, one-byte updates"),
+            );
+            cityhash64_check(
+                hasher().digest_reader(&input[..]).unwrap(),
+                expected,
+                &format!("{context}, digest_reader"),
+            );
+        }
+        // The 65,600-byte input of `cityhash64_large_input_splits_chunks_and_readers`.
+        let input = common::pattern(65_600);
+        let expected = &cityhash64_with_seeds_from("0fd9e180e96ec901", seed0, seed);
+        for split in [1, 64, 65, 32768, 65599] {
+            let mut state = hasher();
+            state.update(&input[..split]).unwrap();
+            state.update(&input[split..]).unwrap();
+            cityhash64_check(
+                state.finalize(),
+                expected,
+                &format!("seed0 {seed0}, seed {seed}, 65600 bytes, split {split}"),
+            );
+        }
+        cityhash64_check(
+            hasher().digest_reader_parallel(&input[..], 4).unwrap(),
+            expected,
+            &format!("seed0 {seed0}, seed {seed}, 65600 bytes, digest_reader_parallel"),
+        );
+    }
 }
 
 #[cfg(feature = "cityhash64")]

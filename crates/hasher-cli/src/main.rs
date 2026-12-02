@@ -173,29 +173,78 @@ fn details(name: AlgorithmName) -> String {
                     "no default: without --seed the unseeded function, with one (0 included) \
                      the seeded function, so seed 0 gives another digest"
                 };
+                let exclusive = if specs
+                    .iter()
+                    .any(|spec| matches!(spec, cli::ParameterSpec::Key { .. }))
+                {
+                    "; cannot be combined with --key"
+                } else {
+                    ""
+                };
                 (
                     "seed",
                     format!(
                         "--seed N, an unsigned {bits} integer in decimal or after 0x in hex, \
-                         0 to {max} (0x{max:x}); {default}"
+                         0 to {max} (0x{max:x}); {default}{exclusive}"
                     ),
                 )
             }
-            cli::ParameterSpec::Key { bytes } => {
-                // The SipHash reference key 00 01 .. 0f, so the example runs
-                // as pasted into a shell.
-                let key = (0..bytes)
+            cli::ParameterSpec::Seed0 { max, unset_value } => {
+                example.push_str(" --seed0 7");
+                (
+                    "seed0",
+                    format!(
+                        "--seed0 N, an unsigned 64-bit integer in decimal or after 0x in hex, \
+                         0 to {max} (0x{max:x}); only together with --seed, which is then the \
+                         second seed of the two-seed function; no default: without --seed0 \
+                         the one-seed function, which equals --seed0 0x{unset_value:x}"
+                    ),
+                )
+            }
+            cli::ParameterSpec::Key {
+                min,
+                max,
+                zero_is_unset,
+            } => {
+                // Bytes 00 01 02 .. of the shortest key (for SipHash its
+                // reference key), so the example runs as pasted into a shell.
+                // An algorithm with a seed as well drops it from the example,
+                // since the two cannot be combined.
+                let key = (0..min)
                     .map(|byte| format!("{:02x}", byte % 256))
                     .collect::<String>();
+                if let Some(start) = example.find(" --seed 42") {
+                    example.replace_range(start..start + " --seed 42".len(), "");
+                }
                 example.push_str(&format!(" --key {key}"));
+                let length = if min == max {
+                    format!("exactly {min} bytes ({} hex digits)", 2 * min)
+                } else {
+                    format!(
+                        "a custom secret of {min} to {max} bytes ({} to {} hex digits)",
+                        2 * min,
+                        2 * max
+                    )
+                };
+                let default = if zero_is_unset {
+                    "default the all-zero key, which makes the digest a checksum, not a MAC"
+                } else {
+                    "used in place of the default secret; no default key"
+                };
+                let has_seed = specs
+                    .iter()
+                    .any(|spec| matches!(spec, cli::ParameterSpec::Seed { .. }));
+                let exclusive = if has_seed {
+                    "; cannot be combined with --seed"
+                } else {
+                    ""
+                };
                 (
                     "key",
                     format!(
-                        "--key HEX, exactly {bytes} bytes ({} hex digits), optionally after 0x; \
-                         default the all-zero key, which makes the digest a checksum, not a MAC; \
+                        "--key HEX, {length}, optionally after 0x; {default}{exclusive}; \
                          other users of this machine can see a key given on the command line \
-                         in the process list",
-                        2 * bytes
+                         in the process list"
                     ),
                 )
             }
@@ -681,7 +730,7 @@ mod tests {
                  blake2s-256             blake2s256                               256   cryptographic      -              {other}\n\
                  blake2sp-256            blake2sp256                              256   cryptographic      -              {other}\n\
                  blake3                  b3                                       256   cryptographic      -              {vector}\n\
-                 cityhash64              city64                                   64    non-cryptographic  seed           {other}\n\
+                 cityhash64              city64                                   64    non-cryptographic  seed, seed0    {other}\n\
                  crc16-modbus            crc16modbus                              16    checksum           -              {other}\n\
                  crc16-xmodem            crc16xmodem                              16    checksum           -              {other}\n\
                  crc32                   crc-32                                   32    checksum           -              {crc}\n\
@@ -723,8 +772,8 @@ mod tests {
                  sum-sysv                sysv, sumsysv                            16    checksum           -              {other}\n\
                  whirlpool               -                                        512   cryptographic      -              {other}\n\
                  wyhash                  -                                        64    non-cryptographic  seed           {other}\n\
-                 xxh3-128                xxh128, xxh3_128                         128   checksum           seed           {vector}\n\
-                 xxh3-64                 xxh3, xxh3_64                            64    checksum           seed           {vector}\n\
+                 xxh3-128                xxh128, xxh3_128                         128   checksum           seed, key      {vector}\n\
+                 xxh3-64                 xxh3, xxh3_64                            64    checksum           seed, key      {vector}\n\
                  xxh32                   xxhash32                                 32    checksum           seed           {other}\n\
                  xxh64                   xxhash64                                 64    checksum           seed           {other}\n"
             )

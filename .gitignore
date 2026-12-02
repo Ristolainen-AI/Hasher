@@ -2,3 +2,6 @@
 __pycache__/
 /.claude/worktrees/
 .DS_Store
+
+# EGM drift reports (generated; findings are fixed, not kept)
+*_DRIFT_REPORT.md

@@ -318,18 +318,63 @@ impl Sse2 {
     test,
     target_arch = "aarch64",
     any(
+        feature = "sha1",
+        feature = "sha256",
+        feature = "sha224",
+        feature = "sha512",
+        feature = "sha384",
+        feature = "sha512-256",
+        feature = "sha512-224",
         feature = "crc64-nvme",
         feature = "crc64-xz",
         feature = "crc32",
-        feature = "crc32c"
+        feature = "crc32c",
+        feature = "blake3",
+        feature = "xxh3-64",
+        feature = "xxh3-128"
     )
 ))]
 mod tests {
-    use super::Aes;
+    /// The `Sha2` token exists exactly when the `sha2` detection name holds,
+    /// and on Apple silicon, which has the SHA-1 and SHA-256 instructions, it
+    /// holds, so the check is not vacuous there.
+    #[cfg(any(feature = "sha1", feature = "sha256", feature = "sha224"))]
+    #[test]
+    fn sha2_detect_requires_sha2() {
+        let sha2 = std::arch::is_aarch64_feature_detected!("sha2");
+        if cfg!(target_os = "macos") {
+            assert!(sha2, "Apple silicon has the SHA-1 and SHA-256 instructions");
+        }
+        assert_eq!(super::Sha2::detect().is_some(), sha2);
+    }
+
+    /// The `Sha3` token exists exactly when the `sha3` detection name holds,
+    /// and on Apple silicon, which has the SHA-512 and SHA-3 instructions, it
+    /// holds, so the check is not vacuous there.
+    #[cfg(any(
+        feature = "sha512",
+        feature = "sha384",
+        feature = "sha512-256",
+        feature = "sha512-224"
+    ))]
+    #[test]
+    fn sha3_detect_requires_sha3() {
+        let sha3 = std::arch::is_aarch64_feature_detected!("sha3");
+        if cfg!(target_os = "macos") {
+            assert!(sha3, "Apple silicon has the SHA-512 and SHA-3 instructions");
+        }
+        assert_eq!(super::Sha3::detect().is_some(), sha3);
+    }
 
     /// The `Aes` token exists exactly when both detection names hold, and on
     /// Apple silicon, which has AES and PMULL, both hold, so the check is
     /// not vacuous there.
+    #[cfg(any(
+        feature = "crc64-nvme",
+        feature = "crc64-xz",
+        feature = "crc32",
+        feature = "crc32c"
+    ))]
     #[test]
     fn aes_detect_requires_aes_and_pmull() {
         let aes = std::arch::is_aarch64_feature_detected!("aes");
@@ -340,7 +385,18 @@ mod tests {
                 "Apple silicon has the AES and PMULL instructions"
             );
         }
-        assert_eq!(Aes::detect().is_some(), aes && pmull);
+        assert_eq!(super::Aes::detect().is_some(), aes && pmull);
+    }
+
+    /// The `Neon` token exists exactly when the `neon` detection name holds,
+    /// which on AArch64 is always, so the BLAKE3 and XXH3 back ends are
+    /// always usable there.
+    #[cfg(any(feature = "blake3", feature = "xxh3-64", feature = "xxh3-128"))]
+    #[test]
+    fn neon_detect_requires_neon() {
+        let neon = std::arch::is_aarch64_feature_detected!("neon");
+        assert!(neon, "NEON is part of the AArch64 baseline");
+        assert_eq!(super::Neon::detect().is_some(), neon);
     }
 }
 

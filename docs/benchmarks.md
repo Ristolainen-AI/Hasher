@@ -36,7 +36,7 @@ Write `--hasher-args` and `--example-args` with `=` when the value starts with `
 
 ## Machine
 
-The revisions this page and the files in `docs/benchmarks/` name, such as `3879635` and `e4bcdf6`, are commits of the history before the release `v0.2.0`, which combined that history into one commit. They are not in the repository; each names the state of the code a run measured.
+The revisions this page and the files in `docs/benchmarks/` name, such as `3879635` and `e4bcdf6`, are commits of the history before the release `v0.2.0`, which combined that history into one commit. They are not in the repository; each names the state of the code a run measured. The revision `1e13e27` of "Release 0.2.0" below is in the repository: it is the commit the tag `v0.2.0` points at.
 
 The numbers below come from one run on one machine: an arm64 Mac with 16 logical CPUs, macOS 27.2.1, `rustc 1.100.0 (0ef1bc386 2026-11-09)`, Python 3.14.8, on 2026-11-25, at revision `3879635` with this change in the working tree (the two-stage read buffer). Every input file was in the page cache, so the end-to-end numbers measure the CPU and the read path, not the disk. They are not a statement about other machines: repeat them on x86-64 and with a cold cache before choosing thresholds from them. The raw results are in [`benchmarks/baseline-3879635.json`](benchmarks/baseline-3879635.json); later steps compare against that file with `--compare`.
 
@@ -70,6 +70,66 @@ What the table shows:
 - Every algorithm except the xxHash family runs end to end within about 17% of its in-memory speed, so it is limited by the CPU, not by reading.
 - The xxHash family hashes at about 25,000 MiB/s in memory, about the speed of the plain read, but end to end reaches about 10,600 to 11,000 MiB/s, because one thread alternates between reading and hashing.
 - The small-files case, 32,000,000 bytes in 2,000 files, is dominated by per-file cost for the fast algorithms: about 27 ms for xxh3-64, or roughly 14 µs per file, against about 1.3 ms of hashing at the in-memory speed. That is the case the `--jobs` scheduler targets.
+
+## Release 0.2.0
+
+One full run of `python3 scripts/bench.py --json docs/benchmarks/baseline-1e13e27.json` with the default settings, on 2026-12-02, on a clean checkout of the tag `v0.2.0` (revision `1e13e27`): the same arm64 Mac with 16 logical CPUs, macOS 27.2.1, `rustc 1.100.0 (0ef1bc386 2026-11-09)`, Python 3.14.8, every input file in the page cache. The raw results are in [`benchmarks/baseline-1e13e27.json`](benchmarks/baseline-1e13e27.json), and it is the run to give `--compare` for a change made after the release. It covers all 51 algorithms. The plain read of the 256 MiB file ran at 19,424 MiB/s.
+
+MiB/s. The first four columns are in-memory (`memory`), single-threaded, portable code: the `throughput` example was run without `--simd`. The last two are end-to-end `hasher hash` runs (`large` and `small`) with no extra options, so `--jobs` had its default, 16 on this machine, and `--simd` was off: the 2,000 small files were hashed on the file scheduler's thread pool, and `blake3`, `crc32`, `crc32c`, `crc64-nvme`, `crc64-xz`, `adler32` and `crc32-cksum` hashed the large file on several threads. These two columns are therefore not comparable with the single-threaded "Baseline" table above.
+
+| Algorithm | 64 B | 4 KiB | 1 MiB | 64 MiB | 256 MiB file | 2,000 × 16 KiB files |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| adler32 | 1,555 | 3,461 | 3,486 | 3,496 | 12,402 | 1,077 |
+| blake2b-512 | 489 | 1,376 | 1,395 | 1,396 | 1,265 | 1,005 |
+| blake2s-256 | 565 | 779 | 784 | 785 | 745 | 1,044 |
+| blake2sp-256 | 58 | 756 | 816 | 814 | 768 | 1,047 |
+| blake3 | 441 | 1,036 | 1,041 | 1,041 | 8,490 | 1,046 |
+| cityhash64 | 1,576 | 9,205 | 10,029 | 6,173 | 4,508 | 1,030 |
+| crc16-modbus | 445 | 492 | 498 | 498 | 473 | 1,105 |
+| crc16-xmodem | 408 | 444 | 443 | 444 | 430 | 1,082 |
+| crc32 | 1,552 | 2,286 | 2,300 | 2,295 | 12,140 | 1,082 |
+| crc32-cksum | 1,580 | 2,418 | 2,436 | 2,421 | 12,444 | 1,063 |
+| crc32c | 1,527 | 2,284 | 2,299 | 2,295 | 12,617 | 1,081 |
+| crc64-nvme | 1,506 | 2,263 | 2,261 | 2,244 | 12,297 | 1,086 |
+| crc64-xz | 1,495 | 2,236 | 2,262 | 2,256 | 12,308 | 1,049 |
+| farmhash-fingerprint64 | 1,979 | 19,596 | 23,806 | 23,733 | 9,253 | 1,044 |
+| fnv1a-32 | 768 | 930 | 936 | 929 | 872 | 1,090 |
+| fnv1a-64 | 779 | 922 | 929 | 932 | 876 | 1,070 |
+| keccak-256 | 242 | 951 | 980 | 987 | 924 | 1,044 |
+| kt128 | 285 | 2,106 | 2,199 | 2,205 | 1,906 | 1,038 |
+| md4 | 430 | 1,019 | 1,042 | 1,046 | 965 | 1,073 |
+| md5 | 162 | 329 | 335 | 335 | 328 | 1,053 |
+| murmur2 | 1,369 | 3,488 | 3,526 | 2,933 | 2,470 | 1,074 |
+| murmur3-x64-128 | 1,530 | 7,057 | 7,384 | 7,372 | 4,899 | 1,013 |
+| murmur3-x86-32 | 1,592 | 2,931 | 2,981 | 2,980 | 2,480 | 1,060 |
+| quickxorhash | 338 | 19,255 | 100,246 | 82,071 | 12,964 | 999 |
+| rapidhash-v3 | 1,949 | 42,427 | 59,948 | 57,751 | 12,274 | 1,024 |
+| ripemd160 | 190 | 401 | 408 | 409 | 395 | 1,030 |
+| sha1 | 183 | 416 | 421 | 427 | 410 | 1,047 |
+| sha224 | 171 | 386 | 396 | 393 | 384 | 1,019 |
+| sha256 | 172 | 388 | 396 | 394 | 383 | 1,010 |
+| sha3-224 | 254 | 1,006 | 1,047 | 1,043 | 979 | 1,063 |
+| sha3-256 | 247 | 955 | 988 | 990 | 925 | 1,072 |
+| sha3-384 | 250 | 739 | 756 | 752 | 719 | 1,034 |
+| sha3-512 | 245 | 517 | 523 | 502 | 506 | 1,024 |
+| sha384 | 213 | 463 | 490 | 486 | 544 | 1,026 |
+| sha512 | 214 | 524 | 520 | 521 | 540 | 998 |
+| sha512-224 | 212 | 553 | 533 | 531 | 553 | 1,045 |
+| sha512-256 | 219 | 481 | 536 | 511 | 546 | 1,052 |
+| shake128 | 254 | 1,150 | 1,208 | 1,182 | 1,129 | 1,054 |
+| shake256 | 245 | 928 | 977 | 976 | 928 | 1,017 |
+| siphash-1-3 | 1,922 | 5,004 | 5,198 | 5,185 | 3,841 | 1,026 |
+| siphash-2-4 | 1,429 | 2,771 | 2,867 | 2,857 | 2,381 | 1,041 |
+| sm3 | 144 | 321 | 326 | 324 | 312 | 977 |
+| streebog-256 | 83 | 327 | 344 | 349 | 342 | 1,005 |
+| sum-bsd | 977 | 1,200 | 1,209 | 1,215 | 1,109 | 1,081 |
+| sum-sysv | 3,053 | 58,745 | 78,833 | 74,447 | 12,778 | 1,046 |
+| whirlpool | 103 | 219 | 222 | 220 | 217 | 881 |
+| wyhash | 2,152 | 27,880 | 33,098 | 32,832 | 10,283 | 1,018 |
+| xxh3-128 | 1,297 | 18,826 | 24,288 | 24,033 | 9,352 | 971 |
+| xxh3-64 | 1,427 | 18,953 | 24,153 | 24,057 | 9,369 | 1,072 |
+| xxh32 | 2,167 | 5,307 | 5,442 | 5,417 | 3,941 | 1,071 |
+| xxh64 | 2,200 | 20,250 | 22,701 | 22,711 | 9,150 | 1,036 |
 
 ## Read-buffer size
 
@@ -182,9 +242,9 @@ With the current code, peak memory is the size of the sumfile plus about 3 MiB, 
 
 ## One large input (BLAKE3)
 
-`Hasher::digest_reader_parallel` (`crates/hasher/src/lib.rs`, with the engine in `crates/hasher/src/segment.rs`) hashes one BLAKE3 stream on up to `max_threads` worker threads, and `hasher hash` gives a single input all `--jobs` threads. The library hashes the first 1 MiB (`PARALLEL_THRESHOLD`) on the calling thread, then reads 256 KiB segments (`PARALLEL_SEGMENT_SIZE`) on the calling thread and hands every segment but the last to a worker. Step 5 later measured both constants and kept them ("Parallel threshold and segment size on AArch64" below); the numbers in this section were not used to choose them. This section is the record of step 3, when BLAKE3 was the only algorithm with a parallel path. The CRCs and Adler-32 joined it in step 4; their numbers, and BLAKE3's on the step 4 tree, are in "One large input (CRCs and Adler-32)" below.
+`Hasher::digest_reader_parallel` (`crates/hasher/src/lib.rs`, with the engine in `crates/hasher/src/segment.rs`) hashes one BLAKE3 stream on up to `max_threads` worker threads, and `hasher hash` gives a single input all `--jobs` threads. The library hashes the first 1 MiB (`PARALLEL_THRESHOLD`) on the calling thread, then reads 256 KiB segments (`PARALLEL_SEGMENT_SIZE`) on the calling thread and hands every segment but the last to a worker. A later measurement of both constants kept them ("Parallel threshold and segment size on AArch64" below); the numbers in this section were not used to choose them. This section is the record of the change that first hashed one BLAKE3 input on several threads, when BLAKE3 was the only algorithm with a parallel path. The CRCs and Adler-32 joined it later, together with the faster single-thread code of "One core"; their numbers, and BLAKE3's on that tree, are in "One large input (CRCs and Adler-32)" below.
 
-The numbers were measured on 2026-11-25 with the release build, at revision `c009f43` with the step 3 change in the working tree, on a Mac16,6: arm64 macOS 27.2.1, 16 logical CPUs (12 performance cores and 4 efficiency cores), `rustc 1.100.0`. The "Machine" section above names an arm64 Mac with 16 logical CPUs and macOS 27.2.1 but not the model or the core types, so these numbers come from the same kind of machine and are not claimed to come from the same one. Every input file was in the page cache. Each row is the best of 3 runs of the whole `hasher hash` process (the default `--runs 3 --statistic best`):
+The numbers were measured on 2026-11-25 with the release build, at revision `c009f43` with the parallel BLAKE3 change in the working tree, on a Mac16,6: arm64 macOS 27.2.1, 16 logical CPUs (12 performance cores and 4 efficiency cores), `rustc 1.100.0`. The "Machine" section above names an arm64 Mac with 16 logical CPUs and macOS 27.2.1 but not the model or the core types, so these numbers come from the same kind of machine and are not claimed to come from the same one. Every input file was in the page cache. Each row is the best of 3 runs of the whole `hasher hash` process (the default `--runs 3 --statistic best`):
 
 ```sh
 python3 scripts/bench.py --cases large --algorithms blake3 --hasher-args "--jobs N" --json docs/benchmarks/blake3-parallel-jobs<N>.json
@@ -217,15 +277,15 @@ What the numbers show:
 
 - BLAKE3 on one large file scales nearly linearly to 8 threads (6.25 times at 8) and flattens from 8 to 16 (8.76 times at 16). The machine has 12 performance cores and 4 efficiency cores, so threads beyond the twelfth can only run on slower cores, and one thread does all the reading and merging. At 8,883.1 MiB/s the whole process takes 0.02882 s, start-up included, and the hashing is still below the plain read speed of 24,609 MiB/s.
 - The default performs like `--jobs 16`, as it should on 16 logical CPUs.
-- Not measured: x86-64, a cold cache, and inputs between 1 and 4 MiB with the current lazily spawning engine. No break-even size is claimed here; step 5 kept the threshold and segment size ("Parallel threshold and segment size on AArch64" below).
+- Not measured: x86-64, a cold cache, and inputs between 1 and 4 MiB with the current lazily spawning engine. No break-even size is claimed here; the later measurement kept the threshold and segment size ("Parallel threshold and segment size on AArch64" below).
 
 ## One core
 
-Changes that make one thread faster ("Layer 3: one core" in `PLAN.md`), and what was learnt about measuring them. Unless stated otherwise, the numbers were measured on 2026-11-25 on the Mac16,6 described in "One large input (BLAKE3)" (arm64 macOS 27.2.1, 16 logical CPUs: 12 performance and 4 efficiency cores, `rustc 1.100.0`), at revision `d190cb5` with step 4 in the working tree, with every input file in the page cache, best of 3 runs.
+Changes that make one thread faster ("Layer 3: one core" in `PLAN.md`), and what was learnt about measuring them. Unless stated otherwise, the numbers were measured on 2026-11-25 on the Mac16,6 described in "One large input (BLAKE3)" (arm64 macOS 27.2.1, 16 logical CPUs: 12 performance and 4 efficiency cores, `rustc 1.100.0`), at revision `d190cb5` with the slicing-by-8 CRCs and the CRCs and Adler-32 on the segment engine in the working tree, with every input file in the page cache, best of 3 runs.
 
 ### Table-driven CRCs
 
-CRC-32, CRC-32C and CRC-64/NVME used to feed one bit at a time. They now use slicing-by-8: eight 256-entry tables per polynomial, generated at compile time by `const fn`s in `crates/hasher/src/crc.rs`, consume eight input bytes per step. A full run with `--jobs 1` (every case and every algorithm) was compared with `--compare docs/benchmarks/baseline-3879635.json`. The table gives this run's MiB/s and, in brackets, the ratio to the baseline (see "Baseline" above for the old numbers). Adler-32 and BLAKE3 are included because step 4 also touched them. The raw results are in [`benchmarks/step4-jobs1.json`](benchmarks/step4-jobs1.json).
+CRC-32, CRC-32C and CRC-64/NVME used to feed one bit at a time. They now use slicing-by-8: eight 256-entry tables per polynomial, generated at compile time by `const fn`s in `crates/hasher/src/crc.rs`, consume eight input bytes per step. A full run with `--jobs 1` (every case and every algorithm) was compared with `--compare docs/benchmarks/baseline-3879635.json`. The table gives this run's MiB/s and, in brackets, the ratio to the baseline (see "Baseline" above for the old numbers). Adler-32 and BLAKE3 are included because the same change also touched them. The raw results are in [`benchmarks/step4-jobs1.json`](benchmarks/step4-jobs1.json).
 
 | Algorithm | 64 B | 4 KiB | 1 MiB | 64 MiB | 256 MiB file | 2,000 × 16 KiB files |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -239,13 +299,13 @@ The plain read of the 256 MiB file ran at 24,399.3 MiB/s (0.963). The other rows
 
 What the table shows:
 
-- In memory the three CRCs are 7.68 to 14.99 times as fast as the bitwise loop. `PLAN.md` expected roughly ten times. CRC-32 and CRC-32C now run the same table loop and reach about 2,500 MiB/s; CRC-32C's ratio is lower because its bitwise baseline was faster (285 against 168 MiB/s at 64 MiB in the Baseline table). CRC-64/NVME, with 64-bit tables, reaches 2,070.1 to 2,104.2 MiB/s from 4 KiB up.
+- In memory the three CRCs are 7.68 to 14.99 times as fast as the bitwise loop. CRC-32 and CRC-32C now run the same table loop and reach about 2,500 MiB/s; CRC-32C's ratio is lower because its bitwise baseline was faster (285 against 168 MiB/s at 64 MiB in the Baseline table). CRC-64/NVME, with 64-bit tables, reaches 2,070.1 to 2,104.2 MiB/s from 4 KiB up.
 - End to end on the 256 MiB file the CRCs gain 7.74 to 12.83 times. On the 2,000 small files they gain 3.38 to 5.02 times, because the per-file cost of opening and reading now dominates.
 - Adler-32's sequential code did not change, and its rows stay within 0.95 to 1.0 of the baseline.
 
 ### BLAKE3 message permutation
 
-After step 4 had enlarged the crate, sequential BLAKE3 became about 9% slower, although `blake3.rs` had not changed. The `throughput` example was run alternately on the release build of the step 3 commit (`d190cb5`) and of the step 4 tree, six rounds each: at 1 MiB the medians were 1,049 MiB/s for step 3 and 959 MiB/s for step 4, with ranges that did not overlap, while SHA-256 and BLAKE2b-512 were unchanged. The slower binary contained a non-inlined instance of `core::array::try_map`, generated for `MSG_PERMUTATION.map(..)` in `compress`, the function every 64-byte block goes through. That call is now a plain loop over `MSG_PERMUTATION`. After the change, four alternating runs at 64 MiB gave 1,050 to 1,063 MiB/s against 1,015 to 1,039 MiB/s for the step 3 build. The digest is unchanged; the vectors in `docs/blake3.md` verify it.
+After the slicing-by-8 tables and the CRC and Adler-32 parallel paths had enlarged the crate, sequential BLAKE3 became about 9% slower, although `blake3.rs` had not changed. The `throughput` example was run alternately on the release build of the parallel BLAKE3 commit (`d190cb5`) and of the enlarged tree, six rounds each: at 1 MiB the medians were 1,049 MiB/s for `d190cb5` and 959 MiB/s for the enlarged tree, with ranges that did not overlap, while SHA-256 and BLAKE2b-512 were unchanged. The slower binary contained a non-inlined instance of `core::array::try_map`, generated for `MSG_PERMUTATION.map(..)` in `compress`, the function every 64-byte block goes through. That call is now a plain loop over `MSG_PERMUTATION`. After the change, four alternating runs at 64 MiB gave 1,050 to 1,063 MiB/s against 1,015 to 1,039 MiB/s for the `d190cb5` build. The digest is unchanged; the vectors in `docs/blake3.md` verify it.
 
 ### `codegen-units = 1`, rejected
 
@@ -264,7 +324,7 @@ Only BLAKE3 gained, and five algorithms lost, so the setting was not adopted. `C
 
 ### Differences between builds
 
-The same code can measure differently in two builds, because the compiler places and inlines it differently. Two builds of the step 4 code that differ only in the BLAKE3 permutation loop measured CRC-64/NVME at 2,503 and 2,070 MiB/s (`memory`, 64 MiB). In the final build, XXH3-64 and XXH3-128 at 4 KiB measured 0.86 and 0.87 of the baseline, although their code did not change. Treat a difference between builds of up to about 15%, and as the CRC-64/NVME case shows sometimes more, as a layout effect unless an alternating A/B of the two builds shows otherwise.
+The same code can measure differently in two builds, because the compiler places and inlines it differently. Two builds of the slicing-by-8 code that differ only in the BLAKE3 permutation loop measured CRC-64/NVME at 2,503 and 2,070 MiB/s (`memory`, 64 MiB). In the final build, XXH3-64 and XXH3-128 at 4 KiB measured 0.86 and 0.87 of the baseline, although their code did not change. Treat a difference between builds of up to about 15%, and as the CRC-64/NVME case shows sometimes more, as a layout effect unless an alternating A/B of the two builds shows otherwise.
 
 ### Constructing a hasher
 
@@ -284,7 +344,7 @@ Read these with care. The 64-byte figures also move with the layout of the binar
 
 ## One large input (CRCs and Adler-32)
 
-In step 4 the CRCs and Adler-32 joined BLAKE3 on the segment engine (`crates/hasher/src/segment.rs`). Their blocks combine, so a worker computes each 256 KiB segment's checksum from a zero register (CRCs) or from zero sums (Adler-32), and the calling thread folds the results in input order with the segment's length; no alignment is needed. The threshold, 1 MiB, and the segment size, 256 KiB, are the provisional ones of step 3. The numbers were measured on the same machine and tree as "One core" above: one 256 MiB file, `hasher hash -a <name> --jobs N`, best of 3 runs, with `python3 scripts/bench.py --cases large --algorithms crc32,crc32c,crc64-nvme,adler32,blake3 --hasher-args "--jobs N"`. The table gives MiB/s and, in brackets, the speed-up over `--jobs 1`. The BLAKE3 row comes from this step 4 tree and is slightly higher than the step 3 table in "One large input (BLAKE3)", which measured a different build. The raw results are in [`benchmarks/step4-large-jobs1.json`](benchmarks/step4-large-jobs1.json), [`-jobs2`](benchmarks/step4-large-jobs2.json), [`-jobs4`](benchmarks/step4-large-jobs4.json), [`-jobs8`](benchmarks/step4-large-jobs8.json) and [`-jobs16`](benchmarks/step4-large-jobs16.json).
+In the change that brought the slicing-by-8 CRCs, the CRCs and Adler-32 also joined BLAKE3 on the segment engine (`crates/hasher/src/segment.rs`). Their blocks combine, so a worker computes each 256 KiB segment's checksum from a zero register (CRCs) or from zero sums (Adler-32), and the calling thread folds the results in input order with the segment's length; no alignment is needed. The threshold, 1 MiB, and the segment size, 256 KiB, are the provisional ones chosen when BLAKE3 got its parallel path. The numbers were measured on the same machine and tree as "One core" above: one 256 MiB file, `hasher hash -a <name> --jobs N`, best of 3 runs, with `python3 scripts/bench.py --cases large --algorithms crc32,crc32c,crc64-nvme,adler32,blake3 --hasher-args "--jobs N"`. The table gives MiB/s and, in brackets, the speed-up over `--jobs 1`. The BLAKE3 row comes from this tree and is slightly higher than the earlier table in "One large input (BLAKE3)", which measured a different build. The raw results are in [`benchmarks/step4-large-jobs1.json`](benchmarks/step4-large-jobs1.json), [`-jobs2`](benchmarks/step4-large-jobs2.json), [`-jobs4`](benchmarks/step4-large-jobs4.json), [`-jobs8`](benchmarks/step4-large-jobs8.json) and [`-jobs16`](benchmarks/step4-large-jobs16.json).
 
 | Algorithm | `--jobs 1` | `--jobs 2` | `--jobs 4` | `--jobs 8` | `--jobs 16` |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -300,11 +360,11 @@ What the numbers show:
 
 - Two threads give 1.53 to 1.77 times for the CRCs and Adler-32, against 1.91 for BLAKE3. The likely reason, not measured, is that one thread does all the reading and merging, and at 1,878.8 to 3,100.6 MiB/s on one thread the reading is a larger share of the work than at BLAKE3's 1,022 MiB/s.
 - At 16 threads the CRCs reach 6.19 to 7.24 times, 13,527.6 to 13,753.0 MiB/s, and Adler-32 4.83 times, 14,965.7 MiB/s. All stay below the plain read of 24,399.3 MiB/s measured in the same session.
-- Not measured: x86-64, a cold cache, the default job count on one large file, and inputs between 1 and 4 MiB. Step 5 measured those inputs and kept the threshold and segment size ("Parallel threshold and segment size on AArch64" below).
+- Not measured: x86-64, a cold cache, the default job count on one large file, and inputs between 1 and 4 MiB. A later measurement covered those inputs and kept the threshold and segment size ("Parallel threshold and segment size on AArch64" below).
 
 ## Accelerated back ends
 
-The library's `simd` feature compiles in back ends with CPU-specific instructions, which run only when asked for (`Execution::simd`, or `--simd` in the CLI). The first one is SHA-256 and SHA-224 with the ARMv8 SHA-2 instructions on AArch64 (`crates/hasher/src/simd/sha256_aarch64.rs`). The numbers were measured on the Mac16,6 described in "One large input (BLAKE3)" (arm64 macOS, 16 logical CPUs: 12 performance and 4 efficiency cores), with the release build, best of 3, at revision `d190cb5` with step 4 and the first increment (SHA-256 and SHA-224) in the working tree. The second increment, SHA-1, CRC-32 and CRC-32C, was measured on a later tree; its numbers, including new SHA-256 and SHA-224 figures from that tree, are under "Second increment" below and supersede nothing above.
+The library's `simd` feature compiles in back ends with CPU-specific instructions, which run only when asked for (`Execution::simd`, or `--simd` in the CLI). The first one is SHA-256 and SHA-224 with the ARMv8 SHA-2 instructions on AArch64 (`crates/hasher/src/simd/sha256_aarch64.rs`). The numbers were measured on the Mac16,6 described in "One large input (BLAKE3)" (arm64 macOS, 16 logical CPUs: 12 performance and 4 efficiency cores), with the release build, best of 3, at revision `d190cb5` with the slicing-by-8 CRCs, the CRC and Adler-32 parallel paths and the first increment (SHA-256 and SHA-224) in the working tree. The second increment, SHA-1, CRC-32 and CRC-32C, was measured on a later tree; its numbers, including new SHA-256 and SHA-224 figures from that tree, are under "Second increment" below and supersede nothing above.
 
 ### The portable code without `--simd`
 
@@ -484,7 +544,7 @@ The portable CRC-64/XZ and the CRC-64/NVME back end are unchanged within the spr
 
 **End to end.** `python3 scripts/bench.py --cases large --algorithms crc64-xz,crc64-nvme --hasher-args="--jobs 1 --simd"`, one 256 MiB file, best of 3, compared with `--compare` against the run saved before the change: crc64-xz 1,999.8 → 14,217.9 MiB/s (7.110), crc64-nvme 13,139.8 → 14,198.8 MiB/s (1.081). Without `--simd` (`--cases memory,large --hasher-args="--jobs 1"`) every row was 0.973 to 1.066 of the saved run, both algorithms alike, which this machine's run-to-run spread covers. Raw results: [`before`](benchmarks/simd-aarch64-crc64-xz-before-jobs1.json) and [`after`](benchmarks/simd-aarch64-crc64-xz-after-jobs1.json) without `--simd`, [`before`](benchmarks/simd-aarch64-crc64-xz-before-simd-jobs1.json) and [`after`](benchmarks/simd-aarch64-crc64-xz-after-simd-jobs1.json) with it.
 
-No `--jobs` figure was measured for CRC-64/XZ. The note in `PLAN.md` that a back end faster than the reader makes extra threads useless or counterproductive applies to it as to CRC-64/NVME.
+No `--jobs` figure was measured for CRC-64/XZ. The note under "Parallel thresholds" in `PLAN.md` that a back end faster than the reader gains little from threads, and in memory through a reader was slower with 2 threads than with 1, applies to it as to CRC-64/NVME.
 
 ### Keccak: tried and not shipped
 
@@ -545,6 +605,19 @@ The portable XXH3 accumulate loop compiles to scalar code on AArch64: `umaddl` m
 
 End to end the gain is smaller, 1.187 and 1.212 times on the 256 MiB file; the likely reason, not measured, is that one thread alternates between reading and hashing.
 
+### XXH3 custom secrets
+
+Adding the custom secret (the XXH3 `key`) gave the shared `Stream` a pointer to the secret, a separate `consume_custom` for long inputs with a custom secret, and a `u32` stripe position. To check that the default-secret path did not get slower, the `throughput` example was run on 2026-12-02 on the same arm64 Mac (16 logical CPUs, macOS 27.2.1, `rustc 1.100.0`), release builds, before and after the change, without and with `--simd`, five rounds alternating the two binaries; the table gives the median of the five, MiB/s, before → after. The `simd` before side was built from the old `xxh3.rs` with the new `lib.rs`.
+
+| Algorithm | 64 B | 4 KiB | 1 MiB |
+| --- | ---: | ---: | ---: |
+| xxh3-64, portable | 1,413 → 1,411 | 19,050 → 19,463 | 24,656 → 24,875 |
+| xxh3-128, portable | 1,279 → 1,284 | 18,918 → 18,938 | 24,649 → 24,848 |
+| xxh3-64, `--simd` | 950 → 1,067 | 22,648 → 23,438 | 35,378 → 35,365 |
+| xxh3-128, `--simd` | 936 → 1,067 | 22,652 → 23,244 | 35,216 → 35,323 |
+
+The default-secret path did not get slower. This is not claimed as a speed-up: the differences at 64 bytes with `--simd` are not explained, and the other differences are within the variation between builds described in "Differences between builds". The custom-secret path itself, which always runs the portable code, was not measured.
+
 ### CRC-32 and CRC-32C folding on AArch64
 
 CRC-32 and CRC-32C fold with `PMULL` on AArch64: the eight-accumulator loop of CRC-64/NVME and CRC-64/XZ, now generic over the fold constants only (`simd/crc_pmull_aarch64.rs`, formerly `crc64_aarch64.rs`; the 32-bit constants come from `simd/crc_fold.rs`), folds every whole 16-byte block of an update of at least 128 bytes (`FOLD_MIN`), and the CRC32 instructions reduce the 128-bit remainder and the last 0 to 15 bytes (`Instructions` in `simd/crc32_aarch64.rs`). Shorter updates run the CRC32 instructions alone, as before. Measured on the Apple M4 Max of "Parallel threshold and segment size on AArch64" below, release builds, on 2026-12-01, the before side built from `git archive e4bcdf6` in a temporary directory and the after side from the working tree. Other work was running on the machine: the load average was 8 to 12 during these runs (it was about 85 while `baseline-e4bcdf6.json` was saved, so that file is not a clean reference), and the numbers are lower than in quieter runs above (for example 8,630.8 against 11,434.1 MiB/s for the single stream at 64 MiB).
@@ -568,7 +641,7 @@ The 64-byte rows run the same CRC32-instruction path before and after; their rat
 
 ## Parallel threshold and segment size on AArch64
 
-Step 5 of "Parallelism design" (`PLAN.md`) asks for the threshold (`PARALLEL_THRESHOLD`, 1 MiB) and the segment size (`PARALLEL_SEGMENT_SIZE`, 256 KiB) of `Hasher::digest_reader_parallel` to be chosen from measurements. This is the AArch64 half; x86-64 is not measured. Both values were kept, and thresholds that depend on the selected back end were measured and rejected.
+"Parallelism design" in `PLAN.md` asks for the threshold (`PARALLEL_THRESHOLD`, 1 MiB) and the segment size (`PARALLEL_SEGMENT_SIZE`, 256 KiB) of `Hasher::digest_reader_parallel` to be chosen from measurements. This is the AArch64 half; x86-64 is not measured. Both values were kept, and thresholds that depend on the selected back end were measured and rejected.
 
 **Machine and tree.** Apple M4 Max, 16 cores (12 performance, 4 efficiency), macOS (Darwin 27.2.0), `rustc 1.100.0`, release builds, measured on 2026-12-01 at revision `1f82910` (`a621be3` plus a fixup that touches only `scripts/` and `docs/`), with nothing else heavy running.
 
@@ -693,7 +766,7 @@ End to end, the prototype with 2 MiB (CRC-32, CRC-32C) and 8 MiB (CRC-64) thresh
 
 ### Buffering the threshold
 
-The deferred mechanism of `PLAN.md` ("Parallel thresholds"): instead of hashing the first 1 MiB on the calling thread, `digest_reader_parallel` hashes only the first 32 to 64 KiB through the 32 KiB stack buffer, as before (two full reads for a reader that fills it), then reads the stream up to the threshold into 256 KiB heap chunks without hashing it. At EOF the chunks are hashed on the calling thread; otherwise they are handed to `segment::run`, followed by the rest of the stream, through a small chaining reader (`Prefixed` in `lib.rs`), so they are split across the workers like the rest. `segment.rs` did not change. Shipped for BLAKE3, Adler-32, the POSIX `cksum` CRC and the CRCs without their back end; a CRC with its accelerated back end selected keeps the sequential prefix.
+The mechanism now described under "Parallel thresholds" in `PLAN.md`: instead of hashing the first 1 MiB on the calling thread, `digest_reader_parallel` hashes only the first 32 to 64 KiB through the 32 KiB stack buffer, as before (two full reads for a reader that fills it), then reads the stream up to the threshold into 256 KiB heap chunks without hashing it. At EOF the chunks are hashed on the calling thread; otherwise they are handed to `segment::run`, followed by the rest of the stream, through a small chaining reader (`Prefixed` in `lib.rs`), so they are split across the workers like the rest. `segment.rs` did not change. Shipped for BLAKE3, Adler-32, the POSIX `cksum` CRC and the CRCs without their back end; a CRC with its accelerated back end selected keeps the sequential prefix.
 
 **Machine and method.** The Apple M4 Max above, release builds, measured on 2026-12-01 and 2026-12-02 against `HEAD` `e4a9fee`. Outside load: the load average was 2.2 to 5.5 throughout (two unrelated containers had been running earlier). In memory through a reader, with a temporary example like the one above (`Hasher::with_execution(..).digest_reader_parallel(&buffer[..bytes], threads)` after a digest check, repetitions doubled to at least 0.1 s, best of 5), built once from `HEAD` and once from the working tree and copied aside; the two binaries ran in alternation, three rounds each, and the tables give the median of the three. End to end: `python3 scripts/bench.py --cases large,small --algorithms blake3,crc32,crc64-nvme,adler32 --runs 5 --no-build --hasher-args="--jobs 8"` (and `"--jobs 8 --simd"`), the before side run from a `git archive` of `HEAD`, saved with `--json` and compared with `--compare`, so its files show no revision.
 

@@ -1,0 +1,2486 @@
+{
+  "environment": {
+    "date": "2026-12-02T13:07:14+00:00",
+    "git_revision": "1e13e27",
+    "git_dirty": false,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 16,
+    "python": "3.14.8"
+  },
+  "settings": {
+    "cases": [
+      "memory",
+      "large",
+      "small",
+      "read"
+    ],
+    "large_bytes": 268435456,
+    "small_files": 2000,
+    "small_bytes": 16384,
+    "runs": 3,
+    "statistic": "best",
+    "hasher_args": [],
+    "example_args": [],
+    "seconds_elapsed": 463.2
+  },
+  "results": [
+    {
+      "case": "memory",
+      "algorithm": "adler32",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.924e-08,
+      "mib_per_s": 1555.4321164627931
+    },
+    {
+      "case": "memory",
+      "algorithm": "adler32",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.1286e-06,
+      "mib_per_s": 3461.146553251816
+    },
+    {
+      "case": "memory",
+      "algorithm": "adler32",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00028683,
+      "mib_per_s": 3486.3856639821497
+    },
+    {
+      "case": "memory",
+      "algorithm": "adler32",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.018307,
+      "mib_per_s": 3495.930518380947
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2b-512",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.2491e-07,
+      "mib_per_s": 488.63306580738134
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2b-512",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 2.8382e-06,
+      "mib_per_s": 1376.3124515538016
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2b-512",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0007169,
+      "mib_per_s": 1394.8946854512483
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2b-512",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.045839,
+      "mib_per_s": 1396.191016383429
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2s-256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.0812e-07,
+      "mib_per_s": 564.5130988716242
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2s-256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 5.012e-06,
+      "mib_per_s": 779.379489225858
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2s-256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0012759,
+      "mib_per_s": 783.7604827964574
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2s-256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.081559,
+      "mib_per_s": 784.7080027955222
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2sp-256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.046e-06,
+      "mib_per_s": 58.35100979923518
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2sp-256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 5.1702e-06,
+      "mib_per_s": 755.5317009013191
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2sp-256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0012262,
+      "mib_per_s": 815.5276463872125
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake2sp-256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.078616,
+      "mib_per_s": 814.0836470947389
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake3",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.384e-07,
+      "mib_per_s": 441.00546423410407
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake3",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 3.7712e-06,
+      "mib_per_s": 1035.810882477726
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake3",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00096055,
+      "mib_per_s": 1041.0702201863517
+    },
+    {
+      "case": "memory",
+      "algorithm": "blake3",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0615,
+      "mib_per_s": 1040.6504065040651
+    },
+    {
+      "case": "memory",
+      "algorithm": "cityhash64",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.8718e-08,
+      "mib_per_s": 1576.4026098972054
+    },
+    {
+      "case": "memory",
+      "algorithm": "cityhash64",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.2437e-07,
+      "mib_per_s": 9204.821264462616
+    },
+    {
+      "case": "memory",
+      "algorithm": "cityhash64",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 9.971e-05,
+      "mib_per_s": 10029.084344599338
+    },
+    {
+      "case": "memory",
+      "algorithm": "cityhash64",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.010367,
+      "mib_per_s": 6173.434937783351
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-modbus",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.3711e-07,
+      "mib_per_s": 445.1546659616367
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-modbus",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 7.9433e-06,
+      "mib_per_s": 491.76664610426394
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-modbus",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0020077,
+      "mib_per_s": 498.0823828261195
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-modbus",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.12856,
+      "mib_per_s": 497.82202862476663
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-xmodem",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.4942e-07,
+      "mib_per_s": 408.48049959844735
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-xmodem",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 8.7996e-06,
+      "mib_per_s": 443.91222328287654
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-xmodem",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0022549,
+      "mib_per_s": 443.4786465031709
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc16-xmodem",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.1441,
+      "mib_per_s": 444.1360166551006
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.9317e-08,
+      "mib_per_s": 1552.3858954141974
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.7089e-06,
+      "mib_per_s": 2285.827140265668
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00043486,
+      "mib_per_s": 2299.590672860231
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.027885,
+      "mib_per_s": 2295.140756679218
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32-cksum",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.8624e-08,
+      "mib_per_s": 1580.2391324047223
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32-cksum",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.6155e-06,
+      "mib_per_s": 2417.982048901269
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32-cksum",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00041059,
+      "mib_per_s": 2435.519618110524
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32-cksum",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.02644,
+      "mib_per_s": 2420.574886535552
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.9973e-08,
+      "mib_per_s": 1526.9095702098916
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.7099e-06,
+      "mib_per_s": 2284.490321071408
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00043502,
+      "mib_per_s": 2298.7448852926304
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc32c",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.027892,
+      "mib_per_s": 2294.5647497490318
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.0525e-08,
+      "mib_per_s": 1506.1111967921036
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.7264e-06,
+      "mib_per_s": 2262.6563948100093
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00044232,
+      "mib_per_s": 2260.806655814795
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-nvme",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.02852,
+      "mib_per_s": 2244.039270687237
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.0817e-08,
+      "mib_per_s": 1495.3366550701912
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.7467e-06,
+      "mib_per_s": 2236.3599931299023
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00044209,
+      "mib_per_s": 2261.9828541699653
+    },
+    {
+      "case": "memory",
+      "algorithm": "crc64-xz",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.028372,
+      "mib_per_s": 2255.745100803609
+    },
+    {
+      "case": "memory",
+      "algorithm": "farmhash-fingerprint64",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.0834e-08,
+      "mib_per_s": 1979.4757816047222
+    },
+    {
+      "case": "memory",
+      "algorithm": "farmhash-fingerprint64",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.9934e-07,
+      "mib_per_s": 19595.916524530952
+    },
+    {
+      "case": "memory",
+      "algorithm": "farmhash-fingerprint64",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 4.2007e-05,
+      "mib_per_s": 23805.556216821005
+    },
+    {
+      "case": "memory",
+      "algorithm": "farmhash-fingerprint64",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0026967,
+      "mib_per_s": 23732.710349686655
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-32",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 7.9474e-08,
+      "mib_per_s": 767.9889806729245
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-32",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.1984e-06,
+      "mib_per_s": 930.4139672256097
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-32",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0010679,
+      "mib_per_s": 936.4172675344132
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-32",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.068882,
+      "mib_per_s": 929.1251705815743
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-64",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 7.8385e-08,
+      "mib_per_s": 778.6586240989985
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-64",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.2355e-06,
+      "mib_per_s": 922.264195490497
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-64",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0010764,
+      "mib_per_s": 929.022668153103
+    },
+    {
+      "case": "memory",
+      "algorithm": "fnv1a-64",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.068637,
+      "mib_per_s": 932.4416859711234
+    },
+    {
+      "case": "memory",
+      "algorithm": "keccak-256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.5194e-07,
+      "mib_per_s": 242.26068210685082
+    },
+    {
+      "case": "memory",
+      "algorithm": "keccak-256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.1075e-06,
+      "mib_per_s": 951.004260499087
+    },
+    {
+      "case": "memory",
+      "algorithm": "keccak-256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0010202,
+      "mib_per_s": 980.1999607920015
+    },
+    {
+      "case": "memory",
+      "algorithm": "keccak-256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.064854,
+      "mib_per_s": 986.8319610201377
+    },
+    {
+      "case": "memory",
+      "algorithm": "kt128",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.1386e-07,
+      "mib_per_s": 285.3977193023473
+    },
+    {
+      "case": "memory",
+      "algorithm": "kt128",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.8544e-06,
+      "mib_per_s": 2106.4764883520274
+    },
+    {
+      "case": "memory",
+      "algorithm": "kt128",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00045473,
+      "mib_per_s": 2199.1071624920282
+    },
+    {
+      "case": "memory",
+      "algorithm": "kt128",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.029031,
+      "mib_per_s": 2204.5399745100062
+    },
+    {
+      "case": "memory",
+      "algorithm": "md4",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.4206e-07,
+      "mib_per_s": 429.6435045051387
+    },
+    {
+      "case": "memory",
+      "algorithm": "md4",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 3.8352e-06,
+      "mib_per_s": 1018.5257613683771
+    },
+    {
+      "case": "memory",
+      "algorithm": "md4",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00095947,
+      "mib_per_s": 1042.2420711434438
+    },
+    {
+      "case": "memory",
+      "algorithm": "md4",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.061204,
+      "mib_per_s": 1045.6832886739428
+    },
+    {
+      "case": "memory",
+      "algorithm": "md5",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.7569e-07,
+      "mib_per_s": 162.46148752961219
+    },
+    {
+      "case": "memory",
+      "algorithm": "md5",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.1863e-05,
+      "mib_per_s": 329.28011464216473
+    },
+    {
+      "case": "memory",
+      "algorithm": "md5",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0029832,
+      "mib_per_s": 335.21051220166265
+    },
+    {
+      "case": "memory",
+      "algorithm": "md5",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.19111,
+      "mib_per_s": 334.8856679399299
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur2",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.4579e-08,
+      "mib_per_s": 1369.1459263330269
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur2",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.1199e-06,
+      "mib_per_s": 3488.0346459505313
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur2",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00028361,
+      "mib_per_s": 3525.968759916787
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur2",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.021818,
+      "mib_per_s": 2933.357777981483
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x64-128",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.9905e-08,
+      "mib_per_s": 1529.5114960531262
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x64-128",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 5.5354e-07,
+      "mib_per_s": 7056.8522599992775
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x64-128",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00013542,
+      "mib_per_s": 7384.433613941811
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x64-128",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0086818,
+      "mib_per_s": 7371.743186896727
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x86-32",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.8349e-08,
+      "mib_per_s": 1591.5709992437874
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x86-32",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.3327e-06,
+      "mib_per_s": 2931.0797628873715
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x86-32",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00033543,
+      "mib_per_s": 2981.247950392034
+    },
+    {
+      "case": "memory",
+      "algorithm": "murmur3-x86-32",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.021478,
+      "mib_per_s": 2979.793276841419
+    },
+    {
+      "case": "memory",
+      "algorithm": "quickxorhash",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.8057e-07,
+      "mib_per_s": 338.0138242786731
+    },
+    {
+      "case": "memory",
+      "algorithm": "quickxorhash",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 2.0287e-07,
+      "mib_per_s": 19254.9415882092
+    },
+    {
+      "case": "memory",
+      "algorithm": "quickxorhash",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 9.9755e-06,
+      "mib_per_s": 100245.60172422435
+    },
+    {
+      "case": "memory",
+      "algorithm": "quickxorhash",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.00077981,
+      "mib_per_s": 82071.27377181621
+    },
+    {
+      "case": "memory",
+      "algorithm": "rapidhash-v3",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.1316e-08,
+      "mib_per_s": 1949.0086936390344
+    },
+    {
+      "case": "memory",
+      "algorithm": "rapidhash-v3",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 9.207e-08,
+      "mib_per_s": 42426.95774953839
+    },
+    {
+      "case": "memory",
+      "algorithm": "rapidhash-v3",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 1.6681e-05,
+      "mib_per_s": 59948.44433786944
+    },
+    {
+      "case": "memory",
+      "algorithm": "rapidhash-v3",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0011082,
+      "mib_per_s": 57751.308428081575
+    },
+    {
+      "case": "memory",
+      "algorithm": "ripemd160",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.2076e-07,
+      "mib_per_s": 190.28294129567277
+    },
+    {
+      "case": "memory",
+      "algorithm": "ripemd160",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 9.7423e-06,
+      "mib_per_s": 400.95767939808877
+    },
+    {
+      "case": "memory",
+      "algorithm": "ripemd160",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0024505,
+      "mib_per_s": 408.0799836768007
+    },
+    {
+      "case": "memory",
+      "algorithm": "ripemd160",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.15663,
+      "mib_per_s": 408.60626955244845
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha1",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.3271e-07,
+      "mib_per_s": 183.44851747768325
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha1",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 9.3915e-06,
+      "mib_per_s": 415.9346217324176
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha1",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0023727,
+      "mib_per_s": 421.46078307413495
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha1",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.14988,
+      "mib_per_s": 427.0082732852949
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha224",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.5637e-07,
+      "mib_per_s": 171.26906375396356
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha224",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.0127e-05,
+      "mib_per_s": 385.726276291103
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha224",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0025253,
+      "mib_per_s": 395.9925553399596
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha224",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.16265,
+      "mib_per_s": 393.48293882569936
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.5439e-07,
+      "mib_per_s": 172.22595516239173
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.0063e-05,
+      "mib_per_s": 388.17946934313824
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0025283,
+      "mib_per_s": 395.52268322588304
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.16248,
+      "mib_per_s": 393.8946331856228
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-224",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.4061e-07,
+      "mib_per_s": 253.6684104983168
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-224",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 3.8826e-06,
+      "mib_per_s": 1006.0912790398187
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-224",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00095473,
+      "mib_per_s": 1047.416547086611
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-224",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.061378,
+      "mib_per_s": 1042.7188895043826
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.4759e-07,
+      "mib_per_s": 246.5170493557898
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.0893e-06,
+      "mib_per_s": 955.2368376005674
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0010117,
+      "mib_per_s": 988.4353069091628
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.064679,
+      "mib_per_s": 989.5020021954575
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-384",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.4462e-07,
+      "mib_per_s": 249.51008196386235
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-384",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 5.2881e-06,
+      "mib_per_s": 738.6868629564493
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-384",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0013236,
+      "mib_per_s": 755.5152614082804
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-384",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.085071,
+      "mib_per_s": 752.3127740358054
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-512",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.4879e-07,
+      "mib_per_s": 245.3280125808915
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-512",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 7.5623e-06,
+      "mib_per_s": 516.5425862502149
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-512",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0019111,
+      "mib_per_s": 523.2588561561405
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha3-512",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.12738,
+      "mib_per_s": 502.43366305542474
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha384",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.8616e-07,
+      "mib_per_s": 213.2903139851831
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha384",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 8.4367e-06,
+      "mib_per_s": 463.0068628729243
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha384",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0020412,
+      "mib_per_s": 489.90789731530475
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha384",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.13162,
+      "mib_per_s": 486.24829053335367
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.8565e-07,
+      "mib_per_s": 213.67112287764746
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 7.4567e-06,
+      "mib_per_s": 523.8577386779674
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0019225,
+      "mib_per_s": 520.1560468140442
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.12288,
+      "mib_per_s": 520.8333333333334
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-224",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.8844e-07,
+      "mib_per_s": 211.60434145749548
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-224",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 7.0698e-06,
+      "mib_per_s": 552.5262383660075
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-224",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.001876,
+      "mib_per_s": 533.0490405117271
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-224",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.12058,
+      "mib_per_s": 530.7679548847238
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.7924e-07,
+      "mib_per_s": 218.5759785489185
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 8.1286e-06,
+      "mib_per_s": 480.55630735920084
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0018669,
+      "mib_per_s": 535.647329798061
+    },
+    {
+      "case": "memory",
+      "algorithm": "sha512-256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.12527,
+      "mib_per_s": 510.8964636385408
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake128",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.403e-07,
+      "mib_per_s": 253.9956564710778
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake128",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 3.3975e-06,
+      "mib_per_s": 1149.7424576894775
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake128",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00082784,
+      "mib_per_s": 1207.9628913799768
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake128",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.054144,
+      "mib_per_s": 1182.033096926714
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.4888e-07,
+      "mib_per_s": 245.23929705078754
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 4.2084e-06,
+      "mib_per_s": 928.203117574375
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0010239,
+      "mib_per_s": 976.6578767457761
+    },
+    {
+      "case": "memory",
+      "algorithm": "shake256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.065593,
+      "mib_per_s": 975.7138719070633
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-1-3",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 3.1748e-08,
+      "mib_per_s": 1922.4882276048884
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-1-3",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 7.8061e-07,
+      "mib_per_s": 5004.099358194232
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-1-3",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00019237,
+      "mib_per_s": 5198.315745698394
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-1-3",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.012343,
+      "mib_per_s": 5185.125172162359
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-2-4",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.2708e-08,
+      "mib_per_s": 1429.127007820549
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-2-4",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.4095e-06,
+      "mib_per_s": 2771.3728272437033
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-2-4",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00034876,
+      "mib_per_s": 2867.301296020186
+    },
+    {
+      "case": "memory",
+      "algorithm": "siphash-2-4",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.022398,
+      "mib_per_s": 2857.397981962675
+    },
+    {
+      "case": "memory",
+      "algorithm": "sm3",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.2374e-07,
+      "mib_per_s": 144.03916611601454
+    },
+    {
+      "case": "memory",
+      "algorithm": "sm3",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.2155e-05,
+      "mib_per_s": 321.3698066639243
+    },
+    {
+      "case": "memory",
+      "algorithm": "sm3",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0030642,
+      "mib_per_s": 326.34945499641015
+    },
+    {
+      "case": "memory",
+      "algorithm": "sm3",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.19743,
+      "mib_per_s": 324.1655270222357
+    },
+    {
+      "case": "memory",
+      "algorithm": "streebog-256",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 7.3155e-07,
+      "mib_per_s": 83.43265156175244
+    },
+    {
+      "case": "memory",
+      "algorithm": "streebog-256",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.1956e-05,
+      "mib_per_s": 326.71880227500833
+    },
+    {
+      "case": "memory",
+      "algorithm": "streebog-256",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0029096,
+      "mib_per_s": 343.6898542755018
+    },
+    {
+      "case": "memory",
+      "algorithm": "streebog-256",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.18314,
+      "mib_per_s": 349.45942994430493
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-bsd",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 6.2492e-08,
+      "mib_per_s": 976.6875160020483
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-bsd",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 3.2544e-06,
+      "mib_per_s": 1200.298058013766
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-bsd",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0008272,
+      "mib_per_s": 1208.89748549323
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-bsd",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.052695,
+      "mib_per_s": 1214.5364835373375
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-sysv",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 1.9993e-08,
+      "mib_per_s": 3052.826301705597
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-sysv",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 6.6495e-08,
+      "mib_per_s": 58745.01842243777
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-sysv",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 1.2685e-05,
+      "mib_per_s": 78833.26763894364
+    },
+    {
+      "case": "memory",
+      "algorithm": "sum-sysv",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.00085967,
+      "mib_per_s": 74447.17158909814
+    },
+    {
+      "case": "memory",
+      "algorithm": "whirlpool",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 5.8981e-07,
+      "mib_per_s": 103.48274232379919
+    },
+    {
+      "case": "memory",
+      "algorithm": "whirlpool",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.7876e-05,
+      "mib_per_s": 218.51924367867534
+    },
+    {
+      "case": "memory",
+      "algorithm": "whirlpool",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.0044959,
+      "mib_per_s": 222.42487599813165
+    },
+    {
+      "case": "memory",
+      "algorithm": "whirlpool",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.29041,
+      "mib_per_s": 220.37808615405805
+    },
+    {
+      "case": "memory",
+      "algorithm": "wyhash",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.8365e-08,
+      "mib_per_s": 2151.7770579940066
+    },
+    {
+      "case": "memory",
+      "algorithm": "wyhash",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.4011e-07,
+      "mib_per_s": 27879.88009421169
+    },
+    {
+      "case": "memory",
+      "algorithm": "wyhash",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 3.0213e-05,
+      "mib_per_s": 33098.33515374177
+    },
+    {
+      "case": "memory",
+      "algorithm": "wyhash",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0019493,
+      "mib_per_s": 32832.29877391885
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-128",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.707e-08,
+      "mib_per_s": 1296.6891066496707
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-128",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 2.0749e-07,
+      "mib_per_s": 18826.208491975518
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-128",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 4.1172e-05,
+      "mib_per_s": 24288.351306713303
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-128",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.002663,
+      "mib_per_s": 24033.04543747653
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-64",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 4.2771e-08,
+      "mib_per_s": 1427.021959972879
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-64",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 2.061e-07,
+      "mib_per_s": 18953.178068898593
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-64",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 4.1403e-05,
+      "mib_per_s": 24152.83916624399
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh3-64",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.0026603,
+      "mib_per_s": 24057.437131150622
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh32",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.8169e-08,
+      "mib_per_s": 2166.749130249565
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh32",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 7.3607e-07,
+      "mib_per_s": 5306.900158952273
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh32",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 0.00018375,
+      "mib_per_s": 5442.1768707483
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh32",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.011815,
+      "mib_per_s": 5416.842996191282
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh64",
+      "bytes": 64,
+      "files": 1,
+      "seconds": 2.7737e-08,
+      "mib_per_s": 2200.495953059091
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh64",
+      "bytes": 4096,
+      "files": 1,
+      "seconds": 1.929e-07,
+      "mib_per_s": 20250.12960082945
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh64",
+      "bytes": 1048576,
+      "files": 1,
+      "seconds": 4.4051e-05,
+      "mib_per_s": 22700.9602506186
+    },
+    {
+      "case": "memory",
+      "algorithm": "xxh64",
+      "bytes": 67108864,
+      "files": 1,
+      "seconds": 0.002818,
+      "mib_per_s": 22711.142654364798
+    },
+    {
+      "case": "read",
+      "algorithm": "-",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.013179457979276776,
+      "mib_per_s": 19424.167549419057
+    },
+    {
+      "case": "large",
+      "algorithm": "adler32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.020641541806980968,
+      "mib_per_s": 12402.174333383411
+    },
+    {
+      "case": "small",
+      "algorithm": "adler32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029015374835580587,
+      "mib_per_s": 1077.015209249655
+    },
+    {
+      "case": "large",
+      "algorithm": "blake2b-512",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.20230395812541246,
+      "mib_per_s": 1265.4225966320453
+    },
+    {
+      "case": "small",
+      "algorithm": "blake2b-512",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.031092667020857334,
+      "mib_per_s": 1005.0601313498493
+    },
+    {
+      "case": "large",
+      "algorithm": "blake2s-256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.3438502501230687,
+      "mib_per_s": 744.5101462289881
+    },
+    {
+      "case": "small",
+      "algorithm": "blake2s-256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029928416945040226,
+      "mib_per_s": 1044.1581343038188
+    },
+    {
+      "case": "large",
+      "algorithm": "blake2sp-256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.33329924987629056,
+      "mib_per_s": 768.078536315394
+    },
+    {
+      "case": "small",
+      "algorithm": "blake2sp-256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029857417102903128,
+      "mib_per_s": 1046.6411040277649
+    },
+    {
+      "case": "large",
+      "algorithm": "blake3",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.030153832864016294,
+      "mib_per_s": 8489.799660112014
+    },
+    {
+      "case": "small",
+      "algorithm": "blake3",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029886540956795216,
+      "mib_per_s": 1045.6211725932365
+    },
+    {
+      "case": "large",
+      "algorithm": "cityhash64",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.05679066712036729,
+      "mib_per_s": 4507.782933019794
+    },
+    {
+      "case": "small",
+      "algorithm": "cityhash64",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03033754206262529,
+      "mib_per_s": 1030.076857758982
+    },
+    {
+      "case": "large",
+      "algorithm": "crc16-modbus",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.541054500034079,
+      "mib_per_s": 473.15011701016357
+    },
+    {
+      "case": "small",
+      "algorithm": "crc16-modbus",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028280958998948336,
+      "mib_per_s": 1104.983745464999
+    },
+    {
+      "case": "large",
+      "algorithm": "crc16-xmodem",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.5955111670773476,
+      "mib_per_s": 429.88278667618937
+    },
+    {
+      "case": "small",
+      "algorithm": "crc16-xmodem",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028885042062029243,
+      "mib_per_s": 1081.8748310247263
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.021086999913677573,
+      "mib_per_s": 12140.1812039631
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028874333947896957,
+      "mib_per_s": 1082.2760468307208
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32-cksum",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.020572083070874214,
+      "mib_per_s": 12444.048525277574
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32-cksum",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029409124981611967,
+      "mib_per_s": 1062.595368598659
+    },
+    {
+      "case": "large",
+      "algorithm": "crc32c",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.020289500011131167,
+      "mib_per_s": 12617.363654084822
+    },
+    {
+      "case": "small",
+      "algorithm": "crc32c",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028913875110447407,
+      "mib_per_s": 1080.7959804982518
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-nvme",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.0208188749384135,
+      "mib_per_s": 12296.533830829017
+    },
+    {
+      "case": "small",
+      "algorithm": "crc64-nvme",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028778624953702092,
+      "mib_per_s": 1085.875369315725
+    },
+    {
+      "case": "large",
+      "algorithm": "crc64-xz",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.02079916698858142,
+      "mib_per_s": 12308.185233598153
+    },
+    {
+      "case": "small",
+      "algorithm": "crc64-xz",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029798125149682164,
+      "mib_per_s": 1048.7236979851841
+    },
+    {
+      "case": "large",
+      "algorithm": "farmhash-fingerprint64",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.02766679204069078,
+      "mib_per_s": 9252.970117514507
+    },
+    {
+      "case": "small",
+      "algorithm": "farmhash-fingerprint64",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02994575002230704,
+      "mib_per_s": 1043.5537589381267
+    },
+    {
+      "case": "large",
+      "algorithm": "fnv1a-32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.2934874161146581,
+      "mib_per_s": 872.2690852952526
+    },
+    {
+      "case": "small",
+      "algorithm": "fnv1a-32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.028661707881838083,
+      "mib_per_s": 1090.3048809524023
+    },
+    {
+      "case": "large",
+      "algorithm": "fnv1a-64",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.29237316688522696,
+      "mib_per_s": 875.5933478002601
+    },
+    {
+      "case": "small",
+      "algorithm": "fnv1a-64",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029214209178462625,
+      "mib_per_s": 1069.684953958576
+    },
+    {
+      "case": "large",
+      "algorithm": "keccak-256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.2770104999653995,
+      "mib_per_s": 924.1526946883823
+    },
+    {
+      "case": "small",
+      "algorithm": "keccak-256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029921083943918347,
+      "mib_per_s": 1044.4140345507692
+    },
+    {
+      "case": "large",
+      "algorithm": "kt128",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.1342838341370225,
+      "mib_per_s": 1906.4096705697202
+    },
+    {
+      "case": "small",
+      "algorithm": "kt128",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030096041969954967,
+      "mib_per_s": 1038.34251796954
+    },
+    {
+      "case": "large",
+      "algorithm": "md4",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.26524341595359147,
+      "mib_per_s": 965.1511954769549
+    },
+    {
+      "case": "small",
+      "algorithm": "md4",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02913416689261794,
+      "mib_per_s": 1072.623772465523
+    },
+    {
+      "case": "large",
+      "algorithm": "md5",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.7811501249670982,
+      "mib_per_s": 327.72189598098396
+    },
+    {
+      "case": "small",
+      "algorithm": "md5",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029667791910469532,
+      "mib_per_s": 1053.3308341350514
+    },
+    {
+      "case": "large",
+      "algorithm": "murmur2",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.10366454184986651,
+      "mib_per_s": 2469.5039927032644
+    },
+    {
+      "case": "small",
+      "algorithm": "murmur2",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029092458076775074,
+      "mib_per_s": 1074.1615547758518
+    },
+    {
+      "case": "large",
+      "algorithm": "murmur3-x64-128",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.052260249853134155,
+      "mib_per_s": 4898.560583223984
+    },
+    {
+      "case": "small",
+      "algorithm": "murmur3-x64-128",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030856624944135547,
+      "mib_per_s": 1012.7484796725709
+    },
+    {
+      "case": "large",
+      "algorithm": "murmur3-x86-32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.10323816700838506,
+      "mib_per_s": 2479.7030731784257
+    },
+    {
+      "case": "small",
+      "algorithm": "murmur3-x86-32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02948520891368389,
+      "mib_per_s": 1059.8534367344123
+    },
+    {
+      "case": "large",
+      "algorithm": "quickxorhash",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.01974775013513863,
+      "mib_per_s": 12963.502082421039
+    },
+    {
+      "case": "small",
+      "algorithm": "quickxorhash",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03129066713154316,
+      "mib_per_s": 998.7003430968027
+    },
+    {
+      "case": "large",
+      "algorithm": "rapidhash-v3",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.020857000024989247,
+      "mib_per_s": 12274.05665691521
+    },
+    {
+      "case": "small",
+      "algorithm": "rapidhash-v3",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030517583014443517,
+      "mib_per_s": 1023.9998359375263
+    },
+    {
+      "case": "large",
+      "algorithm": "ripemd160",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.6478980421088636,
+      "mib_per_s": 395.1238981472109
+    },
+    {
+      "case": "small",
+      "algorithm": "ripemd160",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030339374905452132,
+      "mib_per_s": 1030.01462941757
+    },
+    {
+      "case": "large",
+      "algorithm": "sha1",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.6242887079715729,
+      "mib_per_s": 410.0666834609109
+    },
+    {
+      "case": "small",
+      "algorithm": "sha1",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029841165989637375,
+      "mib_per_s": 1047.21109124395
+    },
+    {
+      "case": "large",
+      "algorithm": "sha224",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.665852083126083,
+      "mib_per_s": 384.46977412478094
+    },
+    {
+      "case": "small",
+      "algorithm": "sha224",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03067429200746119,
+      "mib_per_s": 1018.7684199002466
+    },
+    {
+      "case": "large",
+      "algorithm": "sha256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.6687110001221299,
+      "mib_per_s": 382.82606380520957
+    },
+    {
+      "case": "small",
+      "algorithm": "sha256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030933249974623322,
+      "mib_per_s": 1010.2397913454464
+    },
+    {
+      "case": "large",
+      "algorithm": "sha3-224",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.26151808397844434,
+      "mib_per_s": 978.8997996065956
+    },
+    {
+      "case": "small",
+      "algorithm": "sha3-224",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02939712512306869,
+      "mib_per_s": 1063.0291182955611
+    },
+    {
+      "case": "large",
+      "algorithm": "sha3-256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.27676700009033084,
+      "mib_per_s": 924.9657651253475
+    },
+    {
+      "case": "small",
+      "algorithm": "sha3-256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029160290956497192,
+      "mib_per_s": 1071.6628323983578
+    },
+    {
+      "case": "large",
+      "algorithm": "sha3-384",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.35595400002785027,
+      "mib_per_s": 719.1940531079023
+    },
+    {
+      "case": "small",
+      "algorithm": "sha3-384",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030227582901716232,
+      "mib_per_s": 1033.823977974293
+    },
+    {
+      "case": "large",
+      "algorithm": "sha3-512",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.5056039160117507,
+      "mib_per_s": 506.3251922954852
+    },
+    {
+      "case": "small",
+      "algorithm": "sha3-512",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030511084012687206,
+      "mib_per_s": 1024.2179526301175
+    },
+    {
+      "case": "large",
+      "algorithm": "sha384",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.4704952498432249,
+      "mib_per_s": 544.1075124250511
+    },
+    {
+      "case": "small",
+      "algorithm": "sha384",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03045674995519221,
+      "mib_per_s": 1026.0451310784906
+    },
+    {
+      "case": "large",
+      "algorithm": "sha512",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.4738165840972215,
+      "mib_per_s": 540.2934565656145
+    },
+    {
+      "case": "small",
+      "algorithm": "sha512",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03130962490104139,
+      "mib_per_s": 998.0956366858485
+    },
+    {
+      "case": "large",
+      "algorithm": "sha512-224",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.4630354999098927,
+      "mib_per_s": 552.8733759070697
+    },
+    {
+      "case": "small",
+      "algorithm": "sha512-224",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029901833971962333,
+      "mib_per_s": 1045.0863993593766
+    },
+    {
+      "case": "large",
+      "algorithm": "sha512-256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.46924862498417497,
+      "mib_per_s": 545.5530104294571
+    },
+    {
+      "case": "small",
+      "algorithm": "sha512-256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029703083913773298,
+      "mib_per_s": 1052.0793090278885
+    },
+    {
+      "case": "large",
+      "algorithm": "shake128",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.2267008749768138,
+      "mib_per_s": 1129.2413407146437
+    },
+    {
+      "case": "small",
+      "algorithm": "shake128",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029645750066265464,
+      "mib_per_s": 1054.1139937477935
+    },
+    {
+      "case": "large",
+      "algorithm": "shake256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.27588716614991426,
+      "mib_per_s": 927.9155807519231
+    },
+    {
+      "case": "small",
+      "algorithm": "shake256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03071625018492341,
+      "mib_per_s": 1017.3767895450524
+    },
+    {
+      "case": "large",
+      "algorithm": "siphash-1-3",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.0666475419420749,
+      "mib_per_s": 3841.101900239565
+    },
+    {
+      "case": "small",
+      "algorithm": "siphash-1-3",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.0304709579795599,
+      "mib_per_s": 1025.5667058765493
+    },
+    {
+      "case": "large",
+      "algorithm": "siphash-2-4",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.10752166714519262,
+      "mib_per_s": 2380.915463804227
+    },
+    {
+      "case": "small",
+      "algorithm": "siphash-2-4",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030021209036931396,
+      "mib_per_s": 1040.9307620341665
+    },
+    {
+      "case": "large",
+      "algorithm": "sm3",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.820124041987583,
+      "mib_per_s": 312.1479031142413
+    },
+    {
+      "case": "small",
+      "algorithm": "sm3",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03200179198756814,
+      "mib_per_s": 976.5078159416763
+    },
+    {
+      "case": "large",
+      "algorithm": "streebog-256",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.7477985830046237,
+      "mib_per_s": 342.3381720936173
+    },
+    {
+      "case": "small",
+      "algorithm": "streebog-256",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.031082166824489832,
+      "mib_per_s": 1005.3996613703885
+    },
+    {
+      "case": "large",
+      "algorithm": "sum-bsd",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.23083149990998209,
+      "mib_per_s": 1109.034079403517
+    },
+    {
+      "case": "small",
+      "algorithm": "sum-bsd",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02890191599726677,
+      "mib_per_s": 1081.2431951900796
+    },
+    {
+      "case": "large",
+      "algorithm": "sum-sysv",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.02003474999219179,
+      "mib_per_s": 12777.798579955912
+    },
+    {
+      "case": "small",
+      "algorithm": "sum-sysv",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029876000015065074,
+      "mib_per_s": 1045.9900918544008
+    },
+    {
+      "case": "large",
+      "algorithm": "whirlpool",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 1.1782759169582278,
+      "mib_per_s": 217.2665980145597
+    },
+    {
+      "case": "small",
+      "algorithm": "whirlpool",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03546937508508563,
+      "mib_per_s": 881.0417416443343
+    },
+    {
+      "case": "large",
+      "algorithm": "wyhash",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.02489545801654458,
+      "mib_per_s": 10283.00020951099
+    },
+    {
+      "case": "small",
+      "algorithm": "wyhash",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.030704790959134698,
+      "mib_per_s": 1017.7564811169347
+    },
+    {
+      "case": "large",
+      "algorithm": "xxh3-128",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.02737470786087215,
+      "mib_per_s": 9351.697972489117
+    },
+    {
+      "case": "small",
+      "algorithm": "xxh3-128",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.032177416840568185,
+      "mib_per_s": 971.178020747802
+    },
+    {
+      "case": "large",
+      "algorithm": "xxh3-64",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.027323249960318208,
+      "mib_per_s": 9369.310033462016
+    },
+    {
+      "case": "small",
+      "algorithm": "xxh3-64",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.02916462509892881,
+      "mib_per_s": 1071.5035730443105
+    },
+    {
+      "case": "large",
+      "algorithm": "xxh32",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.06496283295564353,
+      "mib_per_s": 3940.7148418973075
+    },
+    {
+      "case": "small",
+      "algorithm": "xxh32",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.029191209003329277,
+      "mib_per_s": 1070.5277741814639
+    },
+    {
+      "case": "large",
+      "algorithm": "xxh64",
+      "bytes": 268435456,
+      "files": 1,
+      "seconds": 0.027976667042821646,
+      "mib_per_s": 9150.482421946877
+    },
+    {
+      "case": "small",
+      "algorithm": "xxh64",
+      "bytes": 32768000,
+      "files": 2000,
+      "seconds": 0.03015370899811387,
+      "mib_per_s": 1036.3567547181244
+    }
+  ]
+}

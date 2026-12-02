@@ -1,4 +1,33 @@
-//! Byte-oriented streaming hashes with implementations written in Rust.
+//! Hashes and checksums over bytes and streams, implemented in Rust with no
+//! dependencies beyond the standard library.
+//!
+//! # Quick start
+//!
+//! [`hash_bytes`] hashes bytes in memory, [`hash_reader`] any
+//! [`std::io::Read`], and a [`Hasher`] takes the input in pieces. All three
+//! give the same [`Digest`] for the same bytes.
+//!
+//! ```
+//! # #[cfg(feature = "sha256")] {
+//! use hasher::{Algorithm, Hasher, hash_bytes, hash_reader};
+//!
+//! let digest = hash_bytes(Algorithm::Sha256, b"abc").unwrap();
+//! assert_eq!(
+//!     digest.to_hex(),
+//!     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+//! );
+//!
+//! // A reader: a file, a socket, or here a byte slice.
+//! let from_reader = hash_reader(Algorithm::Sha256, &b"abc"[..]).unwrap();
+//! assert_eq!(from_reader.as_bytes(), digest.as_bytes());
+//!
+//! // Incremental updates.
+//! let mut hasher = Hasher::new(Algorithm::Sha256);
+//! hasher.update(b"a").unwrap();
+//! hasher.update(b"bc").unwrap();
+//! assert_eq!(hasher.finalize().as_bytes(), digest.as_bytes());
+//! # }
+//! ```
 //!
 //! # Features
 //!
@@ -64,7 +93,7 @@
 //! needs only SHA-256 depends on Hasher like this:
 //!
 //! ```toml
-//! hasher = { version = "0.1", default-features = false, features = ["sha256"] }
+//! hasher = { version = "0.2", default-features = false, features = ["sha256"] }
 //! ```
 //!
 //! [`Algorithm::all`] lists the algorithms compiled into the current build.
@@ -76,9 +105,10 @@
 //!
 //! Some algorithms take parameters. [`Algorithm::parameters`] lists the
 //! [`Parameter`]s an algorithm accepts, and [`Hasher::with_params`] builds a
-//! hasher from a [`Params`] set. Three parameters exist: the seed of XXH32,
+//! hasher from a [`Params`] set. Four parameters exist: the seed of XXH32,
 //! XXH64, XXH3-64, XXH3-128, MurmurHash3 x86_32, MurmurHash3 x64_128,
-//! MurmurHash2, CityHash64, wyhash and rapidhash V3, the key of SipHash-2-4 and SipHash-1-3, and the output length of SHAKE256,
+//! MurmurHash2, CityHash64, wyhash and rapidhash V3, the first seed `seed0`
+//! of CityHash64's two-seed form, the key of SipHash-2-4, SipHash-1-3, XXH3-64 and XXH3-128, and the output length of SHAKE256,
 //! SHAKE128 and KT128. XXH32, MurmurHash3 and MurmurHash2 take a 32-bit seed and reject
 //! a larger one rather than truncating it:
 //!
@@ -97,7 +127,9 @@
 //! compares it without an early exit. SipHash-2-4 and SipHash-1-3 take a
 //! 16-byte key and use the all-zero key when none is set; with that default
 //! their output is a checksum anyone can compute, not a message
-//! authentication code.
+//! authentication code. XXH3-64 and XXH3-128 take a key of 136 to 4,096
+//! bytes as a custom secret in place of the default secret, with no default
+//! and not together with a seed.
 //!
 //! ```
 //! # #[cfg(feature = "siphash-2-4")] {
@@ -137,9 +169,11 @@
 //! with the CRC32 instructions, SHA-512, SHA-384, SHA-512/256 and SHA-512/224
 //! with the ARMv8.2 SHA-512 instructions, CRC-64/NVME and CRC-64/XZ with the
 //! PMULL carry-less multiply, BLAKE3 with NEON, four chunks at a time, and
-//! XXH3-64 and XXH3-128 with NEON for inputs longer than 240 bytes. On
-//! x86-64 they are CRC-64/NVME and CRC-64/XZ with the PCLMULQDQ carry-less
-//! multiply and CRC-32C with the SSE4.2 CRC32 instruction. Other
+//! XXH3-64 and XXH3-128 with NEON for inputs longer than 240 bytes
+//! (not with a custom secret, which always runs the portable code). On
+//! x86-64 they are CRC-32, CRC-64/NVME and CRC-64/XZ with the PCLMULQDQ
+//! carry-less multiply, CRC-32C with the SSE4.2 CRC32 instruction, and BLAKE3,
+//! XXH3-64 and XXH3-128 with SSE2. Other
 //! architectures, 32-bit x86 included, have none. A compiled-in back
 //! end runs only when it is requested with [`Execution::simd`] through
 //! [`Hasher::with_execution`] and the CPU supports it; otherwise the portable
@@ -243,7 +277,7 @@ const PARALLEL_THRESHOLD: u64 = 1024 * 1024;
 
 /// Bytes of one segment that `Hasher::digest_reader_parallel` hands to a
 /// worker. A power of two and a multiple of the BLAKE3 chunk length, so every
-/// segment is one aligned BLAKE3 subtree. Kept on AArch64 in PLAN.md step 5
+/// segment is one aligned BLAKE3 subtree. Measured and kept on AArch64
 /// (`docs/benchmarks.md`, "Parallel threshold and segment size on AArch64");
 /// x86-64 is not measured.
 const PARALLEL_SEGMENT_SIZE: usize = 256 * 1024;
@@ -429,18 +463,23 @@ mod xxh64;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum Algorithm {
+    /// SHA-256 (FIPS 180-4), the default algorithm.
     #[cfg(feature = "sha256")]
     #[cfg_attr(docsrs, doc(cfg(feature = "sha256")))]
     Sha256,
+    /// SHA-512 (FIPS 180-4).
     #[cfg(feature = "sha512")]
     #[cfg_attr(docsrs, doc(cfg(feature = "sha512")))]
     Sha512,
+    /// MD5 (RFC 1321). Broken as a cryptographic hash; for matching existing checksums.
     #[cfg(feature = "md5")]
     #[cfg_attr(docsrs, doc(cfg(feature = "md5")))]
     Md5,
+    /// SHA-1 (FIPS 180-4). Broken as a cryptographic hash; for matching existing checksums.
     #[cfg(feature = "sha1")]
     #[cfg_attr(docsrs, doc(cfg(feature = "sha1")))]
     Sha1,
+    /// CRC-32 (ITU-T V.42), the checksum of gzip and zip.
     #[cfg(feature = "crc32")]
     #[cfg_attr(docsrs, doc(cfg(feature = "crc32")))]
     Crc32,
@@ -473,14 +512,20 @@ pub enum Algorithm {
     /// XXH3-64 (64-bit XXH3) with the default secret, as an 8-byte big-endian
     /// value. Not cryptographic.
     ///
-    /// Takes [`Parameter::Seed`], any `u64`; the default seed is 0.
+    /// Takes [`Parameter::Seed`], any `u64`; the default seed is 0. Takes
+    /// [`Parameter::Key`] instead, a custom secret of 136 to 4,096 bytes used
+    /// in place of the default secret; not both
+    /// ([`ParamError::ExclusiveParameters`]).
     #[cfg(feature = "xxh3-64")]
     #[cfg_attr(docsrs, doc(cfg(feature = "xxh3-64")))]
     Xxh3_64,
     /// XXH3-128 (128-bit XXH3) with the default secret, as 16 bytes: the high
     /// 64 bits then the low 64 bits, each big-endian. Not cryptographic.
     ///
-    /// Takes [`Parameter::Seed`], any `u64`; the default seed is 0.
+    /// Takes [`Parameter::Seed`], any `u64`; the default seed is 0. Takes
+    /// [`Parameter::Key`] instead, a custom secret of 136 to 4,096 bytes used
+    /// in place of the default secret; not both
+    /// ([`ParamError::ExclusiveParameters`]).
     #[cfg(feature = "xxh3-128")]
     #[cfg_attr(docsrs, doc(cfg(feature = "xxh3-128")))]
     Xxh3_128,
@@ -703,8 +748,11 @@ pub enum Algorithm {
     /// [`Parameter::Seed`], any `u64`: with a seed it computes
     /// `CityHash64WithSeed(s, len, seed)` instead. Without a seed it is the
     /// unseeded `CityHash64`, which no seed reproduces; seed 0 in particular
-    /// gives another digest. The two-seed `CityHash64WithSeeds` is not
-    /// offered.
+    /// gives another digest. Also takes [`Parameter::Seed0`], any `u64`, but
+    /// only together with the seed: with both it computes the two-seed
+    /// `CityHash64WithSeeds(s, len, seed0, seed)`, whose `seed1` is the seed.
+    /// `CityHash64WithSeed(s, len, seed)` is that with `seed0 = k2`
+    /// (`0x9ae16a3b2f90404f`).
     ///
     /// For inputs over 64 bytes its state starts from the last 64 bytes and
     /// the length, so the whole input is held in memory until
@@ -1002,7 +1050,10 @@ impl Algorithm {
     ///
     /// XXH32, XXH64, XXH3-64, XXH3-128, both MurmurHash3 variants,
     /// MurmurHash2, CityHash64, wyhash and rapidhash V3 take
-    /// [`Parameter::Seed`], SipHash-2-4 and SipHash-1-3 take [`Parameter::Key`], and SHAKE256,
+    /// [`Parameter::Seed`], CityHash64 also takes [`Parameter::Seed0`],
+    /// SipHash-2-4 and SipHash-1-3 take [`Parameter::Key`], XXH3-64 and
+    /// XXH3-128 also take [`Parameter::Key`] (a custom secret, which excludes
+    /// the seed: [`ParamError::ExclusiveParameters`]), and SHAKE256,
     /// SHAKE128 and KT128 take [`Parameter::OutputLength`]; every other
     /// algorithm takes no parameter and returns an empty slice.
     pub fn parameters(self) -> &'static [Parameter] {
@@ -1030,9 +1081,9 @@ impl Algorithm {
             #[cfg(feature = "blake3")]
             Algorithm::Blake3 => &[],
             #[cfg(feature = "xxh3-64")]
-            Algorithm::Xxh3_64 => &[Parameter::Seed],
+            Algorithm::Xxh3_64 => &[Parameter::Seed, Parameter::Key],
             #[cfg(feature = "xxh3-128")]
-            Algorithm::Xxh3_128 => &[Parameter::Seed],
+            Algorithm::Xxh3_128 => &[Parameter::Seed, Parameter::Key],
             #[cfg(feature = "crc64-nvme")]
             Algorithm::Crc64Nvme => &[],
             #[cfg(feature = "adler32")]
@@ -1094,7 +1145,7 @@ impl Algorithm {
             #[cfg(feature = "murmur2")]
             Algorithm::Murmur2 => &[Parameter::Seed],
             #[cfg(feature = "cityhash64")]
-            Algorithm::CityHash64 => &[Parameter::Seed],
+            Algorithm::CityHash64 => &[Parameter::Seed, Parameter::Seed0],
             #[cfg(feature = "farmhash-fingerprint64")]
             Algorithm::FarmHashFingerprint64 => &[],
             #[cfg(feature = "wyhash")]
@@ -1120,6 +1171,25 @@ impl Algorithm {
             Algorithm::SipHash24 => Some((siphash::KEY_LEN, siphash::KEY_LEN)),
             #[cfg(feature = "siphash-1-3")]
             Algorithm::SipHash13 => Some((siphash::KEY_LEN, siphash::KEY_LEN)),
+            #[cfg(feature = "xxh3-64")]
+            Algorithm::Xxh3_64 => Some((xxh3::SECRET_LEN_MIN, xxh3::SECRET_LEN_MAX)),
+            #[cfg(feature = "xxh3-128")]
+            Algorithm::Xxh3_128 => Some((xxh3::SECRET_LEN_MIN, xxh3::SECRET_LEN_MAX)),
+            #[allow(unreachable_patterns)]
+            _ => None,
+        }
+    }
+
+    /// Two parameters this algorithm accepts, in the order of
+    /// [`Algorithm::parameters`], that cannot be set together; `None` when
+    /// any combination is accepted.
+    fn exclusive_parameters(self) -> Option<(Parameter, Parameter)> {
+        match self {
+            // The reference's `withSecret` functions take no seed.
+            #[cfg(feature = "xxh3-64")]
+            Algorithm::Xxh3_64 => Some((Parameter::Seed, Parameter::Key)),
+            #[cfg(feature = "xxh3-128")]
+            Algorithm::Xxh3_128 => Some((Parameter::Seed, Parameter::Key)),
             #[allow(unreachable_patterns)]
             _ => None,
         }
@@ -1314,6 +1384,11 @@ pub enum Parameter {
     /// [`Params::output_length`]. Each such algorithm fixes the lengths it
     /// accepts and its default.
     OutputLength,
+    /// The first seed `seed0` of CityHash64's two-seed form
+    /// `CityHash64WithSeeds(s, len, seed0, seed1)`, any `u64`, set with
+    /// [`Params::seed0`]. [`Parameter::Seed`] is its `seed1`, and `seed0` is
+    /// accepted only together with it ([`ParamError::Seed0WithoutSeed`]).
+    Seed0,
 }
 
 impl Parameter {
@@ -1324,6 +1399,7 @@ impl Parameter {
             Parameter::Seed => "seed",
             Parameter::Key => "key",
             Parameter::OutputLength => "output-length",
+            Parameter::Seed0 => "seed0",
         }
     }
 }
@@ -1345,6 +1421,7 @@ pub struct Params {
     seed: Option<u64>,
     key: Option<Vec<u8>>,
     output_length: Option<usize>,
+    seed0: Option<u64>,
 }
 
 impl fmt::Debug for Params {
@@ -1361,6 +1438,7 @@ impl fmt::Debug for Params {
             .field("seed", &self.seed)
             .field("key", &self.key.as_ref().map(|key| Redacted(key.len())))
             .field("output_length", &self.output_length)
+            .field("seed0", &self.seed0)
             .finish()
     }
 }
@@ -1373,7 +1451,10 @@ impl PartialEq for Params {
             _ => false,
         };
         // Every comparison always runs, so no other field short-circuits the key.
-        (self.seed == other.seed) & keys_equal & (self.output_length == other.output_length)
+        (self.seed == other.seed)
+            & keys_equal
+            & (self.output_length == other.output_length)
+            & (self.seed0 == other.seed0)
     }
 }
 
@@ -1400,6 +1481,7 @@ impl Params {
             seed: None,
             key: None,
             output_length: None,
+            seed0: None,
         }
     }
 
@@ -1409,7 +1491,8 @@ impl Params {
     /// [`Hasher::with_params`] rejects a larger seed with
     /// [`ParamError::InvalidSeed`]. Seed 0 gives the same digest as no seed,
     /// except for CityHash64, where no seed is the unseeded `CityHash64` and
-    /// every seed, 0 included, selects `CityHash64WithSeed`.
+    /// every seed, 0 included, selects `CityHash64WithSeed`, or with
+    /// [`Params::seed0`] `CityHash64WithSeeds`, whose `seed1` it is.
     #[must_use]
     pub const fn seed(mut self, seed: u64) -> Self {
         self.seed = Some(seed);
@@ -1422,7 +1505,11 @@ impl Params {
     }
 
     /// Sets [`Parameter::Key`] to a copy of `key`. SipHash-2-4 and
-    /// SipHash-1-3 accept exactly 16 bytes, k0 then k1 in the byte order of the specification;
+    /// SipHash-1-3 accept exactly 16 bytes, k0 then k1 in the byte order of the specification.
+    /// XXH3-64 and XXH3-128 take the key as a custom secret of 136 to 4,096
+    /// bytes, used in place of the default secret for every input length
+    /// (the reference's `XXH3_64bits_withSecret` and
+    /// `XXH3_128bits_withSecret`), and not together with a seed.
     /// [`Hasher::with_params`] rejects any other length with
     /// [`ParamError::InvalidKeyLength`]. Setting the key again replaces it.
     #[must_use]
@@ -1452,12 +1539,30 @@ impl Params {
         self.output_length
     }
 
+    /// Sets [`Parameter::Seed0`], the first seed of CityHash64's two-seed
+    /// form, which accepts any `u64`. It needs [`Params::seed`] as well:
+    /// with both, CityHash64 computes `CityHash64WithSeeds(s, len, seed0,
+    /// seed)`, and [`Hasher::with_params`] rejects `seed0` alone with
+    /// [`ParamError::Seed0WithoutSeed`]. Seed0 `k2` (`0x9ae16a3b2f90404f`)
+    /// gives the same digest as the seed alone, `CityHash64WithSeed`.
+    #[must_use]
+    pub const fn seed0(mut self, seed0: u64) -> Self {
+        self.seed0 = Some(seed0);
+        self
+    }
+
+    /// The first seed `seed0`, or `None` if it is unset.
+    pub const fn get_seed0(&self) -> Option<u64> {
+        self.seed0
+    }
+
     /// The parameters that are set, in declaration order of [`Parameter`].
     fn set_parameters(&self) -> impl Iterator<Item = Parameter> {
         [
             (Parameter::Seed, self.seed.is_some()),
             (Parameter::Key, self.key.is_some()),
             (Parameter::OutputLength, self.output_length.is_some()),
+            (Parameter::Seed0, self.seed0.is_some()),
         ]
         .into_iter()
         .filter_map(|(parameter, set)| set.then_some(parameter))
@@ -1477,7 +1582,9 @@ pub enum ParamError {
     /// listed in [`Algorithm::parameters`]. This holds even when the value
     /// equals the default of the algorithms that accept it.
     Unsupported {
+        /// The algorithm that was requested.
         algorithm: Algorithm,
+        /// The parameter it does not accept.
         parameter: Parameter,
     },
     /// The algorithm takes [`Parameter::Key`], but the key set with
@@ -1485,18 +1592,26 @@ pub enum ParamError {
     /// `min..=max` (equal for an algorithm with one key length, such as
     /// SipHash with 16). The key bytes are not recorded.
     InvalidKeyLength {
+        /// The algorithm that was requested.
         algorithm: Algorithm,
+        /// The shortest key length it accepts, in bytes.
         min: usize,
+        /// The longest key length it accepts, in bytes.
         max: usize,
+        /// The key length that was set, in bytes.
         actual: usize,
     },
     /// The algorithm takes [`Parameter::OutputLength`], but the length set
     /// with [`Params::output_length`] is `actual` bytes, outside the accepted
     /// lengths `min..=max` (1 to 65,536 for SHAKE256, SHAKE128 and KT128).
     InvalidOutputLength {
+        /// The algorithm that was requested.
         algorithm: Algorithm,
+        /// The shortest output length it accepts, in bytes.
         min: usize,
+        /// The longest output length it accepts, in bytes.
         max: usize,
+        /// The output length that was set, in bytes.
         actual: usize,
     },
     /// The algorithm takes [`Parameter::Seed`], but the seed set with
@@ -1504,9 +1619,32 @@ pub enum ParamError {
     /// (`u32::MAX` for XXH32 and both MurmurHash3 variants). The seed is never
     /// truncated.
     InvalidSeed {
+        /// The algorithm that was requested.
         algorithm: Algorithm,
+        /// The largest seed it accepts.
         max: u64,
+        /// The seed that was set.
         actual: u64,
+    },
+    /// The algorithm takes [`Parameter::Seed0`] only together with
+    /// [`Parameter::Seed`] (CityHash64, whose two-seed form needs both), but
+    /// [`Params::seed0`] was set without [`Params::seed`].
+    Seed0WithoutSeed {
+        /// The algorithm that was requested.
+        algorithm: Algorithm,
+    },
+    /// The algorithm accepts both parameters, but not together: XXH3-64 and
+    /// XXH3-128 take either [`Parameter::Seed`] or [`Parameter::Key`] (a
+    /// custom secret), not both, even when the seed is 0.
+    /// [`ParamError::parameter`] returns `second`.
+    ExclusiveParameters {
+        /// The algorithm that was requested.
+        algorithm: Algorithm,
+        /// The first of the two parameters, in the order of
+        /// [`Algorithm::parameters`].
+        first: Parameter,
+        /// The second of the two parameters.
+        second: Parameter,
     },
 }
 
@@ -1518,6 +1656,8 @@ impl ParamError {
             ParamError::InvalidKeyLength { algorithm, .. } => algorithm,
             ParamError::InvalidOutputLength { algorithm, .. } => algorithm,
             ParamError::InvalidSeed { algorithm, .. } => algorithm,
+            ParamError::Seed0WithoutSeed { algorithm } => algorithm,
+            ParamError::ExclusiveParameters { algorithm, .. } => algorithm,
         }
     }
 
@@ -1528,6 +1668,8 @@ impl ParamError {
             ParamError::InvalidKeyLength { .. } => Parameter::Key,
             ParamError::InvalidOutputLength { .. } => Parameter::OutputLength,
             ParamError::InvalidSeed { .. } => Parameter::Seed,
+            ParamError::Seed0WithoutSeed { .. } => Parameter::Seed0,
+            ParamError::ExclusiveParameters { second, .. } => second,
         }
     }
 }
@@ -1581,6 +1723,22 @@ impl fmt::Display for ParamError {
                 "{} takes a seed of at most {max}, not {actual}",
                 algorithm.name()
             ),
+            ParamError::Seed0WithoutSeed { algorithm } => write!(
+                formatter,
+                "{} takes seed0 only together with seed",
+                algorithm.name()
+            ),
+            ParamError::ExclusiveParameters {
+                algorithm,
+                first,
+                second,
+            } => write!(
+                formatter,
+                "{} takes either {} or {}, not both",
+                algorithm.name(),
+                first.name(),
+                second.name()
+            ),
         }
     }
 }
@@ -1633,14 +1791,17 @@ pub struct Digest {
 }
 
 impl Digest {
+    /// The algorithm that produced this digest.
     pub fn algorithm(&self) -> Algorithm {
         self.algorithm
     }
 
+    /// The digest bytes, in the order they are printed.
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
+    /// The digest as lowercase hex, two digits per byte.
     pub fn to_hex(&self) -> String {
         self.to_string()
     }
@@ -1755,7 +1916,7 @@ enum State {
     // The seed and the buffered input, a `Vec`.
     #[cfg(feature = "murmur2")]
     Murmur2(murmur2::Murmur2),
-    // The buffered input, a `Vec`, and the optional seed.
+    // The buffered input, a `Vec`, and the optional pair of seeds.
     #[cfg(feature = "cityhash64")]
     CityHash64(cityhash64::CityHash64),
     // Two held 64-byte chunks and the loop state, about 190 bytes.
@@ -1790,7 +1951,7 @@ impl Hasher {
         // No `Params` is built here: one holds an optional heap-allocated key,
         // and constructing and dropping it costs a measurable share of a
         // short hash (see "One core" in `docs/benchmarks.md`).
-        Self::build(algorithm, None, None, None, false)
+        Self::build(algorithm, None, None, None, None, false)
     }
 
     /// A hasher with the given parameters.
@@ -1800,8 +1961,12 @@ impl Hasher {
     /// [`ParamError::Unsupported`], even when its value equals the default.
     /// A key of a length the algorithm does not accept is the error
     /// [`ParamError::InvalidKeyLength`], an output length it does not
-    /// accept is the error [`ParamError::InvalidOutputLength`], and a seed
-    /// above the largest it accepts is the error [`ParamError::InvalidSeed`].
+    /// accept is the error [`ParamError::InvalidOutputLength`], a seed
+    /// above the largest it accepts is the error [`ParamError::InvalidSeed`],
+    /// a `seed0` without a seed is the error
+    /// [`ParamError::Seed0WithoutSeed`], and two parameters the algorithm
+    /// does not take together (a seed and a key for XXH3-64 and XXH3-128)
+    /// are the error [`ParamError::ExclusiveParameters`].
     pub fn with_params(algorithm: Algorithm, params: &Params) -> Result<Self, ParamError> {
         Self::with_execution(algorithm, params, &Execution::new())
     }
@@ -1827,6 +1992,16 @@ impl Hasher {
                 algorithm,
                 parameter,
             });
+        }
+        if let Some((first, second)) = algorithm.exclusive_parameters() {
+            let is_set = |wanted| params.set_parameters().any(|parameter| parameter == wanted);
+            if is_set(first) && is_set(second) {
+                return Err(ParamError::ExclusiveParameters {
+                    algorithm,
+                    first,
+                    second,
+                });
+            }
         }
         // A key reaches here only for an algorithm that accepts one.
         match (params.key.as_deref(), algorithm.key_lengths()) {
@@ -1863,9 +2038,15 @@ impl Hasher {
             }
             _ => {}
         }
+        // `seed0` reaches here only for CityHash64, whose two-seed form
+        // needs the seed as well.
+        if params.seed0.is_some() && params.seed.is_none() {
+            return Err(ParamError::Seed0WithoutSeed { algorithm });
+        }
         Ok(Self::build(
             algorithm,
             params.seed,
+            params.seed0,
             params.key.as_deref(),
             params.output_length,
             execution.simd,
@@ -1882,6 +2063,7 @@ impl Hasher {
     fn build(
         algorithm: Algorithm,
         seed: Option<u64>,
+        seed0: Option<u64>,
         key: Option<&[u8]>,
         output_length: Option<usize>,
         simd: bool,
@@ -1911,11 +2093,21 @@ impl Hasher {
             Algorithm::Blake3 => State::Blake3(Box::new(blake3::Blake3::new().with_simd(simd))),
             #[cfg(feature = "xxh3-64")]
             Algorithm::Xxh3_64 => {
-                State::Xxh3_64(xxh3::Xxh3_64::new(seed.unwrap_or(0)).with_simd(simd))
+                // `with_params` has rejected a seed with a key.
+                let state = match key {
+                    Some(secret) => xxh3::Xxh3_64::with_secret(secret),
+                    None => xxh3::Xxh3_64::new(seed.unwrap_or(0)),
+                };
+                State::Xxh3_64(state.with_simd(simd))
             }
             #[cfg(feature = "xxh3-128")]
             Algorithm::Xxh3_128 => {
-                State::Xxh3_128(xxh3::Xxh3_128::new(seed.unwrap_or(0)).with_simd(simd))
+                // `with_params` has rejected a seed with a key.
+                let state = match key {
+                    Some(secret) => xxh3::Xxh3_128::with_secret(secret),
+                    None => xxh3::Xxh3_128::new(seed.unwrap_or(0)),
+                };
+                State::Xxh3_128(state.with_simd(simd))
             }
             #[cfg(feature = "crc64-nvme")]
             Algorithm::Crc64Nvme => State::Crc64Nvme(crc64_nvme::Crc64Nvme::new().with_simd(simd)),
@@ -2011,7 +2203,7 @@ impl Hasher {
                 u32::try_from(seed).expect("seed range checked in with_execution")
             }))),
             #[cfg(feature = "cityhash64")]
-            Algorithm::CityHash64 => State::CityHash64(cityhash64::CityHash64::new(seed)),
+            Algorithm::CityHash64 => State::CityHash64(cityhash64::CityHash64::new(seed, seed0)),
             #[cfg(feature = "farmhash-fingerprint64")]
             Algorithm::FarmHashFingerprint64 => {
                 State::FarmHashFingerprint64(farmhash::FarmHashFingerprint64::new())
@@ -3448,6 +3640,8 @@ mod tests {
             Params::new().output_length(32),
             Params::new().output_length(0),
             Params::new().output_length(65_537),
+            Params::new().seed0(2),
+            Params::new().seed(1).seed0(2),
         ] {
             for &algorithm in Algorithm::all() {
                 for execution in [Execution::new(), Execution::new().simd(true)] {
@@ -3468,7 +3662,7 @@ mod tests {
         use super::Params;
         assert_eq!(
             format!("{:?}", Params::new()),
-            "Params { seed: None, key: None, output_length: None }"
+            "Params { seed: None, key: None, output_length: None, seed0: None }"
         );
         let key = [0xa5, 0x5a, 0x3c, 0xc3, 0x0f, 0xf0, 0x99, 0x66];
         let mut key16 = [0; 16];
@@ -3478,7 +3672,7 @@ mod tests {
         let text = format!("{params:?}");
         assert_eq!(
             text,
-            "Params { seed: Some(3), key: Some(<16 bytes redacted>), output_length: None }"
+            "Params { seed: Some(3), key: Some(<16 bytes redacted>), output_length: None, seed0: None }"
         );
         let pretty = format!("{params:#?}");
         for rendered in [&text, &pretty] {
@@ -3494,11 +3688,15 @@ mod tests {
         }
         assert_eq!(
             format!("{:?}", Params::new().key(&[])),
-            "Params { seed: None, key: Some(<0 bytes redacted>), output_length: None }"
+            "Params { seed: None, key: Some(<0 bytes redacted>), output_length: None, seed0: None }"
         );
         assert_eq!(
             format!("{:?}", Params::new().output_length(32)),
-            "Params { seed: None, key: None, output_length: Some(32) }"
+            "Params { seed: None, key: None, output_length: Some(32), seed0: None }"
+        );
+        assert_eq!(
+            format!("{:?}", Params::new().seed(1).seed0(2)),
+            "Params { seed: Some(1), key: None, output_length: None, seed0: Some(2) }"
         );
     }
 
@@ -3520,6 +3718,10 @@ mod tests {
             Params::new().seed(1).key(&key),
             Params::new().seed(2).key(&key)
         );
+        assert_eq!(Params::new().seed0(3), Params::new().seed0(3));
+        assert_ne!(Params::new().seed(1).seed0(3), Params::new().seed(1));
+        assert_ne!(Params::new().seed0(3), Params::new().seed0(4));
+        assert_ne!(Params::new().seed0(3), Params::new().seed(3));
         // A difference in the first, a middle or the last byte.
         for index in [0, 7, 15] {
             let mut other = key.clone();

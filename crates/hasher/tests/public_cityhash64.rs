@@ -1,5 +1,5 @@
 //! CityHash64 against the public material listed in `docs/cityhash64.md`:
-//! every CityHash64 and CityHash64WithSeed value of the `testdata` table of
+//! every CityHash64, CityHash64WithSeed and CityHash64WithSeeds value of the `testdata` table of
 //! CityHash v1.1.1 `city-test.cc`, with that test's data generation
 //! reimplemented, and a
 //! reference set generated with the Kotlin compiler's CityHash64 port
@@ -13,8 +13,13 @@ use hasher::{Algorithm, Hasher, Params};
 
 const ALGORITHM: Algorithm = Algorithm::CityHash64;
 
-/// `kSeed0` of `city-test.cc`, the seed of its `CityHash64WithSeed` column.
+/// `kSeed0` of `city-test.cc`, the seed of its `CityHash64WithSeed` column
+/// and the first seed of its `CityHash64WithSeeds` column.
 const CITY_TEST_SEED: u64 = 1_234_567;
+
+/// `kSeed1 = k0` of `city-test.cc`, the second seed of its
+/// `CityHash64WithSeeds` column.
+const CITY_TEST_SEED1: u64 = 0xc3a5_c85c_97cb_3127;
 
 const CITY_TEST: &str = include_str!("../../../tests/vectors/cityhash64/city-test.tsv");
 const REFERENCE_LENGTHS: &str =
@@ -41,7 +46,7 @@ fn cityhash64_city_test_table() {
     let mut rows = 0;
     for line in CITY_TEST.lines().filter(|line| !line.starts_with('#')) {
         let fields = line.split('\t').collect::<Vec<_>>();
-        let [offset, len, expected, expected_seeded] = fields[..] else {
+        let [offset, len, expected, expected_seeded, expected_two_seeds] = fields[..] else {
             panic!("invalid fixture line: {line:?}");
         };
         let (offset, len) = (
@@ -71,6 +76,18 @@ fn cityhash64_city_test_table() {
             &decode_hex(expected_seeded),
             &[1, 63, 64, 65],
             &format!("seed {CITY_TEST_SEED}, row {rows}, offset {offset}, length {len}"),
+        );
+        // `CityHash64WithSeeds(data + offset, len, kSeed0, kSeed1)`: the
+        // library's `seed0` is `kSeed0` and its seed `kSeed1`.
+        check_with_params(
+            ALGORITHM,
+            &Params::new().seed0(CITY_TEST_SEED).seed(CITY_TEST_SEED1),
+            &data[offset..offset + len],
+            &decode_hex(expected_two_seeds),
+            &[1, 63, 64, 65],
+            &format!(
+                "seed0 {CITY_TEST_SEED}, seed {CITY_TEST_SEED1:#x}, row {rows}, offset {offset}, length {len}"
+            ),
         );
         rows += 1;
     }

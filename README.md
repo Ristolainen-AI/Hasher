@@ -1,322 +1,211 @@
 # Hasher
 
-Hasher is an MIT-licensed Rust library and command-line tool for computing hashes and checksums. The supported algorithms are SHA-256, SHA-512, MD5, SHA-1, CRC-32 (IEEE), CRC-32C (Castagnoli), SHA-384, XXH64, BLAKE2b-512, SHA3-256, BLAKE3, XXH3-64, XXH3-128, CRC-64/NVME, Adler-32, SHA-224, SHA3-512, Keccak-256, SipHash-2-4, SHAKE256, the POSIX `cksum` CRC, SHAKE128, SHA-512/256, XXH32, FNV-1a 64, FNV-1a 32, MurmurHash3 x86_32, MurmurHash3 x64_128, SM3, RIPEMD-160, BLAKE2s-256, SHA3-384, SHA3-224, MD4, CRC-64/XZ, Whirlpool, the BSD and System V `sum` checksums, CRC-16/XMODEM, CRC-16/MODBUS, SHA-512/224, BLAKE2sp-256, MurmurHash2, CityHash64, FarmHash Fingerprint64, wyhash, rapidhash V3, QuickXorHash, KangarooTwelve (KT128), Streebog-256 and SipHash-1-3. Its implementation follows the public specification and uses only the Rust standard library.
+Hasher is a command-line tool and Rust library that computes and verifies hashes and checksums. It implements 51 algorithms, from SHA-256 and BLAKE3 to CRC-32 and XXH3, each written from its public specification with no dependencies beyond the Rust standard library. MIT licensed.
 
-## Supported algorithms
+- **One tool for every digest.** `hasher hash` prints the same `digest  file` lines as `sha256sum`, and `hasher check` verifies them.
+- **Fast when asked.** `--jobs` hashes many files, or one large file, on several threads. `--simd` uses the CPU's SHA, CRC and vector instructions.
+- **Same answer every time.** Threads and acceleration never change a digest or the order of the output.
 
-A ✅ marks an algorithm that `hasher` supports; all 50 of the backlog are implemented, and SipHash-1-3 (rank 51) is the first algorithm added after it. The table is sorted by algorithm name. The Rank column gives the order in which the algorithms were implemented, and the reasons for that order are in the "Algorithm backlog by popularity" section of [PLAN.md](PLAN.md).
+## Usage
 
-| Status | Rank | Algorithm | Class | `--algorithm` name | Guide | Test results |
-| :---: | ---: | --- | --- | --- | --- | --- |
-| ✅ | 15 | Adler-32 | checksum | `adler32` | [docs/adler32.md](docs/adler32.md) | [results](docs/test-results/adler32.md) |
-| ✅ | 9 | BLAKE2b-512 | cryptographic | `blake2b-512` | [docs/blake2b-512.md](docs/blake2b-512.md) | [results](docs/test-results/blake2b-512.md) |
-| ✅ | 29 | BLAKE2s-256 | cryptographic | `blake2s-256` | [docs/blake2s-256.md](docs/blake2s-256.md) | [results](docs/test-results/blake2s-256.md) |
-| ✅ | 42 | BLAKE2sp | cryptographic | `blake2sp-256` | [docs/blake2sp-256.md](docs/blake2sp-256.md) | [results](docs/test-results/blake2sp-256.md) |
-| ✅ | 11 | BLAKE3 | cryptographic | `blake3` | [docs/blake3.md](docs/blake3.md) | [results](docs/test-results/blake3.md) |
-| ✅ | 37 | BSD `sum` | checksum | `sum-bsd` | [docs/sum-bsd.md](docs/sum-bsd.md) | [results](docs/test-results/sum-bsd.md) |
-| ✅ | 44 | CityHash64 | non-cryptographic | `cityhash64` | [docs/cityhash64.md](docs/cityhash64.md) | [results](docs/test-results/cityhash64.md) |
-| ✅ | 40 | CRC-16/MODBUS | checksum | `crc16-modbus` | [docs/crc16-modbus.md](docs/crc16-modbus.md) | [results](docs/test-results/crc16-modbus.md) |
-| ✅ | 39 | CRC-16/XMODEM | checksum | `crc16-xmodem` | [docs/crc16-xmodem.md](docs/crc16-xmodem.md) | [results](docs/test-results/crc16-xmodem.md) |
-| ✅ | 5 | CRC-32 (IEEE) | checksum | `crc32` | [docs/crc32.md](docs/crc32.md) | [results](docs/test-results/crc32.md) |
-| ✅ | 6 | CRC-32C | checksum | `crc32c` | [docs/crc32c.md](docs/crc32c.md) | [results](docs/test-results/crc32c.md) |
-| ✅ | 14 | CRC-64/NVME | checksum | `crc64-nvme` | [docs/crc64-nvme.md](docs/crc64-nvme.md) | [results](docs/test-results/crc64-nvme.md) |
-| ✅ | 35 | CRC-64/XZ | checksum | `crc64-xz` | [docs/crc64-xz.md](docs/crc64-xz.md) | [results](docs/test-results/crc64-xz.md) |
-| ✅ | 45 | FarmHash Fingerprint64 | non-cryptographic | `farmhash-fingerprint64` | [docs/farmhash-fingerprint64.md](docs/farmhash-fingerprint64.md) | [results](docs/test-results/farmhash-fingerprint64.md) |
-| ✅ | 23 | FNV-1a 32 | non-cryptographic | `fnv1a-32` | [docs/fnv1a-32.md](docs/fnv1a-32.md) | [results](docs/test-results/fnv1a-32.md) |
-| ✅ | 22 | FNV-1a 64 | non-cryptographic | `fnv1a-64` | [docs/fnv1a-64.md](docs/fnv1a-64.md) | [results](docs/test-results/fnv1a-64.md) |
-| ✅ | 49 | KangarooTwelve (KT128) | cryptographic | `kt128` | [docs/kt128.md](docs/kt128.md) | [results](docs/test-results/kt128.md) |
-| ✅ | 18 | Keccak-256 | cryptographic | `keccak-256` | [docs/keccak-256.md](docs/keccak-256.md) | [results](docs/test-results/keccak-256.md) |
-| ✅ | 34 | MD4 | legacy | `md4` | [docs/md4.md](docs/md4.md) | [results](docs/test-results/md4.md) |
-| ✅ | 3 | MD5 | legacy | `md5` | [docs/md5.md](docs/md5.md) | [results](docs/test-results/md5.md) |
-| ✅ | 43 | MurmurHash2 | non-cryptographic | `murmur2` | [docs/murmur2.md](docs/murmur2.md) | [results](docs/test-results/murmur2.md) |
-| ✅ | 26 | MurmurHash3 x64_128 | non-cryptographic | `murmur3-x64-128` | [docs/murmur3-x64-128.md](docs/murmur3-x64-128.md) | [results](docs/test-results/murmur3-x64-128.md) |
-| ✅ | 25 | MurmurHash3 x86_32 | non-cryptographic | `murmur3-x86-32` | [docs/murmur3-x86-32.md](docs/murmur3-x86-32.md) | [results](docs/test-results/murmur3-x86-32.md) |
-| ✅ | 19 | POSIX `cksum` CRC | checksum | `crc32-cksum` | [docs/crc32-cksum.md](docs/crc32-cksum.md) | [results](docs/test-results/crc32-cksum.md) |
-| ✅ | 48 | QuickXorHash | checksum | `quickxorhash` | [docs/quickxorhash.md](docs/quickxorhash.md) | [results](docs/test-results/quickxorhash.md) |
-| ✅ | 47 | rapidhash V3 | non-cryptographic | `rapidhash-v3` | [docs/rapidhash-v3.md](docs/rapidhash-v3.md) | [results](docs/test-results/rapidhash-v3.md) |
-| ✅ | 28 | RIPEMD-160 | legacy | `ripemd160` | [docs/ripemd160.md](docs/ripemd160.md) | [results](docs/test-results/ripemd160.md) |
-| ✅ | 4 | SHA-1 | legacy | `sha1` | [docs/sha1.md](docs/sha1.md) | [results](docs/test-results/sha1.md) |
-| ✅ | 16 | SHA-224 | cryptographic | `sha224` | [docs/sha224.md](docs/sha224.md) | [results](docs/test-results/sha224.md) |
-| ✅ | 1 | SHA-256 | cryptographic | `sha256` | [docs/sha256.md](docs/sha256.md) | [results](docs/test-results/sha256.md) |
-| ✅ | 7 | SHA-384 | cryptographic | `sha384` | [docs/sha384.md](docs/sha384.md) | [results](docs/test-results/sha384.md) |
-| ✅ | 2 | SHA-512 | cryptographic | `sha512` | [docs/sha512.md](docs/sha512.md) | [results](docs/test-results/sha512.md) |
-| ✅ | 41 | SHA-512/224 | cryptographic | `sha512-224` | [docs/sha512-224.md](docs/sha512-224.md) | [results](docs/test-results/sha512-224.md) |
-| ✅ | 20 | SHA-512/256 | cryptographic | `sha512-256` | [docs/sha512-256.md](docs/sha512-256.md) | [results](docs/test-results/sha512-256.md) |
-| ✅ | 31 | SHA3-224 | cryptographic | `sha3-224` | [docs/sha3-224.md](docs/sha3-224.md) | [results](docs/test-results/sha3-224.md) |
-| ✅ | 10 | SHA3-256 | cryptographic | `sha3-256` | [docs/sha3-256.md](docs/sha3-256.md) | [results](docs/test-results/sha3-256.md) |
-| ✅ | 30 | SHA3-384 | cryptographic | `sha3-384` | [docs/sha3-384.md](docs/sha3-384.md) | [results](docs/test-results/sha3-384.md) |
-| ✅ | 17 | SHA3-512 | cryptographic | `sha3-512` | [docs/sha3-512.md](docs/sha3-512.md) | [results](docs/test-results/sha3-512.md) |
-| ✅ | 33 | SHAKE128 | cryptographic | `shake128` | [docs/shake128.md](docs/shake128.md) | [results](docs/test-results/shake128.md) |
-| ✅ | 32 | SHAKE256 | cryptographic | `shake256` | [docs/shake256.md](docs/shake256.md) | [results](docs/test-results/shake256.md) |
-| ✅ | 51 | SipHash-1-3 | keyed | `siphash-1-3` | [docs/siphash-1-3.md](docs/siphash-1-3.md) | [results](docs/test-results/siphash-1-3.md) |
-| ✅ | 24 | SipHash-2-4 | keyed | `siphash-2-4` | [docs/siphash-2-4.md](docs/siphash-2-4.md) | [results](docs/test-results/siphash-2-4.md) |
-| ✅ | 27 | SM3 | cryptographic | `sm3` | [docs/sm3.md](docs/sm3.md) | [results](docs/test-results/sm3.md) |
-| ✅ | 50 | Streebog-256 | cryptographic | `streebog-256` | [docs/streebog-256.md](docs/streebog-256.md) | [results](docs/test-results/streebog-256.md) |
-| ✅ | 38 | System V `sum` | checksum | `sum-sysv` | [docs/sum-sysv.md](docs/sum-sysv.md) | [results](docs/test-results/sum-sysv.md) |
-| ✅ | 36 | Whirlpool | cryptographic | `whirlpool` | [docs/whirlpool.md](docs/whirlpool.md) | [results](docs/test-results/whirlpool.md) |
-| ✅ | 46 | wyhash | non-cryptographic | `wyhash` | [docs/wyhash.md](docs/wyhash.md) | [results](docs/test-results/wyhash.md) |
-| ✅ | 13 | XXH3-128 (XXH128) | checksum | `xxh3-128` | [docs/xxh3-128.md](docs/xxh3-128.md) | [results](docs/test-results/xxh3-128.md) |
-| ✅ | 12 | XXH3-64 | checksum | `xxh3-64` | [docs/xxh3-64.md](docs/xxh3-64.md) | [results](docs/test-results/xxh3-64.md) |
-| ✅ | 21 | XXH32 | checksum | `xxh32` | [docs/xxh32.md](docs/xxh32.md) | [results](docs/test-results/xxh32.md) |
-| ✅ | 8 | XXH64 | checksum | `xxh64` | [docs/xxh64.md](docs/xxh64.md) | [results](docs/test-results/xxh64.md) |
+### Install
 
-Each test-results page is generated by `scripts/test-results.py` from a local test run, and the pages are refreshed when an algorithm is added or its tests change; [docs/test-results/README.md](docs/test-results/README.md) is the index.
-
-## Build and run
-
-Install rustup. From this checkout it selects Rust 1.100.0 using `rust-toolchain.toml`. The crates use the Rust 2024 edition and declare `rust-version = "1.87"`: 1.85 is the first release that supports the edition, and 1.87 the first in which the CPU intrinsics of the `simd` back ends can be called from safe code inside a `#[target_feature]` function. CI builds with the pinned toolchain only. Run these commands from the repository root.
+Each [release](https://github.com/Ristolainen-AI/Hasher/releases) has a prebuilt `hasher` binary for Linux, macOS and Windows on x86-64 and ARM64, with a `.sha256` file beside each archive and shell and PowerShell installer scripts. The Windows ARM64 binary is cross-compiled and has not been run.
 
 ```sh
-cargo build --workspace --locked
-cargo run --locked -p hasher-cli -- hash file.bin
-cargo run --locked -p hasher-cli -- hash --algorithm sha512 first.bin second.bin > SUMS
-cargo run --locked -p hasher-cli -- check --algorithm sha512 SUMS
-printf abc | cargo run --locked -p hasher-cli -- hash
-cargo run --locked -p hasher-cli -- check --expect ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad file.bin
-cargo run --locked -p hasher-cli -- hash --expect ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad file.bin
-cargo run --locked -p hasher-cli -- hash --algorithm xxh3 --seed 0x9E3779B185EBCA8D file.bin
-cargo run --locked -p hasher-cli -- hash --algorithm siphash-2-4 --key 000102030405060708090a0b0c0d0e0f file.bin
-cargo run --locked -p hasher-cli -- hash --algorithm shake256 --output-length 32 file.bin
-cargo run --locked -p hasher-cli -- hash --jobs 4 first.bin second.bin third.bin
-cargo run --release --locked -p hasher-cli -- hash --simd large.iso
-cargo run --locked -p hasher-cli -- algorithms
-cargo run --locked -p hasher-cli -- algorithms siphash-2-4
-cargo run --release --locked -p hasher-cli -- benchmark
+gh release download --repo Ristolainen-AI/Hasher --pattern 'hasher-cli-aarch64-apple-darwin.tar.xz*'
+shasum -a 256 -c hasher-cli-aarch64-apple-darwin.tar.xz.sha256
+tar -xJf hasher-cli-aarch64-apple-darwin.tar.xz
 ```
 
-The library entry points are `hasher::hash_bytes`, `hasher::hash_reader`, and `hasher::Hasher` for incremental updates. `Hasher::new(algorithm)` uses the algorithm's defaults. `Hasher::with_params(algorithm, &params)` takes a `hasher::Params` set, built as `Params::new().seed(n)`, `Params::new().key(&bytes)` or `Params::new().output_length(bytes)`, and returns `ParamError::Unsupported` if a parameter is set that the algorithm does not take, `ParamError::InvalidKeyLength` for a key of a length the algorithm does not accept, `ParamError::InvalidOutputLength` for an output length out of range, or `ParamError::InvalidSeed` for a seed above the largest the algorithm accepts (`ParamError` is a non-exhaustive enum, so later parameters can add kinds of error); `Algorithm::parameters()` lists the parameters each algorithm takes. Three parameters exist. The seed is taken by XXH32, XXH64, XXH3-64, XXH3-128, MurmurHash3 x86_32, MurmurHash3 x64_128, MurmurHash2, CityHash64, wyhash and rapidhash V3, and seed 0 gives the same digest as no seed, except for CityHash64, where no seed is `CityHash64` and any seed, 0 included, is `CityHash64WithSeed`. XXH64 and XXH3 take any `u64`; XXH32 and both MurmurHash3 variants take a 32-bit seed, at most 4,294,967,295, and reject a larger one rather than truncating it. The key is taken by SipHash-2-4, exactly 16 bytes, and no key means the all-zero key. `Params` treats the key as a secret: its `Debug` output shows only the key's length, and `==` compares keys without an exit that depends on their bytes. The output length is taken by SHAKE256, 1 to 65,536 bytes, and no length means 64 bytes (SHAKE128 and KT128 take the same range, with a default of 32 bytes); the `Digest` has the requested length, and a shorter output is a prefix of a longer one. `Hasher::digest_reader(reader)` feeds a stream to a configured hasher and returns the digest; `hash_reader(algorithm, reader)` is `Hasher::new(algorithm).digest_reader(reader)`. `Hasher::with_execution(algorithm, &params, &execution)` also takes a `hasher::Execution`, which changes no digest: `Execution::new().simd(true)` asks for an accelerated back end, which runs only if the `simd` feature compiled one in and the CPU supports it (`Algorithm::accelerated()`; `hasher::simd_compiled()` tells whether the feature is on), and otherwise the portable code runs, which is not an error. `new`, `with_params`, `hash_bytes` and `hash_reader` always run the portable code.
+Or build it from a checkout, with [rustup](https://rustup.rs) installed (the repository pins Rust 1.100.0):
 
-### Cargo features
-
-Each algorithm in the `hasher` library is behind a Cargo feature with the algorithm's canonical name. Features are additive, and none adds a dependency. `simd` is not an algorithm feature and is not part of `all`.
-
-| Feature | Enables |
-| --- | --- |
-| `sha256` | SHA-256 |
-| `sha512` | SHA-512 |
-| `md5` | MD5 |
-| `sha1` | SHA-1 |
-| `crc32` | CRC-32 (IEEE) |
-| `crc32c` | CRC-32C (Castagnoli) |
-| `sha384` | SHA-384 |
-| `xxh64` | XXH64 (xxHash 64-bit, any seed, default 0) |
-| `blake2b-512` | BLAKE2b-512 (unkeyed, 64-byte digest) |
-| `sha3-256` | SHA3-256 (FIPS 202) |
-| `blake3` | BLAKE3 (hash mode, 32-byte digest) |
-| `xxh3-64` | XXH3-64 (64-bit XXH3, any seed, default 0, default secret) |
-| `xxh3-128` | XXH3-128 (128-bit XXH3, any seed, default 0, default secret) |
-| `crc64-nvme` | CRC-64/NVME (the NVMe 64-bit guard CRC and Amazon S3 `CRC64NVME`) |
-| `adler32` | Adler-32 (RFC 1950, the zlib stream checksum) |
-| `sha224` | SHA-224 |
-| `sha3-512` | SHA3-512 (FIPS 202) |
-| `keccak-256` | Keccak-256 (the original Keccak submission, Ethereum's `keccak256`) |
-| `siphash-2-4` | SipHash-2-4 (64-bit output, 16-byte key, default the all-zero key) |
-| `siphash-1-3` | SipHash-1-3 (the SipHash-c-d member with 1 compression and 3 finalization rounds, as in Rust's `DefaultHasher` and Python's `str` hash; 64-bit output, 16-byte key, default the all-zero key) |
-| `shake256` | SHAKE256 (FIPS 202 extendable-output function, 1 to 65,536 bytes, default 64) |
-| `crc32-cksum` | The POSIX `cksum` CRC (CRC-32/CKSUM over the data and its length), printed in hex |
-| `shake128` | SHAKE128 (FIPS 202 extendable-output function, 1 to 65,536 bytes, default 32) |
-| `sha512-256` | SHA-512/256 (FIPS 180-4: SHA-512 with its own initial value, truncated to 256 bits) |
-| `xxh32` | XXH32 (xxHash 32-bit, any 32-bit seed, default 0) |
-| `fnv1a-64` | FNV-1a 64 (RFC 9923, the standard offset basis, printed as the big-endian integer) |
-| `fnv1a-32` | FNV-1a 32 (RFC 9923, the standard offset basis, printed as the big-endian integer) |
-| `murmur3-x86-32` | MurmurHash3 x86_32 (the reference `MurmurHash3_x86_32`, any 32-bit seed, default 0, printed as the reference's little-endian output bytes) |
-| `murmur3-x64-128` | MurmurHash3 x64_128 (the reference `MurmurHash3_x64_128`, any 32-bit seed, default 0, printed as `h1` then `h2`, each little-endian) |
-| `sm3` | SM3 (GB/T 32905-2016, the Chinese national cryptographic hash, 256 bits) |
-| `ripemd160` | RIPEMD-160 (Dobbertin, Bosselaers and Preneel, 160 bits; legacy, for compatibility such as Bitcoin addresses) |
-| `blake2s-256` | BLAKE2s-256 (RFC 7693, unkeyed, 32-byte digest; the hash of WireGuard) |
-| `sha3-384` | SHA3-384 (FIPS 202) |
-| `sha3-224` | SHA3-224 (FIPS 202) |
-| `md4` | MD4 (RFC 1320, 128 bits; broken, legacy, for compatibility such as rsync's old checksums and NTLM) |
-| `crc64-xz` | CRC-64/XZ (the CRC-64 integrity check of `.xz` files, ECMA-182 polynomial) |
-| `whirlpool` | Whirlpool (Barreto and Rijmen 2003, ISO/IEC 10118-3, 512 bits) |
-| `sum-bsd` | BSD `sum` (the 16-bit rotate-and-add checksum of `sum`, `cksum -a bsd` and `cksum -o 1`) |
-| `sum-sysv` | System V `sum` (the 16-bit folded byte sum of `sum -s`, `cksum -a sysv` and `cksum -o 2`) |
-| `crc16-xmodem` | CRC-16/XMODEM (the MSB-first V.41 CRC of XMODEM-CRC and YMODEM, polynomial `0x1021`, zero initial value) |
-| `crc16-modbus` | CRC-16/MODBUS (the CRC of Modbus RTU frames, polynomial `0x8005` reflected, initial value `0xffff`) |
-| `sha512-224` | SHA-512/224 (FIPS 180-4: SHA-512 with its own initial value, truncated to 224 bits) |
-| `blake2sp-256` | BLAKE2sp-256 (the 8-way parallel BLAKE2s tree mode of the BLAKE2 paper and `blake2sp-ref.c`, unkeyed, 32-byte digest; the BLAKE2sp of 7-Zip) |
-| `murmur2` | MurmurHash2 (the reference 32-bit `MurmurHash2`, any 32-bit seed, default 0, printed as the result's little-endian bytes; holds the whole input in memory, at most 2^31 - 1 bytes, the reference's `int` length) |
-| `cityhash64` | CityHash64 (Google CityHash v1.1 `CityHash64`, or `CityHash64WithSeed` with any 64-bit seed, where seed 0 is not the unseeded hash; printed as the big-endian integer; holds the whole input in memory, at most 4 GiB, or 2^31 - 1 bytes on 32-bit targets) |
-| `farmhash-fingerprint64` | FarmHash Fingerprint64 (Google FarmHash 1.1 `Fingerprint64`, BigQuery's `FARM_FINGERPRINT`, no seed, printed as the big-endian integer; streams) |
-| `wyhash` | wyhash (Wang Yi's `wyhash` final version 4.2/4.3 with the default secret, any 64-bit seed, default 0, printed as the big-endian integer) |
-| `rapidhash-v3` | rapidhash V3 (Nicolas De Carli's `rapidhash_withSeed` of the V3 release with the default secret, any 64-bit seed, default 0, printed as the big-endian integer) |
-| `quickxorhash` | QuickXorHash (Microsoft's OneDrive and SharePoint file hash, 160 bits, printed as hex unless `--base64` asks for OneDrive's base64) |
-| `streebog-256` | Streebog-256 (GOST R 34.11-2012, RFC 6986, 256-bit hash code, printed lowest byte first as rhash and the OpenSSL GOST engine print it, the reverse of the RFC's printed values) |
-| `kt128` | KangarooTwelve KT128 (RFC 9861, the tree hash over 12-round TurboSHAKE128, with the empty customization string; output length 1 to 65,536 bytes, default 32) |
-| `all` | Every algorithm feature above |
-| `default` | `["all"]` |
-| `simd` | Accelerated back ends with CPU-specific instructions, off by default; used only when requested through `Execution::simd`. On AArch64: SHA-256 and SHA-224 with the ARMv8 SHA-2 instructions, SHA-1 with the SHA-1 instructions, SHA-512, SHA-384, SHA-512/256 and SHA-512/224 with the ARMv8.2 SHA-512 instructions, CRC-32 and CRC-32C with the CRC32 instructions, CRC-64/NVME and CRC-64/XZ with carry-less multiplication (`PMULL`), and BLAKE3, XXH3-64 and XXH3-128 with NEON. On x86-64: CRC-32, CRC-64/NVME and CRC-64/XZ with carry-less multiplication (`PCLMULQDQ`), CRC-32C with the SSE4.2 `CRC32` instruction, and BLAKE3 (four chunks at a time), XXH3-64 and XXH3-128 with SSE2, executed so far only under Rosetta 2 and unmeasured. With it the library contains `unsafe` code, confined to `crates/hasher/src/simd/` |
-
-To compile only SHA-256:
-
-```toml
-hasher = { version = "0.1", default-features = false, features = ["sha256"] }
+```sh
+cargo build --release --locked
+target/release/hasher --version
 ```
 
-`hasher::Algorithm::all()` returns the algorithms compiled into the build, and `Algorithm::name()` returns each one's canonical name. `Algorithm::default()` (SHA-256) exists only with the `sha256` feature. The `hasher` binary depends on the library with `features = ["all"]`, and its own default feature `simd` enables the library's `simd`; build it with `--no-default-features` to leave the back ends out.
+### Hash files
 
-The binary has these commands:
-
-```text
-hasher hash [OPTIONS] [FILE]...                 print one digest line per input
-hasher check [OPTIONS] [SUMFILE]...             verify the files named in checksum lists
-hasher check [OPTIONS] --expect HEX FILE        verify one file against one digest
-hasher algorithms [NAME]                        show the algorithm table, or one algorithm's details
-hasher benchmark [OPTIONS]                      measure in-memory throughput on this machine
+```console
+$ hasher hash file.iso
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  file.iso
+$ hasher hash --algorithm blake3 file.iso
+6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85  file.iso
+$ hasher hash --base64 file.iso
+ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=  file.iso
+$ printf 'hello' | hasher hash
+2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  -
 ```
 
-`hasher list` is an alias of `hasher algorithms` with the same output. Run without arguments, the binary prints its help to stderr and exits with status 2. `-h`/`--help` and `hasher help [COMMAND]` print help to stdout, and `-V`/`--version` prints the version. `-h` prints one line per option; `--help` adds the details, such as accepted ranges. In the help of `hash` and `check`, `--seed`, `--key` and `--output-length` are listed under "Algorithm options" and `--jobs` and `--simd` under "Performance"; `benchmark` lists its `--jobs` under "Performance" too. The top-level help ends with these examples:
+SHA-256 is the default; `--algorithm` (`-a`) selects another by the name in the table below. With no file, `hasher hash` reads standard input.
 
-```text
-hasher hash file.iso                          hash a file (SHA-256 unless -a selects another algorithm)
-hasher check --expect HEX file.iso            check a file against a published digest
-hasher hash *.iso > SHA256SUMS                create a checksum list
-hasher check SHA256SUMS                       verify it
-printf 'hello' | hasher hash                  hash piped data
-hasher algorithms blake3                      look up an algorithm's names, sizes and parameters
+### Verify files
+
+```console
+$ hasher hash *.iso > SHA256SUMS            # write a checksum list
+$ hasher check SHA256SUMS                   # verify every file in it
+file.iso: OK
+$ hasher check --expect ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad file.iso
+file.iso: OK
 ```
 
-Checksum lists work in pipelines: `hasher check` with no `SUMFILE` reads the list from stdin when stdin is not a terminal, so `hasher hash one.bin two.bin | hasher check` hashes both files and verifies them at once. At a terminal, `hasher check` with no operand prints its help to stderr and exits with status 2.
+`check` prints `OK` or `FAILED` per file and exits with status 1 if any file fails. A digest may be hex or base64. A checksum list does not name its algorithm, so pass the same `-a` to `check` that made the list.
 
-`hasher algorithms NAME` takes the same canonical names and aliases as `-a` and prints one `key: value` field per line: `name`, `aliases`, `class`, `digest` (bits and bytes; for SHAKE128, SHAKE256 and KT128 the default and that it is variable), `parameters`, then one line per parameter with its option, unit, range and default, `supports_parallel` (whether `--jobs` lets several threads split one input), `simd` (`yes` or `no` for whether `--simd` would use an accelerated back end on this CPU, `not built` in a binary built without the `simd` feature, as `yes`, `-` and `n/a` in the table) and a working `example` command. An unknown name is a usage error, exit status 2. On one arm64 Mac, `hasher algorithms shake256` printed:
+### Algorithm options
 
-```text
-name: shake256
-aliases: shake-256
-class: cryptographic
-digest: 512 bits (64 bytes) by default; variable, set with --output-length
-parameters: output-length
-output-length: --output-length BYTES, 1 to 65536 bytes; default 64
-supports_parallel: no
-simd: no
-example: hasher hash -a shake256 --output-length 32 FILE
+```sh
+hasher hash -a xxh3-64 --seed 42 file.iso                                   # seeded hashes
+hasher hash -a cityhash64 --seed 5 --seed0 7 file.iso                       # two-seed CityHash64WithSeeds
+hasher hash -a siphash-2-4 --key 000102030405060708090a0b0c0d0e0f file.iso  # keyed hashes
+hasher hash -a shake256 --output-length 16 file.iso                         # variable-length output, in bytes
 ```
 
-`hasher hash [-a NAME] [--seed N] [--key HEX] [--output-length BYTES] [-j N] [--simd] [--base64] [--expect HEX] [FILE]...` hashes each file in argument order. `-` reads stdin and may appear once. With no `FILE`, it reads stdin when stdin is not a terminal; at a terminal it prints the command's help to stderr and exits with status 2. Each successful input produces one line of lowercase hex, two spaces, and the input label; with `--base64`, the digest is written in standard base64 with `=` padding (RFC 4648) instead, such as `ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=` for SHA-256 of `abc`, and nothing else changes. Backslashes are doubled and bytes outside printable ASCII use `\\xNN` escapes over the platform's Rust OS-string encoding. A read failure goes to stderr, produces no digest line, and makes the exit status 1 even if later inputs succeed. With `--expect HEX`, it takes exactly one input, compares the digest with `HEX`, given in hex (either case) or in padded standard base64, and prints `<label>: OK` or `<label>: MISMATCH`, exiting 1 on a mismatch. `hash --expect` remains supported with that output; `hasher check --expect HEX FILE` does the same check with `check`'s verdicts, and both commands run the same validation and comparison code.
+`--key` also takes a custom secret of 136 to 4096 bytes for `xxh3-64` and `xxh3-128` in place of `--seed`; see [docs/reference.md](docs/reference.md). `hasher algorithms` lists every algorithm with its aliases, digest size and parameters, and `hasher algorithms blake3` shows one in detail.
 
-`--seed N` sets the seed of `xxh32`, `xxh64`, `xxh3-64`, `xxh3-128`, `murmur3-x86-32`, `murmur3-x64-128`, `murmur2`, `cityhash64`, `wyhash` and `rapidhash-v3`. `N` is an unsigned 64-bit integer in decimal, or in hexadecimal after a `0x` prefix, such as `11400714785074694797` or `0x9E3779B185EBCA8D`; signs, spaces, separators and values above 18446744073709551615 are usage errors. XXH32, MurmurHash3 and MurmurHash2 take a 32-bit seed: for `xxh32`, `murmur3-x86-32`, `murmur3-x64-128` and `murmur2`, a value above 4294967295 (`0xFFFFFFFF`) is a usage error, exit status 2, reported before any input is read, `error: --seed: xxh32 takes a seed of at most 4294967295, not 4294967296`; it is never truncated. A negative seed given as a separate argument, `--seed -1`, is taken for an unknown option and rejected as an unexpected argument; `--seed=-1` is rejected as an invalid value. `--seed 0` gives the same digests as no `--seed`, except with `cityhash64`: without `--seed` it computes `CityHash64`, and with any `--seed`, 0 included, `CityHash64WithSeed`, so `--seed 0` gives another digest. With any other algorithm, `--seed` is a usage error, exit status 2, reported before any input is read, for example `error: --seed: sha256 does not support the seed parameter`. The seed is not written in the output lines, so a sumfile does not record it: `hasher check` must be given the same `--seed`.
+### Go faster
 
-`--key HEX` sets the key of `siphash-2-4` and `siphash-1-3`: exactly 32 hex digits in either case, optionally after `0x`, read as the 16 key bytes in the order written, so `000102030405060708090a0b0c0d0e0f` is the key of the SipHash reference vectors. An odd number of digits, a non-hex character and a key of any other length are usage errors, exit status 2, reported before any input is read, for example `error: --key: siphash-2-4 takes a key of exactly 16 bytes, not 15 (32 hex digits)`. With any other algorithm, `--key` is a usage error too, `error: --key: sha256 does not support the key parameter`. Without `--key`, SipHash-2-4 and SipHash-1-3 use the all-zero key, and anyone can compute the digest: it is then a checksum, not a message authentication code. A key given on the command line is visible to other users of the machine through the process list (`ps`), so do not pass a key there that must stay secret on a shared system. The key is not written in the output lines: `hasher check` must be given the same `--key`.
-
-`--output-length BYTES` sets the output length of `shake256`, `shake128` and `kt128` in bytes: an unsigned decimal integer from 1 to 65536, 64 for `shake256` and 32 for `shake128` and `kt128` when absent. A sign, a `0x` prefix, a space or a separator is a usage error, and so is a length out of range, for example `error: --output-length: shake256 takes an output length of 1 to 65536 bytes, not 0`. With any other algorithm, `--output-length` is a usage error too, `error: --output-length: sha256 does not support the output-length parameter`. All are reported before any input is read, with exit status 2. `--expect` then needs twice `BYTES` hex digits. The length is not written in the output lines: `hasher check` uses its own `--output-length`, and a digest line whose length does not match it gets the wrong-length diagnostic described under `check`, which mentions `--output-length`.
-
-`--algorithm` (`-a`) defaults to `sha256` (also spelled `sha-256`). The other names are `sha512` (`sha-512`), `sha384` (`sha-384`), `sha512-256` (`sha512/256`, `sha-512/256`, `sha512_256`), `sha512-224` (`sha512/224`, `sha-512/224`, `sha512_224`), `sha224` (`sha-224`), `blake2b-512` (`blake2b512`), `blake2s-256` (`blake2s256`), `blake2sp-256` (`blake2sp256`), `sha3-224` (`sha3_224`), `sha3-256` (`sha3_256`), `sha3-384` (`sha3_384`), `sha3-512` (`sha3_512`), `keccak-256` (`keccak256`), `shake256` (`shake-256`), `shake128` (`shake-128`), `kt128` (`kangarootwelve`, `k12`), `sm3`, `streebog-256` (`streebog256`, `gost12-256`), `whirlpool` and `blake3` (`b3`), `md5`, `md4`, `sha1` (`sha-1`) and `ripemd160` (`ripemd-160`, `rmd160`) for legacy compatibility, and `crc32` (`crc-32`), `crc32c` (`crc-32c`), `xxh32` (`xxhash32`), `xxh64` (`xxhash64`), `xxh3-64` (`xxh3`, `xxh3_64`), `xxh3-128` (`xxh128`, `xxh3_128`), `crc64-nvme` (`crc64nvme`), `crc64-xz` (`crc64xz`), `adler32` (`adler-32`), `crc32-cksum` (`cksum`, `crc32-posix`), `sum-bsd` (`bsd`, `sumbsd`), `sum-sysv` (`sysv`, `sumsysv`), `crc16-xmodem` (`crc16xmodem`) and `crc16-modbus` (`crc16modbus`) for accidental-corruption checks, the keyed `siphash-2-4` (`siphash24`), and the non-cryptographic hashes `fnv1a-64` (`fnv1a64`, `fnv-1a-64`), `fnv1a-32` (`fnv1a32`, `fnv-1a-32`) `murmur3-x86-32` (`murmurhash3-x86-32`, `mmh3-32`, `murmur3-32`), `murmur3-x64-128` (`murmurhash3-x64-128`, `mmh3-128`), `murmur2` (`murmurhash2`), `cityhash64` (`city64`), `farmhash-fingerprint64` (`farmhashfingerprint64`), `wyhash`, `rapidhash-v3` (`rapidhashv3`) and `quickxorhash` (`quickxor`). CRC-32C uses the Castagnoli polynomial, not gzip's, so its checksums differ from CRC-32. XXH64 uses seed 0 unless `--seed` is given and prints the canonical big-endian hex, as `xxhsum -H64` does; it is not cryptographic. XXH32, the checksum of LZ4 frames and blocks, takes a 32-bit seed the same way and prints the canonical 8 hex digits of the big-endian value, as `xxhsum -H0` (also `xxh32sum`) does; it is not the low half of an XXH64 digest. XXH3-64 uses seed 0 unless `--seed` is given, and the default secret, and prints the canonical big-endian hex, as `xxhsum -H3` does after its `XXH3_` prefix; it is not cryptographic either, and its digests differ from XXH64's. XXH3-128 takes the seed the same way, uses the same secret, and prints the canonical 16 bytes, the high 64 bits then the low 64 bits, each big-endian, as `xxhsum -H128` does. CRC-64/NVME is the 64-bit CRC of the NVMe guard field and Amazon S3's default `CRC64NVME` checksum, printed as 16 hex digits of the big-endian value; S3 reports the checksum in base64 instead. CRC-64/XZ is the CRC-64 that `xz --check=crc64` (the default check of `xz`) stores for each block of an `.xz` file, with the ECMA-182 polynomial, printed as 16 hex digits of the big-endian value; `xz --robot -lvv FILE.xz` prints the same digits for a one-block file, and it differs from CRC-64/NVME in the polynomial only, so the two give different values. Like the other CRCs, it hashes one large input on several threads within the `--jobs` budget, with the same result. Adler-32 is the RFC 1950 checksum in the trailer of every zlib stream, printed as 8 hex digits of the big-endian value, the byte order zlib stores; it is weak for short inputs. `crc32-cksum` is the checksum the POSIX `cksum` utility prints with no options: a CRC with the CRC-32 polynomial, taken most significant bit first from a zero register, over the data followed by its length in bytes, then complemented. **Hasher prints the same number in hexadecimal, 8 digits including leading zeroes, and does not print the byte count; `cksum` prints it in decimal followed by the byte count.** For `123456789`, `cksum` prints `930766865 9` and `hasher hash -a cksum` prints `377a6011`; `printf '%08x' 930766865` converts one to the other. It is neither CRC-32 nor the CRC catalogue's CRC-32/CKSUM check value `765e7680`, which leaves out the length. BLAKE2b-512 is unkeyed BLAKE2b with a 64-byte digest, the same output as `b2sum` and `openssl dgst -blake2b512`. BLAKE2sp-256 is the 8-way parallel BLAKE2s tree mode with a 32-byte digest, the same function as `b2sum -a blake2sp` and 7-Zip's `BLAKE2sp` (neither was available to compare with here; it is checked against the BLAKE2 reference known-answer tests); it is not BLAKE2s-256, and the two give different digests. SHA-512/256 is the FIPS 180-4 hash with a 32-byte digest, the same output as `openssl dgst -sha512-256` and `shasum -a 512256`; it runs SHA-512 from its own initial value, so it is not the first half of a SHA-512 digest, and it differs from SHA-256. SHA-512/224 is the same construction with a 28-byte digest, the same output as `openssl dgst -sha512-224` and `shasum -a 512224`; it is neither a cut-short SHA-512 or SHA-512/256 digest nor SHA-224. SM3 is the GB/T 32905-2016 Chinese national hash with a 32-byte digest, the same output as `openssl dgst -sm3` and Python's `hashlib.new("sm3")`; it has SHA-256's block size, word order and padding, but its own message expansion, round function and XOR feed-forward, so its digests are unrelated to SHA-256's. RIPEMD-160 is the 160-bit hash of Dobbertin, Bosselaers and Preneel, the same output as `openssl dgst -ripemd160` and Python's `hashlib.new("ripemd160")`, and the inner hash of Bitcoin addresses (`RIPEMD160(SHA256(x))`, which takes two runs, not one); it is kept for compatibility, its digest differs from SHA-1's although both are 160 bits, and new uses should choose SHA-256 or another modern hash. MD4 is the RFC 1320 hash, the same output as `openssl dgst -md4 -provider legacy -provider default` (OpenSSL 3 and later moved it to the legacy provider); it is broken (RFC 6150 moved it to Historic; collisions cost about 2^8 MD4 computations), so it is kept only to read old checksums such as rsync's and NTLM's, and its digests differ from MD5's although both are 128 bits. Whirlpool is the final (2003) version that ISO/IEC 10118-3 standardises, the same output as `openssl dgst -whirlpool -provider legacy -provider default` (OpenSSL 3 and later moved it to the legacy provider) and rclone's `whirlpool` hashsum; its digests differ from SHA-512's although both are 512 bits. SHA3-256 is the FIPS 202 hash, the same output as `openssl dgst -sha3-256`; it is not the original Keccak-256 that Ethereum uses, and the two give different digests. SHA3-512 is the 64-byte FIPS 202 hash, the same output as `openssl dgst -sha3-512`; it is not an extension of the SHA3-256 digest. SHA3-384 is the 48-byte FIPS 202 hash, the same output as `openssl dgst -sha3-384`; it is not SHA3-512 cut short. SHA3-224 is the 28-byte FIPS 202 hash, the same output as `openssl dgst -sha3-224`; it is neither SHA3-256 cut short nor SHA-224. Keccak-256 is the original Keccak submission with a 32-byte digest, the `keccak256` of Ethereum and Solidity and the same output as `openssl dgst -keccak-256`; it differs from SHA3-256 in one padding byte, so every digest differs. SHAKE256 is the FIPS 202 extendable-output function, with a 64-byte output unless `--output-length` asks for another, the same output as `openssl dgst -shake256 -xoflen <bytes>`; its 32-byte output differs from SHA3-256's. SHAKE128 is the smaller FIPS 202 extendable-output function, with a 32-byte output unless `--output-length` asks for another, the same output as `openssl dgst -shake128 -xoflen <bytes>`; it differs from SHAKE256 at every length. KT128 is KangarooTwelve as RFC 9861 specifies it, a tree hash over TurboSHAKE128 (Keccak with 12 rounds instead of 24) in 8,192-byte chunks, with the empty customization string and a 32-byte output unless `--output-length` asks for another; it is not SHAKE128, and a customization string, KT256 and TurboSHAKE by itself are not offered. Streebog-256 is the 256-bit hash function of the Russian standard GOST R 34.11-2012 (RFC 6986); **Hasher prints its 32 bytes lowest byte first, as rhash `--gost12-256`, the OpenSSL GOST engine and the Linux kernel do, which is the reverse of the hexadecimal RFC 6986 prints**: for the empty input it prints `3f539a213e97c802cc229d474c6aa32a825a360b2a933a949fd925208d9ce1bb`. Streebog-512 is not offered. BLAKE3 is the default unkeyed hash mode with a 32-byte digest, the same output as `b3sum`; Hasher hashes one large input on several threads within the `--jobs` budget, with the same digest. SipHash-2-4 is the keyed 64-bit pseudorandom function of Aumasson and Bernstein, with the all-zero key unless `--key` is given; it prints the 8 result bytes in little-endian order, as the reference implementation writes them and its test vectors and `openssl mac SIPHASH` print them, which is the reverse of the big-endian order of the xxHash and CRC values. FNV-1a 64 is the RFC 9923 FNV-1a hash with the standard offset basis, printed as 16 hex digits of the 64-bit integer, the form in which the RFC lists its test values and in which Go's `hash/fnv` `Sum` writes it; RFC 9923 section 2.3 stores the hash as a little-endian byte vector, which is the reverse byte order. It is FNV-1a, not FNV-1 or FNV-0, and no bare `fnv` name is accepted. It is a fast hash for hash tables and identifiers: it is not cryptographic, and collisions are easy to construct. FNV-1a 32 is the same hash with the RFC's 32-bit prime and offset basis, printed as 8 hex digits of the 32-bit integer; it is not the low half of FNV-1a 64. MurmurHash3 x86_32 is the 32-bit `MurmurHash3_x86_32` of Austin Appleby's public-domain reference implementation in SMHasher, with seed 0 unless `--seed` is given. **Hasher prints the 4 bytes the reference function writes to its output on a little-endian machine, which is the byte reverse of the 32-bit integer usually quoted**: for `hello` with seed 0 the integer is `0x248bfa47` (613153351, which Python's `mmh3.hash` prints), and `hasher hash -a murmur3-x86-32` prints `47fa8b24`. That is the byte order of Python's `mmh3.hash_bytes` and of Guava's `HashCode.toString()`; reverse the 4 bytes to compare with a tool that prints the integer. It is a fast hash for hash tables, sharding and Bloom filters, not cryptographic, and collisions can be constructed. MurmurHash3 x64_128 is the 128-bit `MurmurHash3_x64_128` from the same reference file, with the 32-bit seed starting both 64-bit halves; Hasher prints the 16 bytes the reference writes on a little-endian machine, `h1` then `h2`, each little-endian (`029bbd41b3a7d8cb191dae486a901e5b` for `hello`), the byte order of Python's `mmh3.hash_bytes` and Guava's `HashCode.toString()`. It is unrelated to the 32-bit variant, and there is no bare `murmur3-128` name, because MurmurHash3 x86_128 is a different 128-bit function. Caution: Apache Cassandra's `Murmur3Partitioner` is reported to use its own MurmurHash3 x64_128 code that differs from the reference for inputs with bytes of 0x80 or above (a sign-extension difference kept for compatibility); this was not verified here, so check before assuming that Hasher's output equals Cassandra's token hash for such inputs. MurmurHash2 is the 32-bit `MurmurHash2` from the same author's `MurmurHash2.cpp`, the hash of Apache Kafka's default partitioner, with seed 0 unless `--seed` is given (Kafka uses `--seed 0x9747b28c`); blocks are read little-endian, so the result is the same on every platform, and Hasher prints the result's bytes little-endian as for MurmurHash3 x86_32, the byte reverse of the integer Kafka works with. It is not MurmurHash2A or the 64-bit MurmurHash64A. **MurmurHash2 cannot be computed in one pass: its first step uses the total length, so Hasher holds the whole input in memory and hashes it at the end.** An input longer than 2^31 - 1 bytes, the most the reference's signed 32-bit `int len` can hold, is reported as too long (exit status 1), an input whose buffer cannot be allocated is reported with `not enough memory to buffer the input` (exit status 1, for CityHash64 too), and with `--jobs N` up to `N` inputs are held at once. The buffer grows by doubling, so it can reserve up to about twice the input (capped at the limit), with the old and the new buffer both alive for a moment during a growth step. CityHash64 is `CityHash64` of Google CityHash v1.1 (not the different v1.0 results that some tools, such as ClickHouse, still compute), printed as the big-endian integer like XXH64, with no seed. **It too holds the whole input in memory**, because for inputs over 64 bytes its state starts from the last 64 bytes and the length: at most 4 GiB per input (2^31 - 1 bytes on 32-bit targets, where a `Vec` cannot hold more), and up to `N` inputs with `--jobs N`. FarmHash Fingerprint64 is `Fingerprint64` of Google FarmHash 1.1 (`farmhashna::Hash64`), the function behind BigQuery's `FARM_FINGERPRINT`, which returns the same 64 bits as a signed `INT64`: Hasher prints them as 16 hex digits of the unsigned big-endian integer, so BigQuery's `-1541654101129638711` for `1footrue` is `ea9af1c357a4ccc9`. It equals CityHash64 for inputs of up to 32 bytes, has no seed and, unlike CityHash64, streams with a fixed-size state. wyhash is Wang Yi's `wyhash` of `wyhash.h` final version 4.2 (the header now says 4.3, with the same function and secret), with the default secret, the header's default options and seed 0 unless `--seed` is given (any 64-bit value), printed as the big-endian integer like XXH64; the wyhash variants in Zig, Go, Nim and V are other versions or variants and give other results. rapidhash V3 is Nicolas De Carli's `rapidhash_withSeed` of `rapidhash.h` release V3 (the re-released V3, which differs from the first V3 release at 5 to 7 bytes) with the default secret and seed 0 unless `--seed` is given (any 64-bit value), printed as the big-endian integer like XXH64; `rapidhashMicro`, `rapidhashNano` and the older V1 and V2, which give other results, are not offered, and the bare name `rapidhash` is rejected. QuickXorHash is the OneDrive and SharePoint file hash as Microsoft's C# reference defines it, printed as 40 hex digits of the 20 bytes in the reference's order; OneDrive and Microsoft Graph show the same bytes base64-encoded, which `hasher hash -a quickxorhash --base64 FILE` prints (`YRDDGAAAAAAAAAAAAwAAAAAAAAA=` for `abc`), and `--expect` and `hasher check` accept that form as it is. `hasher algorithms` (or `hasher list`) prints each name with its aliases, digest length in bits (the default length for SHAKE256, SHAKE128 and KT128), class (`cryptographic`, `legacy`, `checksum`, `keyed` or `non-cryptographic`), the parameters it takes (`seed` for the four xxHash algorithms, MurmurHash3, MurmurHash2, wyhash and rapidhash V3, `key` for SipHash-2-4 and SipHash-1-3, `output-length` for SHAKE256, SHAKE128 and KT128, set with `--output-length`, `-` for the others) and a `SIMD` column (`yes` where `--simd` would use an accelerated back end on this CPU, `-` where it would not, and `n/a` in every row of a binary built without the `simd` feature), with the rows sorted alphabetically by canonical name. The help of `-a` points to `hasher algorithms` instead of listing the names; the possible-values list in error text keeps the declaration order. For a misspelled name, the error message suggests the closest valid one.
-
-`hasher check [-a NAME] [--seed N] [--key HEX] [--output-length BYTES] [-j N] [--simd] [--base64] [-q] [SUMFILE]...` reads lines in the format `hasher hash` writes (`-` reads the list from stdin, and so does no `SUMFILE` when stdin is not a terminal), hashes each named file with the algorithm, the seed, the key and the output length given on its own command line, and prints `<label>: OK` or `<label>: FAILED`. A digest may be in hex or, as `hasher hash --base64` writes it, in padded standard base64, and one list may mix both; the two are told apart as for `--expect` (see below). A field that is neither, such as base64 of another length, without its padding, in the URL-safe alphabet or with non-zero unused bits, is a malformed line. The algorithm is never guessed from the digest width. A line that is well formed but whose digest has the wrong number of hex digits for the selected algorithm and output length, where that number is a plausible digest width (even, and at least 4 digits, the shortest digest of any algorithm here, or at least 2 digits when the selected algorithm takes `--output-length`), is reported as, for example, `hasher: SUMS:1: wrong digest length for sha512: expected 128 hex digits, found 64; select the list's algorithm with -a`; for `shake256`, `shake128` and `kt128` the message ends `select the list's algorithm with -a, or its digest length in bytes with --output-length`, and with `--output-length N` it names `shake256 with --output-length N`. Other lines that are not digest lines, including prose such as `de  facto standard` and odd digit counts such as a digest that lost a character, are still reported as `hasher: SUMS:3: malformed line`. Both count as failures, and the other lines of the sumfile are still checked.
-
-`hasher check --expect HEX FILE` verifies one file instead of a list. It takes exactly one operand, the file to hash (`-` reads stdin); zero or more than one is a usage error, exit status 2, before any input is read, also when stdin is piped. With none, as when the digest was forgotten and `hasher check --expect one.bin` took the file name for it, the message is `--expect takes the digest as its value and one FILE after it; no FILE was given (--expect one.bin)`; with several it is `--expect requires exactly one input`. `HEX` is validated and compared as with `hash --expect` (the same number of hex digits as the digest, either case, or the digest in padded standard base64), with the same `-a`, `--seed`, `--key`, `--output-length`, `--jobs` and `--simd`. It prints `<label>: OK`, or `<label>: FAILED` with exit status 1, the same verdict a list line gets; a file that cannot be read is reported on stderr with exit status 1.
-
-`--expect` and sumfile lines tell hex from base64 like this: for an `n`-byte digest, a value made only of hex digits is hex and must have `2n` digits; any other value is base64 and must be exactly the `4 * ceil(n / 3)` characters of the canonical padded encoding (no whitespace, `=` only at the end, unused bits zero). The two lengths are equal only for 2- and 4-byte digests, where the base64 form always ends in `=`. A base64 digest made only of hex-digit characters is therefore read as hex and reported as a wrong length (by `--expect` as a usage error), never as `OK`; this needs a digest size that is a multiple of 3 bytes, because otherwise the base64 ends in `=`. It is negligible for `sha384` and `sha3-384`, but happens for about 1 digest in 72 at `--output-length 3` (`printf 1 | hasher hash -a shake128 --output-length 3 --base64` prints `669c`) and about 1 in 5,100 at `--output-length 6`. Pass `--base64` to `check` to read every digest as base64: then such a digest verifies, and a hex digest is a malformed line (for `--expect`, a usage error such as `--expect needs 4 characters of padded base64 for shake128 with --base64`). On `hash`, `--base64` together with `--expect` reads the `--expect` value the same way. An `--expect` value that is neither form is the usage error `--expect needs 64 hex digits for sha256, or 44 characters of padded base64` (exit status 2). Digests are compared as bytes.
-
-`--quiet` (`-q`) suppresses the `OK` lines in both forms of `check`; failures are still printed and still exit 1. Sumfiles must be ASCII or UTF-8 text (a leading UTF-8 byte-order mark is skipped), so a UTF-16 file written by a Windows PowerShell 5.1 redirect is reported as malformed lines. Labels may contain only printable ASCII, as `hasher hash` writes them. Unreadable files, malformed lines and sumfiles with no digest lines are reported on stderr and count as failures.
-
-`--jobs N` (`-j N`), on `hash` and `check`, is the most files hashed at once. `N` is written as unsigned decimal digits, leading zeros allowed, for an integer from 1 to 32; a sign (`+4`, `-1`), a fraction, `0`, a value above 32 or anything else is a usage error, exit status 2, reported before any input is read. Without it, the limit is the number of logical CPUs the operating system reports (`std::thread::available_parallelism`), at most 32, or 1 if that number cannot be read. With a limit of 1, with `--expect` (on `hash` or `check`), and with at most one file operand (stdin `-` not counted), every input is read on the main thread and no file pool is started. Otherwise one pool of `min(N, file operands)` threads opens the files, in argument-order windows of at most four inputs per thread, and a window's lines are written once the whole window has been handled. A worker hashes a file only if the opened handle is a regular file. Anything else that opens, such as a FIFO, a pipe or a character device like `/dev/stdin`, is handed back unread to the main thread, which reads that same handle when it reaches its position in the argument list. Stdin (`-`) is never given to a worker and is read on the main thread at its position. So every stream is read in argument order, as with `--jobs 1`. A file that cannot be opened is reported as usual. Open files are at most the `N` being hashed plus the handed-back handles of the current window, and a worker that opens a FIFO with no writer waits there, as a sequential run would. If the system refuses to start the threads, the files are hashed on the main thread without a message. The output does not depend on `--jobs`: stdout and stderr each receive the same lines in the same order as with `--jobs 1`, and the exit status is the same. Only the interleaving of stdout with stderr, when both go to one terminal or file, can differ, by at most one window. `check` processes one sumfile at a time: it reads the sumfile on the main thread, hashes the files it names through the same pool with the same rule for files that are not regular, writes that sumfile's verdicts, and frees it before reading the next sumfile. Memory therefore stays near the size of the largest sumfile, and the verdicts for one sumfile appear before the next one, or stdin, is read. In `check`, the pool has `N` threads and starts when a window first holds two digest lines. `--jobs` is also the thread budget inside one input, used by the algorithms whose input can be split (`blake3`, `crc32`, `crc32c`, `crc64-nvme`, `crc64-xz`, `adler32` and `crc32-cksum`): an input hashed alone, such as a single file or stdin, may use up to `N` threads once more than 1 MiB of it has been read, a file hashed on the pool gets `N` divided by the pool size (at least 1), and a file named in a sumfile gets 1, so `--jobs 1` starts no thread at all. `--jobs` changes no digest and does not appear in `hasher list`.
-
-`--simd`, on `hash` and `check`, uses the algorithm's accelerated back end where the binary has one and the CPU supports it, as the `SIMD` column of `hasher list` shows; today that is, on AArch64 CPUs with the matching instructions, `sha256`, `sha224` and `sha1` (SHA-2 instructions), `sha512`, `sha384`, `sha512-256` and `sha512-224` (SHA-512 instructions), `crc32` and `crc32c` (CRC32 instructions), `crc64-nvme` and `crc64-xz` (`PMULL`), and `blake3`, `xxh3-64` and `xxh3-128` (NEON), and on x86-64 CPUs `crc32`, `crc64-nvme` and `crc64-xz` (`PCLMULQDQ`), `crc32c` (SSE4.2), and `blake3`, `xxh3-64` and `xxh3-128` (SSE2, every x86-64 CPU). With the CRCs and BLAKE3, `--simd` and `--jobs` combine: the threads that hash one large input use the back end too. Elsewhere the portable code runs, which is not an error. Digests, verdicts and the exit status are the same with and without `--simd`. A binary built without the `simd` feature hides `--simd` from its help and rejects it as a usage error, exit status 2, before reading any input.
-
-`hasher benchmark [-a NAME]... [-j N[,N]...]... [--size MIB] [--min-time MS] [--json]` measures in-memory hashing throughput on the machine it runs on, so you can see what `--simd` and `--jobs` are worth there. It reads no input and writes no file. For each algorithm (every one, or those named with repeated `-a`), sorted by name, it hashes one deterministic buffer with the default parameters and prints MiB/s: `SMALL` for a 64-byte input, `LARGE` for the `--size` input (1 to 1024 MiB, default 64) fed in 64 KiB pieces, `SIMD` for the same with the accelerated back end, `JOBS` for the large input split across `--jobs` threads (default: the logical CPUs, at most 32), and `SIMD+JOBS` for both. `--jobs` may be repeated or given a comma-separated list (`-j 2,4,8`, `-j 2 -j 8`; each 1 to 32, duplicates measured once): with several counts the table has one `JOBS=N` and `SIMD+JOBS=N` column pair per count, in ascending order. The last column, `RATIO`, is the row's fastest large-input cell (`LARGE`, `SIMD` and every `JOBS` and `SIMD+JOBS` cell) divided by `LARGE`, such as `6.92x`; it is `1.00x` when nothing beats `LARGE`. A cell is `-` where the measurement does not apply to the algorithm or with one job, and the `SIMD` cells are `n/a` in a binary built without the `simd` feature. Each cell is the best of three rounds of at least `--min-time` milliseconds (0 to 10000, default 200); `--min-time 0` times single passes. When the slowest round is more than 5 % slower than the best (rounded to a whole percent), the cell shows that spread after the rate, such as `1234 ±7%` (at most `±99%`); such a figure is noisy and worth measuring again. Every rate column keeps a five-character slot after the rate for this suffix, so the columns have fixed widths and each row is printed as soon as its algorithm is measured. `--json` prints one JSON document on stdout instead of the header and the table: `{"version":1,"hasher_version":..,"arch":..,"os":..,"cpus":..,"simd_compiled":..,"jobs":[..],"size_mib":..,"small_bytes":64,"min_time_ms":..,"rounds":3,"algorithms":[..]}`, where each algorithm is `{"name":..,"small":CELL,"large":CELL,"simd":CELL,"jobs":[{"threads":N,"portable":CELL,"simd":CELL}],"ratio":..}`, a `CELL` is `{"mib_per_s":..,"spread_percent":..}` or `null` where the measurement does not apply or `simd` is not built, and `cpus` is `null` when unknown. All digests of the large input must agree, so the command also checks that the back ends and thread counts give the same result; if they do not, it exits with status 1, with the message on stderr after the rows already printed (with `--json`, nothing is printed on stdout). The figures vary with other load on the machine, and they are not the source of the performance claims in this repository's guides, which come from `scripts/bench.py` (see [Benchmarks](#benchmarks)). One run with the default settings on one arm64 Mac (a release build, about 41 seconds) printed this, except the `shake128`, `sha512-256`, `xxh32`, `fnv1a-64`, `fnv1a-32`, `murmur3-x86-32`, `murmur3-x64-128`, `sm3`, `ripemd160` and `blake2s-256` rows, which later `hasher benchmark -a shake128`, `hasher benchmark -a sha512-256`, `hasher benchmark -a xxh32`, `hasher benchmark -a fnv1a-64`, `hasher benchmark -a fnv1a-32`, `hasher benchmark -a murmur3-x86-32`, `hasher benchmark -a murmur3-x64-128`, `hasher benchmark -a sm3`, `hasher benchmark -a ripemd160` and `hasher benchmark -a blake2s-256` runs with the default settings on the same machine printed; that run predates the `RATIO` column and the spread slot, so today's columns are wider, and other machines and other runs give other figures:
-
-```text
-hasher: 0.1.0
-arch: aarch64
-os: macos
-cpus: 16
-simd: built
-jobs: 16
-large input: 64 MiB
-small input: 64 B
-figures: MiB/s, best of three, in memory; they vary with other load on the machine
-
-NAME              SMALL   LARGE    SIMD    JOBS  SIMD+JOBS
-adler32            2350    3981       -   26110          -
-blake2b-512         527    1489       -       -          -
-blake2s-256         428     560       -       -          -
-blake3              517    1127    2120    9281      16177
-crc32              2131    2612   11441   17563      43972
-crc32-cksum        2091    2710       -   18184          -
-crc32c             2119    2581   11435   17582      44180
-crc64-nvme         1897    2533   60764   16735      48964
-fnv1a-32           1235     936       -       -          -
-fnv1a-64           1184     941       -       -          -
-keccak-256          256    1019       -       -          -
-md5                 177     362       -       -          -
-murmur3-x64-128    1625    7821       -       -          -
-murmur3-x86-32     2208    3249       -       -          -
-ripemd160           193     413       -       -          -
-sha1                195     444    1459       -          -
-sha224              185     418    2484       -          -
-sha256              185     418    2494       -          -
-sha3-256            256    1021       -       -          -
-sha3-512            262     537       -       -          -
-sha384              255     607    1746       -          -
-sha512              254     610    1748       -          -
-sha512-256          250     597    1727       -          -
-shake128            259    1215       -       -          -
-shake256            252    1021       -       -          -
-siphash-2-4        1696    3183       -       -          -
-sm3                 149     341       -       -          -
-xxh3-128           1342   24910   36159       -          -
-xxh3-64            1455   24919   36196       -          -
-xxh32              1788    5363       -       -          -
-xxh64              2477   23983       -       -          -
+```sh
+hasher hash --simd large.iso          # use the CPU's SHA, CRC and vector instructions
+hasher hash --jobs 8 *.iso            # at most 8 threads (default: one per CPU, up to 32)
+hasher benchmark                      # measure what --simd and --jobs gain on this machine
 ```
 
-Exit status is 0 on success, 1 when an input cannot be read, a digest does not match, or writing output fails, and 2 for a usage error.
+### Exit status
 
-## Test and lint
+| Status | Meaning |
+| ---: | --- |
+| 0 | Success |
+| 1 | A file could not be read, or a digest did not match |
+| 2 | Usage error |
 
-Run `cargo test --workspace --locked` from the repository root. Cargo finds unit tests in source modules and integration tests in each crate’s `tests/` directory. Add library conformance cases in `crates/hasher/tests/conformance.rs` and CLI integration cases in `crates/hasher-cli/tests/cli.rs`. Name algorithm-specific tests with the algorithm prefix, such as `sha256_`. Reference vectors live in `tests/vectors/<algorithm>/`.
+Every command, option, alias and message is described in [docs/reference.md](docs/reference.md), and `hasher --help` and `hasher <command> --help` print the same from the binary.
 
-Run `cargo fmt --all -- --check` to check formatting and `cargo clippy --workspace --all-targets --locked -- -D warnings` for lint checks. See the [SHA-256 implementation guide](docs/sha256.md) for the specification and the separate long-stream test.
+## Algorithms
 
-`scripts/test-in-containers.sh` runs the tests in Linux containers on seven platforms, including big-endian s390x and 32-bit x86 and ARM, with Docker as the only requirement; see [docs/containers.md](docs/containers.md).
+The rank is the project's estimate of how often a user of a general-purpose hashing tool meets each algorithm, from published package and file checksums, tool support and storage formats. Ranks 1 to 50 are the researched backlog in [PLAN.md](PLAN.md), which gives the evidence for each; SipHash-1-3 was added afterwards. All 51 are implemented.
 
-## Benchmarks
+| Rank | Algorithm | `--algorithm` | Class | Bits | `--simd` | Threads | Docs |
+| ---: | --- | --- | --- | ---: | --- | :---: | --- |
+| 1 | SHA-256 | `sha256` | cryptographic | 256 | ARM64 | – | [guide](docs/sha256.md) · [tests](docs/test-results/sha256.md) |
+| 2 | SHA-512 | `sha512` | cryptographic | 512 | ARM64 | – | [guide](docs/sha512.md) · [tests](docs/test-results/sha512.md) |
+| 3 | MD5 | `md5` | legacy | 128 | – | – | [guide](docs/md5.md) · [tests](docs/test-results/md5.md) |
+| 4 | SHA-1 | `sha1` | legacy | 160 | ARM64 | – | [guide](docs/sha1.md) · [tests](docs/test-results/sha1.md) |
+| 5 | CRC-32 (IEEE) | `crc32` | checksum | 32 | ARM64 + x86-64 | ✓ | [guide](docs/crc32.md) · [tests](docs/test-results/crc32.md) |
+| 6 | CRC-32C | `crc32c` | checksum | 32 | ARM64 + x86-64 | ✓ | [guide](docs/crc32c.md) · [tests](docs/test-results/crc32c.md) |
+| 7 | SHA-384 | `sha384` | cryptographic | 384 | ARM64 | – | [guide](docs/sha384.md) · [tests](docs/test-results/sha384.md) |
+| 8 | XXH64 | `xxh64` | checksum | 64 | – | – | [guide](docs/xxh64.md) · [tests](docs/test-results/xxh64.md) |
+| 9 | BLAKE2b-512 | `blake2b-512` | cryptographic | 512 | – | – | [guide](docs/blake2b-512.md) · [tests](docs/test-results/blake2b-512.md) |
+| 10 | SHA3-256 | `sha3-256` | cryptographic | 256 | – | – | [guide](docs/sha3-256.md) · [tests](docs/test-results/sha3-256.md) |
+| 11 | BLAKE3 | `blake3` | cryptographic | 256 | ARM64 + x86-64 | ✓ | [guide](docs/blake3.md) · [tests](docs/test-results/blake3.md) |
+| 12 | XXH3-64 | `xxh3-64` | checksum | 64 | ARM64 + x86-64 | – | [guide](docs/xxh3-64.md) · [tests](docs/test-results/xxh3-64.md) |
+| 13 | XXH3-128 (XXH128) | `xxh3-128` | checksum | 128 | ARM64 + x86-64 | – | [guide](docs/xxh3-128.md) · [tests](docs/test-results/xxh3-128.md) |
+| 14 | CRC-64/NVME | `crc64-nvme` | checksum | 64 | ARM64 + x86-64 | ✓ | [guide](docs/crc64-nvme.md) · [tests](docs/test-results/crc64-nvme.md) |
+| 15 | Adler-32 | `adler32` | checksum | 32 | – | ✓ | [guide](docs/adler32.md) · [tests](docs/test-results/adler32.md) |
+| 16 | SHA-224 | `sha224` | cryptographic | 224 | ARM64 | – | [guide](docs/sha224.md) · [tests](docs/test-results/sha224.md) |
+| 17 | SHA3-512 | `sha3-512` | cryptographic | 512 | – | – | [guide](docs/sha3-512.md) · [tests](docs/test-results/sha3-512.md) |
+| 18 | Keccak-256 | `keccak-256` | cryptographic | 256 | – | – | [guide](docs/keccak-256.md) · [tests](docs/test-results/keccak-256.md) |
+| 19 | POSIX `cksum` CRC | `crc32-cksum` | checksum | 32 | – | ✓ | [guide](docs/crc32-cksum.md) · [tests](docs/test-results/crc32-cksum.md) |
+| 20 | SHA-512/256 | `sha512-256` | cryptographic | 256 | ARM64 | – | [guide](docs/sha512-256.md) · [tests](docs/test-results/sha512-256.md) |
+| 21 | XXH32 | `xxh32` | checksum | 32 | – | – | [guide](docs/xxh32.md) · [tests](docs/test-results/xxh32.md) |
+| 22 | FNV-1a 64 | `fnv1a-64` | non-cryptographic | 64 | – | – | [guide](docs/fnv1a-64.md) · [tests](docs/test-results/fnv1a-64.md) |
+| 23 | FNV-1a 32 | `fnv1a-32` | non-cryptographic | 32 | – | – | [guide](docs/fnv1a-32.md) · [tests](docs/test-results/fnv1a-32.md) |
+| 24 | SipHash-2-4 | `siphash-2-4` | keyed | 64 | – | – | [guide](docs/siphash-2-4.md) · [tests](docs/test-results/siphash-2-4.md) |
+| 25 | MurmurHash3 x86_32 | `murmur3-x86-32` | non-cryptographic | 32 | – | – | [guide](docs/murmur3-x86-32.md) · [tests](docs/test-results/murmur3-x86-32.md) |
+| 26 | MurmurHash3 x64_128 | `murmur3-x64-128` | non-cryptographic | 128 | – | – | [guide](docs/murmur3-x64-128.md) · [tests](docs/test-results/murmur3-x64-128.md) |
+| 27 | SM3 | `sm3` | cryptographic | 256 | – | – | [guide](docs/sm3.md) · [tests](docs/test-results/sm3.md) |
+| 28 | RIPEMD-160 | `ripemd160` | legacy | 160 | – | – | [guide](docs/ripemd160.md) · [tests](docs/test-results/ripemd160.md) |
+| 29 | BLAKE2s-256 | `blake2s-256` | cryptographic | 256 | – | – | [guide](docs/blake2s-256.md) · [tests](docs/test-results/blake2s-256.md) |
+| 30 | SHA3-384 | `sha3-384` | cryptographic | 384 | – | – | [guide](docs/sha3-384.md) · [tests](docs/test-results/sha3-384.md) |
+| 31 | SHA3-224 | `sha3-224` | cryptographic | 224 | – | – | [guide](docs/sha3-224.md) · [tests](docs/test-results/sha3-224.md) |
+| 32 | SHAKE256 | `shake256` | cryptographic | 512* | – | – | [guide](docs/shake256.md) · [tests](docs/test-results/shake256.md) |
+| 33 | SHAKE128 | `shake128` | cryptographic | 256* | – | – | [guide](docs/shake128.md) · [tests](docs/test-results/shake128.md) |
+| 34 | MD4 | `md4` | legacy | 128 | – | – | [guide](docs/md4.md) · [tests](docs/test-results/md4.md) |
+| 35 | CRC-64/XZ | `crc64-xz` | checksum | 64 | ARM64 + x86-64 | ✓ | [guide](docs/crc64-xz.md) · [tests](docs/test-results/crc64-xz.md) |
+| 36 | Whirlpool | `whirlpool` | cryptographic | 512 | – | – | [guide](docs/whirlpool.md) · [tests](docs/test-results/whirlpool.md) |
+| 37 | BSD `sum` | `sum-bsd` | checksum | 16 | – | – | [guide](docs/sum-bsd.md) · [tests](docs/test-results/sum-bsd.md) |
+| 38 | System V `sum` | `sum-sysv` | checksum | 16 | – | – | [guide](docs/sum-sysv.md) · [tests](docs/test-results/sum-sysv.md) |
+| 39 | CRC-16/XMODEM | `crc16-xmodem` | checksum | 16 | – | – | [guide](docs/crc16-xmodem.md) · [tests](docs/test-results/crc16-xmodem.md) |
+| 40 | CRC-16/MODBUS | `crc16-modbus` | checksum | 16 | – | – | [guide](docs/crc16-modbus.md) · [tests](docs/test-results/crc16-modbus.md) |
+| 41 | SHA-512/224 | `sha512-224` | cryptographic | 224 | ARM64 | – | [guide](docs/sha512-224.md) · [tests](docs/test-results/sha512-224.md) |
+| 42 | BLAKE2sp | `blake2sp-256` | cryptographic | 256 | – | – | [guide](docs/blake2sp-256.md) · [tests](docs/test-results/blake2sp-256.md) |
+| 43 | MurmurHash2 | `murmur2` | non-cryptographic | 32 | – | – | [guide](docs/murmur2.md) · [tests](docs/test-results/murmur2.md) |
+| 44 | CityHash64 | `cityhash64` | non-cryptographic | 64 | – | – | [guide](docs/cityhash64.md) · [tests](docs/test-results/cityhash64.md) |
+| 45 | FarmHash Fingerprint64 | `farmhash-fingerprint64` | non-cryptographic | 64 | – | – | [guide](docs/farmhash-fingerprint64.md) · [tests](docs/test-results/farmhash-fingerprint64.md) |
+| 46 | wyhash | `wyhash` | non-cryptographic | 64 | – | – | [guide](docs/wyhash.md) · [tests](docs/test-results/wyhash.md) |
+| 47 | rapidhash V3 | `rapidhash-v3` | non-cryptographic | 64 | – | – | [guide](docs/rapidhash-v3.md) · [tests](docs/test-results/rapidhash-v3.md) |
+| 48 | QuickXorHash | `quickxorhash` | checksum | 160 | – | – | [guide](docs/quickxorhash.md) · [tests](docs/test-results/quickxorhash.md) |
+| 49 | KangarooTwelve (KT128) | `kt128` | cryptographic | 256* | – | – | [guide](docs/kt128.md) · [tests](docs/test-results/kt128.md) |
+| 50 | Streebog-256 | `streebog-256` | cryptographic | 256 | – | – | [guide](docs/streebog-256.md) · [tests](docs/test-results/streebog-256.md) |
+| 51 | SipHash-1-3 | `siphash-1-3` | keyed | 64 | – | – | [guide](docs/siphash-1-3.md) · [tests](docs/test-results/siphash-1-3.md) |
 
-`python3 scripts/bench.py` builds the release binary and measures in-memory throughput (through the library's `throughput` example), end-to-end `hasher hash` throughput on a large file and on many small files, and a plain read of the large file as the I/O ceiling. `--json FILE` saves a run, `--compare FILE` prints the ratio against a saved one, `--hasher-args` passes options such as `--jobs` or `--simd` to `hasher hash` (write `--hasher-args="--simd"` with `=` when the value starts with `--`), and `--statistic median` reports the median of the runs instead of the best. The in-memory numbers alone come from `cargo run --release --locked -p hasher --example throughput`. What it measures, the baseline on one machine, the read-buffer measurements, the `--jobs` scheduler measurements and the measurements of one large input, the table-driven CRCs and other single-thread changes, and the accelerated back ends are in [docs/benchmarks.md](docs/benchmarks.md).
+- **Class:** `cryptographic` hashes are suitable for security use. `legacy` ones are broken for that and are here to match existing checksums. `checksum`s detect accidental corruption. `keyed` hashes need a secret key to be meaningful. `non-cryptographic` hashes are fast hashes for tables and deduplication.
+- **Bits:** the digest size. A `*` marks a default that `--output-length` changes.
+- **`--simd`:** the architectures with an accelerated back end.
+- **Threads:** a ✓ means one large input can be hashed on several threads.
+- **Docs:** the guide cites the specification and describes the implementation. The tests page lists the test vectors and results; it is generated from a test run, and [docs/test-results/](docs/test-results/README.md) is the index.
 
-## Implementation roadmap
+## Technical details
 
-The order below estimates how often users of a general-purpose hashing tool will encounter each digest. It gives the most weight to published file and package checksums, followed by archive and storage formats, then specialized tools. The linked sources document adoption. The ordering is a project judgment, since these ecosystems report usage differently.
+### Implementation
 
-| Priority | Algorithm | Where users encounter it |
-| ---: | --- | --- |
-| 1 | **SHA-256** | Cargo registries record the SHA-256 of each `.crate` archive. Go also uses SHA-256 for module checksums. This makes it the first implementation and the planned CLI default. [Cargo registry index](https://doc.rust-lang.org/cargo/reference/registry-index.html#index-files) · [Go module checksums](https://go.dev/ref/mod#go-sum-files) |
-| 2 | **SHA-512** | npm introduced SHA-512 integrity values for published package tarballs in npm 5. GNU also provides `sha512sum` for ordinary files. [npm publish](https://docs.npmjs.com/cli/v6/commands/npm-publish/) · [GNU checksum tools](https://www.gnu.org/software/coreutils/manual/html_node/cksum-general-options.html) |
-| 3 | **MD5** | Existing `md5sum` manifests and cloud object metadata make MD5 useful for compatibility. Limit it to matching existing checksums because of known collisions. [GNU checksum tools](https://www.gnu.org/software/coreutils/manual/html_node/cksum-general-options.html) · [Cloud Storage validation](https://docs.cloud.google.com/storage/docs/data-validation) |
-| 4 | **SHA-1** | Git’s traditional object format and older package metadata use SHA-1. Support it for legacy comparisons. Reproducing a Git object ID requires hashing Git’s object header along with its content. [Git hash transition](https://git-scm.com/docs/hash-function-transition) · [npm publish](https://docs.npmjs.com/cli/v6/commands/npm-publish/) |
-| 5 | **CRC-32 (IEEE)** | Every gzip member carries a CRC-32 of its uncompressed bytes. This is a checksum for detecting accidental corruption. [gzip format](https://www.rfc-editor.org/rfc/rfc1952#section-2.3.1) |
-| 6 | **CRC-32C (Castagnoli)** | Google Cloud Storage recommends CRC-32C for validating transfers. Give it a distinct algorithm name because its polynomial differs from gzip’s CRC-32. [Cloud Storage validation](https://docs.cloud.google.com/storage/docs/data-validation) |
-| 7 | **SHA-384** | TLS 1.3 uses SHA-384 in its AES-256-GCM cipher suite. GNU’s `sha384sum` also gives CLI users a file-digest format to match. [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446#section-9.1) · [GNU checksum tools](https://www.gnu.org/software/coreutils/manual/html_node/cksum-general-options.html) |
-| 8 | **xxHash64 (XXH64)** | Zstandard derives its optional frame checksum from the low 32 bits of XXH64 with seed zero. The full 64-bit hash is useful for fast, non-cryptographic comparisons. [Zstandard frame format](https://www.rfc-editor.org/rfc/rfc8878#section-3.1.1) |
-| 9 | **BLAKE2b-512** | GNU’s `b2sum` gives this digest an established file-checksum workflow. Start with its default 512-bit output. [GNU checksum tools](https://www.gnu.org/software/coreutils/manual/html_node/cksum-general-options.html) |
-| 10 | **SHA3-256** | SQLite’s `.sha3sum` command uses SHA3-256 by default to hash database content. This gives the crate a concrete use case for its first SHA-3 variant. [SQLite CLI](https://www.sqlite.org/cli.html#cryptographic_hashes_of_database_content) |
-| 11 | **BLAKE3** | The `b3sum` tool provides a reference for parallel file hashing and digest verification. Start with its default 32-byte output. [Official b3sum CLI](https://github.com/BLAKE3-team/BLAKE3/blob/master/b3sum/README.md) |
+- **Two crates.** `crates/hasher` is the library and `crates/hasher-cli` builds the `hasher` binary. The library depends on nothing but the standard library; the binary adds only `clap` and `rayon`. CI fails if the library gains a dependency.
+- **From the specification.** Every algorithm is implemented from its public specification and checked against published test vectors, the reference implementation's test data, or both.
+- **One type.** The library exposes a single `Hasher`, selected by an `Algorithm` value, with `update`, `finalize` and `digest_reader`. The algorithm modules are private.
+- **Pay for what you use.** Each algorithm is a Cargo feature named after its `--algorithm` name, so a library user can compile only the ones they need.
 
-Algorithm guides are in [docs/](docs/), including [SHA-256](docs/sha256.md) and [SHA-512](docs/sha512.md), [MD5](docs/md5.md), [SHA-1](docs/sha1.md), [CRC-32](docs/crc32.md), [CRC-32C](docs/crc32c.md), [SHA-384](docs/sha384.md), [XXH64](docs/xxh64.md), [BLAKE2b-512](docs/blake2b-512.md), [SHA3-256](docs/sha3-256.md), [BLAKE3](docs/blake3.md), [XXH3-64](docs/xxh3-64.md), [XXH3-128](docs/xxh3-128.md), [CRC-64/NVME](docs/crc64-nvme.md), [Adler-32](docs/adler32.md), [SHA-224](docs/sha224.md), [SHA3-512](docs/sha3-512.md), [Keccak-256](docs/keccak-256.md), [SipHash-2-4](docs/siphash-2-4.md), [SHAKE256](docs/shake256.md), the [POSIX `cksum` CRC](docs/crc32-cksum.md), [SHAKE128](docs/shake128.md), [SHA-512/256](docs/sha512-256.md), [XXH32](docs/xxh32.md), [FNV-1a 64](docs/fnv1a-64.md), [FNV-1a 32](docs/fnv1a-32.md), [MurmurHash3 x86_32](docs/murmur3-x86-32.md), [MurmurHash3 x64_128](docs/murmur3-x64-128.md), [SM3](docs/sm3.md), [RIPEMD-160](docs/ripemd160.md), [BLAKE2s-256](docs/blake2s-256.md), [SHA3-384](docs/sha3-384.md), [SHA3-224](docs/sha3-224.md), [MD4](docs/md4.md), [CRC-64/XZ](docs/crc64-xz.md), [Whirlpool](docs/whirlpool.md), [BSD `sum`](docs/sum-bsd.md), [System V `sum`](docs/sum-sysv.md), [CRC-16/XMODEM](docs/crc16-xmodem.md), [CRC-16/MODBUS](docs/crc16-modbus.md), [SHA-512/224](docs/sha512-224.md), [BLAKE2sp-256](docs/blake2sp-256.md), [MurmurHash2](docs/murmur2.md), [CityHash64](docs/cityhash64.md), [FarmHash Fingerprint64](docs/farmhash-fingerprint64.md), [wyhash](docs/wyhash.md), [rapidhash V3](docs/rapidhash-v3.md), [QuickXorHash](docs/quickxorhash.md), [KT128](docs/kt128.md), [Streebog-256](docs/streebog-256.md), and [SipHash-1-3](docs/siphash-1-3.md).
+```rust
+let digest = hasher::hash_bytes(hasher::Algorithm::Sha256, b"abc")?;
+println!("{}", digest.to_hex());
+```
 
-## Blueprint
+### Parallelism and concurrency
 
-### System Overview
+`--jobs N` is one thread budget, used in two ways:
 
-Hasher is a Cargo workspace of two crates. The `hasher` library implements each algorithm in a private module and exposes them through one `Hasher` type selected by the `Algorithm` enum. The `hasher-cli` crate builds the `hasher` binary, which parses its command line with `clap` and calls the library's `Hasher::with_execution` and `Hasher::digest_reader_parallel` once per input, on the main thread or, for several files, on one Rayon thread pool limited by `--jobs`. For BLAKE3, the CRCs and Adler-32 the library may hash one large input on several scoped threads of its own, within the same budget.
+- **Many files.** Files are hashed on a pool of up to `N` threads. Results are printed in the order the files were given, so the output is byte for byte the same as with `--jobs 1`.
+- **One large file.** BLAKE3, the 32-bit and 64-bit CRCs and Adler-32 can split one input: beyond 1 MiB it is cut into 256 KiB segments, hashed on scoped threads, and the partial results are combined in input order. The other algorithms are sequential by construction and use one thread per file.
 
-### Subdirectories & System Boundaries
+When several files share the budget, each gets `N` divided by the pool size. `--jobs 1` starts no threads at all. The digest never depends on the thread count.
 
-- crates: [./crates/README.md](./crates/README.md) - The workspace members: the `hasher` library ([contract](./crates/hasher/src/README.md)) and the `hasher` binary ([contract](./crates/hasher-cli/src/README.md)).
+### Safe and unsafe code
 
-### Global Invariants
+- The binary forbids `unsafe` code outright.
+- The library forbids it too in its default build. With the `simd` feature, `unsafe` is allowed only in the back-end modules under `crates/hasher/src/simd/`.
+- Those modules hold eleven `unsafe` blocks in total, one per entry point. Each is the call into a function compiled for a CPU feature, made only after a runtime check that the CPU has it, and each carries a comment that states why it is sound.
+- No `unsafe` block runs unless acceleration is requested.
 
-- `hasher-cli` sets `#![forbid(unsafe_code)]`. The library forbids `unsafe` code without its `simd` feature; with it, `unsafe` is denied everywhere except the back-end modules in `crates/hasher/src/simd/`, which hold one `unsafe` block per back-end entry point, each the call into the CPU instructions after a runtime CPU check, and which run only when acceleration is requested.
-- The `hasher` library has no dependencies, and `hasher-cli` depends only on `hasher`, `clap` and `rayon`. CI fails if the library's dependency graph grows.
-- `Algorithm::default()` is `Sha256`, and the CLI selects `sha256` when `--algorithm` is absent.
-- Digests are printed as lowercase hex, two digits per byte.
+### SIMD
 
-### Global Side Effects
+The portable code is the reference and the default. `--simd` (in the library, `Execution::simd`) switches to an accelerated back end where one exists and the CPU supports it; otherwise the portable code runs, which is not an error.
 
-- The library reads only from the `io::Read` handed to `hash_reader` or `Hasher::digest_reader`.
-- The binary opens the named files read-only, reads stdin, and writes stdout and stderr. It writes no files and makes no network calls. With `--jobs` above 1 and more than one file, it starts one pool of worker threads for the invocation. With `blake3`, `crc32`, `crc32c`, `crc64-nvme`, `crc64-xz`, `adler32` or `crc32-cksum` and `--jobs` above 1, the library may also start threads while it hashes an input longer than 1 MiB; they exit before that input's result is written.
+| Architecture | Instructions | Algorithms |
+| --- | --- | --- |
+| ARM64 | SHA-1 and SHA-256 | SHA-1, SHA-224, SHA-256 |
+| ARM64 | SHA-512 | SHA-384, SHA-512, SHA-512/224, SHA-512/256 |
+| ARM64 | CRC32 and PMULL | CRC-32, CRC-32C, CRC-64/NVME, CRC-64/XZ |
+| ARM64 | NEON | BLAKE3, XXH3-64, XXH3-128 |
+| x86-64 | PCLMULQDQ | CRC-32, CRC-64/NVME, CRC-64/XZ |
+| x86-64 | SSE4.2 | CRC-32C |
+| x86-64 | SSE2 | BLAKE3, XXH3-64, XXH3-128 |
 
-### System Verification
+Every test vector runs through both the portable code and the back end, and differential tests compare the two on pseudo-random inputs.
 
-- Run: `cargo test --workspace --locked`
+### Testing and benchmarks
+
+```sh
+cargo test --workspace --locked
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+```
+
+- CI runs the tests on Linux, macOS and Windows, each algorithm feature alone, and the accelerated back ends on ARM64 and x86-64.
+- `scripts/test-in-containers.sh` runs them in Linux containers on seven platforms, including big-endian s390x and 32-bit x86 and ARM; see [docs/containers.md](docs/containers.md).
+- Measurements, with the machine and method, are in [docs/benchmarks.md](docs/benchmarks.md). `python3 scripts/bench.py` reproduces them.
+
+### More
+
+- [docs/reference.md](docs/reference.md): the library API, Cargo features and the full command-line reference.
+- [crates/hasher/src/README.md](crates/hasher/src/README.md) and [crates/hasher-cli/src/README.md](crates/hasher-cli/src/README.md): the contract of each crate.
+- [PLAN.md](PLAN.md): the algorithm ranking with its evidence, and the design guidance for future work.
+- [AGENTS.md](AGENTS.md): the guidelines for contributors and coding agents.

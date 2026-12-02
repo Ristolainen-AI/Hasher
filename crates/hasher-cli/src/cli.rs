@@ -158,19 +158,38 @@ pub(crate) struct CheckArgs {
 /// The options of `hash` and `check` that set algorithm parameters.
 #[derive(Debug, Args)]
 pub(crate) struct ParameterArgs {
-    /// Seed for the xxHash and MurmurHash algorithms [default: 0]
+    /// Seed for the seeded algorithms [default: 0; cityhash64: none]
     ///
-    /// For xxh32, xxh64, xxh3-64, xxh3-128, murmur3-x86-32, murmur3-x64-128
-    /// and murmur2. An unsigned integer in decimal, or hexadecimal after
-    /// 0x; at most 4294967295 (0xffffffff) for xxh32 and the MurmurHash
-    /// algorithms, a u64 for the others.
+    /// For xxh32, xxh64, xxh3-64, xxh3-128 (not together with --key),
+    /// murmur3-x86-32, murmur3-x64-128, murmur2, cityhash64, wyhash and
+    /// rapidhash-v3. An unsigned integer in
+    /// decimal, or hexadecimal after 0x; at most 4294967295 (0xffffffff) for
+    /// xxh32 and the MurmurHash algorithms, a u64 for the others. The
+    /// default is 0, except for cityhash64, which has no default: without
+    /// --seed it computes the unseeded function, with one (0 included) the
+    /// seeded function, so seed 0 gives another digest; with --seed0 as well,
+    /// --seed is the second seed of the two-seed function.
     #[arg(long, value_name = "N", value_parser = parse_seed, help_heading = ALGORITHM_OPTIONS)]
     pub(crate) seed: Option<u64>,
 
-    /// Key for siphash-2-4 and siphash-1-3: 32 hex digits [default: all-zero key]
+    /// First seed of the two-seed cityhash64; needs --seed [default: none]
     ///
-    /// 32 hex digits (16 bytes in order), optionally after 0x. The default
-    /// all-zero key makes the digest a checksum, not a MAC. Other users of
+    /// For cityhash64 only, and only together with --seed: with both it
+    /// computes CityHash64WithSeeds(seed0, seed1), where seed1 is --seed. An
+    /// unsigned 64-bit integer in decimal, or hexadecimal after 0x. --seed0
+    /// 0x9ae16a3b2f90404f (k2) gives the same digest as --seed alone.
+    #[arg(long, value_name = "N", value_parser = parse_seed, help_heading = ALGORITHM_OPTIONS)]
+    pub(crate) seed0: Option<u64>,
+
+    /// Key in hex for SipHash, or custom secret for XXH3 (see --help)
+    ///
+    /// Hex digits, two per byte in order, optionally after 0x. For
+    /// siphash-2-4 and siphash-1-3: exactly 16 bytes (32 hex digits); the
+    /// default all-zero key makes the digest a checksum, not a MAC. For
+    /// xxh3-64 and xxh3-128: a custom secret of 136 to 4096 bytes (272 to
+    /// 8192 hex digits) used in place of the default secret, as
+    /// XXH3_64bits_withSecret and XXH3_128bits_withSecret; there is no
+    /// default key, and it cannot be combined with --seed. Other users of
     /// this machine can see a key given here in the process list.
     #[arg(long, value_name = "HEX", value_parser = parse_key, help_heading = ALGORITHM_OPTIONS)]
     pub(crate) key: Option<Key>,
@@ -510,19 +529,39 @@ impl AlgorithmName {
                     zero_is_unset: true,
                 }]
             }
-            Self::Xxh64 | Self::Xxh3_64 | Self::Xxh3_128 | Self::Wyhash | Self::RapidhashV3 => {
-                &[ParameterSpec::Seed {
+            Self::Xxh64 | Self::Wyhash | Self::RapidhashV3 => &[ParameterSpec::Seed {
+                max: u64::MAX,
+                zero_is_unset: true,
+            }],
+            // The key is a custom secret, which excludes the seed.
+            Self::Xxh3_64 | Self::Xxh3_128 => &[
+                ParameterSpec::Seed {
                     max: u64::MAX,
                     zero_is_unset: true,
-                }]
-            }
+                },
+                ParameterSpec::Key {
+                    min: 136,
+                    max: 4096,
+                    zero_is_unset: false,
+                },
+            ],
             // Without a seed CityHash64, with one (0 included)
-            // CityHash64WithSeed.
-            Self::CityHash64 => &[ParameterSpec::Seed {
-                max: u64::MAX,
-                zero_is_unset: false,
+            // CityHash64WithSeed, with seed0 as well CityHash64WithSeeds.
+            Self::CityHash64 => &[
+                ParameterSpec::Seed {
+                    max: u64::MAX,
+                    zero_is_unset: false,
+                },
+                ParameterSpec::Seed0 {
+                    max: u64::MAX,
+                    unset_value: 0x9ae1_6a3b_2f90_404f,
+                },
+            ],
+            Self::SipHash24 | Self::SipHash13 => &[ParameterSpec::Key {
+                min: 16,
+                max: 16,
+                zero_is_unset: true,
             }],
-            Self::SipHash24 | Self::SipHash13 => &[ParameterSpec::Key { bytes: 16 }],
             Self::Shake256 => &[ParameterSpec::OutputLength {
                 min: 1,
                 max: 65_536,
@@ -581,8 +620,19 @@ pub(crate) enum ParameterSpec {
     /// without it (CityHash64), no seed selects the unseeded function and
     /// seed 0 gives another digest.
     Seed { max: u64, zero_is_unset: bool },
-    /// `--key`: exactly `bytes` bytes; the default is the all-zero key.
-    Key { bytes: usize },
+    /// `--seed0`: 0 to `max`, accepted only together with `--seed`; with the
+    /// seed, `unset_value` (CityHash64's `k2`) gives the same digest as no
+    /// `--seed0`.
+    Seed0 { max: u64, unset_value: u64 },
+    /// `--key`: `min` to `max` bytes. With `zero_is_unset` (SipHash) the
+    /// default is the all-zero key; without it (XXH3, whose key is a custom
+    /// secret) there is no default key, and an algorithm that also has a
+    /// `Seed` entry rejects the two together.
+    Key {
+        min: usize,
+        max: usize,
+        zero_is_unset: bool,
+    },
     /// `--output-length`: `min` to `max` bytes, `default` when unset.
     OutputLength {
         min: usize,
@@ -596,13 +646,14 @@ impl ParameterSpec {
     pub(crate) fn parameter(self) -> Parameter {
         match self {
             Self::Seed { .. } => Parameter::Seed,
+            Self::Seed0 { .. } => Parameter::Seed0,
             Self::Key { .. } => Parameter::Key,
             Self::OutputLength { .. } => Parameter::OutputLength,
         }
     }
 }
 
-/// Parses a `--seed` value: decimal digits, or `0x` followed by hex digits in
+/// Parses a `--seed` or `--seed0` value: decimal digits, or `0x` followed by hex digits in
 /// either case, with no sign, space or separator, and at most `u64::MAX`.
 pub(crate) fn parse_seed(text: &str) -> Result<u64, String> {
     let (digits, radix) = match text.strip_prefix("0x") {
@@ -667,18 +718,22 @@ pub(crate) fn parse_key(text: &str) -> Result<Key, String> {
 
 /// The parameters given on the command line of `command`, checked against
 /// `algorithm` so that an unsupported one, a key of the wrong length, an
-/// output length out of range, or a seed above the algorithm's largest, is a
-/// usage error before any input is read.
+/// output length out of range, a seed above the algorithm's largest, or a
+/// `--seed0` without `--seed`, is a usage error before any input is read.
 pub(crate) fn params(
     command: &str,
     algorithm: AlgorithmName,
     seed: Option<u64>,
+    seed0: Option<u64>,
     key: Option<&Key>,
     output_length: Option<u64>,
 ) -> Result<Params, clap::Error> {
     let mut params = Params::new();
     if let Some(seed) = seed {
         params = params.seed(seed);
+    }
+    if let Some(seed0) = seed0 {
+        params = params.seed0(seed0);
     }
     if let Some(key) = key {
         params = params.key(&key.0);
@@ -700,10 +755,10 @@ pub(crate) fn params(
                 format!("--key: {error} ({} hex digits)", 2 * min),
             ))
         }
-        Err(error @ ParamError::InvalidKeyLength { .. }) => Err(usage_error(
+        Err(error @ ParamError::InvalidKeyLength { min, max, .. }) => Err(usage_error(
             command,
             ErrorKind::InvalidValue,
-            format!("--key: {error}"),
+            format!("--key: {error} ({} to {} hex digits)", 2 * min, 2 * max),
         )),
         Err(error @ ParamError::InvalidOutputLength { actual, .. }) => {
             // The library's message ends with the length it was given, which
@@ -744,6 +799,7 @@ impl ParameterArgs {
             command,
             algorithm,
             self.seed,
+            self.seed0,
             self.key.as_ref(),
             self.output_length,
         )
@@ -875,14 +931,30 @@ mod tests {
                             "{name:?}"
                         );
                     }
-                    ParameterSpec::Key { bytes } => {
-                        let key = vec![0; bytes];
-                        assert!(accepts(name, &Params::new().key(&key)), "{name:?}");
-                        for wrong in [bytes - 1, bytes + 1] {
+                    ParameterSpec::Key {
+                        min,
+                        max,
+                        zero_is_unset,
+                    } => {
+                        for bytes in [min, max] {
+                            let key = vec![0; bytes];
+                            assert!(accepts(name, &Params::new().key(&key)), "{name:?}");
+                        }
+                        for wrong in [min - 1, max + 1] {
                             let key = vec![0; wrong];
                             assert!(!accepts(name, &Params::new().key(&key)), "{name:?}");
                         }
-                        assert_eq!(digest(name, &Params::new().key(&key)), unset, "{name:?}");
+                        let zero = Params::new().key(&vec![0; min]);
+                        assert_eq!(digest(name, &zero) == unset, zero_is_unset, "{name:?}");
+                        // A seed and a key together are rejected exactly
+                        // where both are listed, seed 0 included.
+                        let has_seed = specs
+                            .iter()
+                            .any(|spec| matches!(spec, ParameterSpec::Seed { .. }));
+                        if has_seed {
+                            assert!(!accepts(name, &zero.clone().seed(0)), "{name:?}");
+                            assert!(!accepts(name, &zero.clone().seed(1)), "{name:?}");
+                        }
                     }
                     ParameterSpec::OutputLength { min, max, default } => {
                         for length in [min, max, default] {
@@ -897,6 +969,75 @@ mod tests {
                         assert_eq!(digest(name, &params), unset, "{name:?}");
                         assert_eq!(8 * default, name.bits(), "{name:?}");
                     }
+                    ParameterSpec::Seed0 { max, unset_value } => {
+                        // Only together with the seed, which `Seed` above
+                        // checks; any seed will do here.
+                        let seeded = Params::new().seed(1);
+                        assert!(accepts(name, &seeded.clone().seed0(0)), "{name:?}");
+                        assert!(accepts(name, &seeded.clone().seed0(max)), "{name:?}");
+                        if let Some(above) = max.checked_add(1) {
+                            assert!(!accepts(name, &seeded.clone().seed0(above)), "{name:?}");
+                        }
+                        assert!(!accepts(name, &Params::new().seed0(0)), "{name:?}");
+                        assert_eq!(
+                            digest(name, &seeded.clone().seed0(unset_value)),
+                            digest(name, &seeded),
+                            "{name:?}"
+                        );
+                        assert_ne!(
+                            digest(name, &seeded.clone().seed0(unset_value ^ 1)),
+                            digest(name, &seeded),
+                            "{name:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// The hand-written help of `--seed`, `--seed0`, `--key` and `--output-length` names,
+    /// as a whole word, exactly the algorithms whose
+    /// [`AlgorithmName::parameter_specs`] list that parameter, in both
+    /// commands that flatten [`ParameterArgs`].
+    #[test]
+    fn parameter_help_names_every_algorithm_that_takes_it() {
+        let command = Cli::command();
+        for subcommand in ["hash", "check"] {
+            let subcommand = command
+                .find_subcommand(subcommand)
+                .expect("the subcommand exists");
+            for (option, parameter) in [
+                ("seed", Parameter::Seed),
+                ("key", Parameter::Key),
+                ("output-length", Parameter::OutputLength),
+                ("seed0", Parameter::Seed0),
+            ] {
+                let arg = subcommand
+                    .get_arguments()
+                    .find(|arg| arg.get_long() == Some(option))
+                    .expect("the option exists");
+                let help = arg
+                    .get_long_help()
+                    .or_else(|| arg.get_help())
+                    .expect("the option has help")
+                    .to_string();
+                let words = help
+                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+                    .map(|word| word.trim_end_matches(['.', ',']))
+                    .collect::<Vec<_>>();
+                for &name in AlgorithmName::value_variants() {
+                    let canonical = &name.names()[0];
+                    let takes = name
+                        .parameter_specs()
+                        .iter()
+                        .any(|spec| spec.parameter() == parameter);
+                    assert_eq!(
+                        words.contains(&canonical.as_str()),
+                        takes,
+                        "--{option} help on `{}` {} {canonical}",
+                        subcommand.get_name(),
+                        if takes { "omits" } else { "names" },
+                    );
                 }
             }
         }
@@ -942,10 +1083,19 @@ mod tests {
     #[test]
     fn params_checks_the_key_against_the_algorithm() {
         let key = parse_key("000102030405060708090a0b0c0d0e0f").unwrap();
-        let keyed = params("hash", AlgorithmName::SipHash24, None, Some(&key), None).unwrap();
+        let keyed = params(
+            "hash",
+            AlgorithmName::SipHash24,
+            None,
+            None,
+            Some(&key),
+            None,
+        )
+        .unwrap();
         assert_eq!(keyed.get_key(), Some(&key.0[..]));
-        assert!(params("hash", AlgorithmName::SipHash24, None, None, None).is_ok());
-        let error = params("hash", AlgorithmName::Sha256, None, Some(&key), None).unwrap_err();
+        assert!(params("hash", AlgorithmName::SipHash24, None, None, None, None).is_ok());
+        let error =
+            params("hash", AlgorithmName::Sha256, None, None, Some(&key), None).unwrap_err();
         assert_eq!(error.exit_code(), 2);
         assert!(
             error
@@ -954,8 +1104,15 @@ mod tests {
             "{error}"
         );
         let short = parse_key("0001").unwrap();
-        let error =
-            params("check", AlgorithmName::SipHash24, None, Some(&short), None).unwrap_err();
+        let error = params(
+            "check",
+            AlgorithmName::SipHash24,
+            None,
+            None,
+            Some(&short),
+            None,
+        )
+        .unwrap_err();
         assert_eq!(error.exit_code(), 2);
         assert!(
             error.to_string().contains(
@@ -966,6 +1123,41 @@ mod tests {
     }
 
     #[test]
+    fn params_checks_seed0_against_the_algorithm_and_the_seed() {
+        let both = params(
+            "hash",
+            AlgorithmName::CityHash64,
+            Some(5),
+            Some(7),
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!((both.get_seed(), both.get_seed0()), (Some(5), Some(7)));
+        for (name, seed, message) in [
+            (
+                AlgorithmName::CityHash64,
+                None,
+                "--seed0: cityhash64 takes seed0 only together with seed",
+            ),
+            (
+                AlgorithmName::Xxh64,
+                Some(5),
+                "--seed0: xxh64 does not support the seed0 parameter",
+            ),
+            (
+                AlgorithmName::Sha256,
+                None,
+                "--seed0: sha256 does not support the seed0 parameter",
+            ),
+        ] {
+            let error = params("check", name, seed, Some(7), None, None).unwrap_err();
+            assert_eq!(error.exit_code(), 2);
+            assert!(error.to_string().contains(message), "{error}");
+        }
+    }
+
+    #[test]
     fn params_checks_the_length_against_the_algorithm() {
         for (name, default_digits) in [
             (AlgorithmName::Shake256, 128),
@@ -973,17 +1165,17 @@ mod tests {
             (AlgorithmName::Kt128, 64),
         ] {
             for length in [1, 32, 64, 65_536] {
-                let params = params("hash", name, None, None, Some(length)).unwrap();
+                let params = params("hash", name, None, None, None, Some(length)).unwrap();
                 let length = usize::try_from(length).unwrap();
                 assert_eq!(params.get_output_length(), Some(length));
                 assert_eq!(digest_hex_digits(name, &params), 2 * length);
             }
-            let default = params("hash", name, None, None, None).unwrap();
+            let default = params("hash", name, None, None, None, None).unwrap();
             assert_eq!(digest_hex_digits(name, &default), default_digits);
             // The lengths above `u32::MAX` are above `usize::MAX` on a 32-bit
             // target, and must get the same message there as on a 64-bit one.
             for length in [0, 65_537, 1 << 32, (1 << 32) + 1, u64::MAX] {
-                let error = params("check", name, None, None, Some(length)).unwrap_err();
+                let error = params("check", name, None, None, None, Some(length)).unwrap_err();
                 assert_eq!(error.exit_code(), 2);
                 assert!(
                     error.to_string().contains(&format!(
@@ -994,7 +1186,8 @@ mod tests {
                 );
             }
         }
-        let error = params("hash", AlgorithmName::Sha3_256, None, None, Some(32)).unwrap_err();
+        let error =
+            params("hash", AlgorithmName::Sha3_256, None, None, None, Some(32)).unwrap_err();
         assert_eq!(error.exit_code(), 2);
         assert!(
             error

@@ -222,6 +222,18 @@ mod tests {
             .collect()
     }
 
+    /// The `Crc` token exists exactly when the `crc` detection name holds,
+    /// and on Apple silicon, which has the CRC32 instructions, it holds, so
+    /// the check is not vacuous there.
+    #[test]
+    fn crc_detect_requires_crc() {
+        let crc = std::arch::is_aarch64_feature_detected!("crc");
+        if cfg!(target_os = "macos") {
+            assert!(crc, "Apple silicon has the CRC32 instructions");
+        }
+        assert_eq!(Crc::detect().is_some(), crc);
+    }
+
     #[test]
     fn no_back_end_without_a_token() {
         assert!(Instructions::from_tokens(None, None).is_none());

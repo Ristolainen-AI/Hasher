@@ -781,7 +781,7 @@ fn list_shows_every_algorithm_class_and_parameter() {
                 "city64",
                 "64",
                 "non-cryptographic",
-                "seed",
+                "seed, seed0",
                 other
             ],
             ["crc16-modbus", "crc16modbus", "16", "checksum", "-", other],
@@ -942,10 +942,17 @@ fn list_shows_every_algorithm_class_and_parameter() {
                 "xxh128, xxh3_128",
                 "128",
                 "checksum",
-                "seed",
+                "seed, key",
                 vector
             ],
-            ["xxh3-64", "xxh3, xxh3_64", "64", "checksum", "seed", vector],
+            [
+                "xxh3-64",
+                "xxh3, xxh3_64",
+                "64",
+                "checksum",
+                "seed, key",
+                vector
+            ],
             ["xxh32", "xxhash32", "32", "checksum", "seed", other],
             ["xxh64", "xxhash64", "64", "checksum", "seed", other],
         ]
@@ -5623,7 +5630,7 @@ fn algorithms_name_prints_the_fields_in_a_stable_order() {
         let keys = details
             .iter()
             .map(|(key, _)| key.as_str())
-            .filter(|key| !["seed", "key", "output-length"].contains(key))
+            .filter(|key| !["seed", "seed0", "key", "output-length"].contains(key))
             .collect::<Vec<_>>();
         assert_eq!(
             keys,
@@ -5821,7 +5828,7 @@ fn help_short_form_is_shorter_than_the_long_form() {
                 .filter(|line| line.trim_start().starts_with('-'))
                 .count()
         };
-        let expected = if cfg!(feature = "simd") { 8 } else { 7 };
+        let expected = if cfg!(feature = "simd") { 9 } else { 8 };
         // Both add --base64, and `check` adds -q.
         assert_eq!(
             options(&short),
@@ -8430,7 +8437,7 @@ fn cityhash64_algorithms_describes_the_seed() {
     assert_eq!(detail(&details, "aliases"), "city64");
     assert_eq!(detail(&details, "class"), "non-cryptographic");
     assert_eq!(detail(&details, "digest"), "64 bits (8 bytes)");
-    assert_eq!(detail(&details, "parameters"), "seed");
+    assert_eq!(detail(&details, "parameters"), "seed, seed0");
     assert_eq!(
         detail(&details, "seed"),
         "--seed N, an unsigned 64-bit integer in decimal or after 0x in hex, \
@@ -8438,14 +8445,206 @@ fn cityhash64_algorithms_describes_the_seed() {
          the unseeded function, with one (0 included) the seeded function, so seed 0 \
          gives another digest"
     );
+    assert_eq!(
+        detail(&details, "seed0"),
+        "--seed0 N, an unsigned 64-bit integer in decimal or after 0x in hex, \
+         0 to 18446744073709551615 (0xffffffffffffffff); only together with --seed, \
+         which is then the second seed of the two-seed function; no default: without \
+         --seed0 the one-seed function, which equals --seed0 0x9ae16a3b2f90404f"
+    );
     assert_eq!(detail(&details, "supports_parallel"), "no");
     let example = detail(&details, "example");
-    assert_eq!(example, "hasher hash -a cityhash64 --seed 42 FILE");
+    assert_eq!(
+        example,
+        "hasher hash -a cityhash64 --seed 42 --seed0 7 FILE"
+    );
     sandbox.write("FILE", b"abc");
     let args = example.split(' ').skip(1).collect::<Vec<_>>();
-    let output = sandbox.run(&args);
-    assert_eq!(output.status.code(), Some(0));
-    assert_ne!(stdout(&output), format!("{CITYHASH64_ABC}  FILE\n"));
+    // CityHash64WithSeeds("abc", 7, 42), derived from the formula.
+    assert_success(sandbox.run(&args), "8a45f26d5656bac7  FILE\n");
+}
+
+/// `CityHash64WithSeeds("abc", seed0 7, seed1 5)` =
+/// `HashLen16(CityHash64("abc") - 7, 5)`, derived from the reference's
+/// formula; the independent two-seed values are the `city-test.cc` column in
+/// the library's `public_cityhash64.rs`, and
+/// `CITYHASH64_EMPTY_SEEDS_1234567_K0` below.
+const CITYHASH64_ABC_SEEDS_7_5: &str = "13cfa3218b472985";
+/// The first row of `city-test.cc`: `CityHash64WithSeeds` of the empty input
+/// with `kSeed0` = 1234567 and `kSeed1` = k0.
+const CITYHASH64_EMPTY_SEEDS_1234567_K0: &str = "3feac5f636039766";
+
+#[test]
+fn cityhash64_seed0_selects_cityhash64_with_seeds() {
+    let sandbox = Sandbox::new();
+    sandbox.write("abc.txt", b"abc");
+    for (seed, seed0) in [("5", "7"), ("0x5", "0x7")] {
+        for name in ["cityhash64", "city64"] {
+            let args = ["hash", "-a", name, "--seed", seed, "--seed0", seed0];
+            let mut with_file = args.to_vec();
+            with_file.push("abc.txt");
+            assert_success(
+                sandbox.run(&with_file),
+                &format!("{CITYHASH64_ABC_SEEDS_7_5}  abc.txt\n"),
+            );
+            assert_success(
+                sandbox.pipe(&args, b"abc"),
+                &format!("{CITYHASH64_ABC_SEEDS_7_5}  -\n"),
+            );
+        }
+    }
+    // The option order does not matter.
+    assert_success(
+        sandbox.pipe(
+            &["hash", "--seed0", "7", "-a", "cityhash64", "--seed", "5"],
+            b"abc",
+        ),
+        &format!("{CITYHASH64_ABC_SEEDS_7_5}  -\n"),
+    );
+    assert_success(
+        sandbox.pipe(
+            &[
+                "hash",
+                "-a",
+                "cityhash64",
+                "--seed0",
+                "1234567",
+                "--seed",
+                "0xc3a5c85c97cb3127",
+            ],
+            b"",
+        ),
+        &format!("{CITYHASH64_EMPTY_SEEDS_1234567_K0}  -\n"),
+    );
+    // --seed0 k2 is the one-seed function.
+    assert_success(
+        sandbox.pipe(
+            &[
+                "hash",
+                "-a",
+                "cityhash64",
+                "--seed",
+                "0x9E3779B185EBCA8D",
+                "--seed0",
+                "0x9ae16a3b2f90404f",
+            ],
+            b"abc",
+        ),
+        &format!("{CITYHASH64_ABC_SEEDED}  -\n"),
+    );
+    assert_usage_error(
+        &sandbox.pipe(
+            &[
+                "hash",
+                "-a",
+                "cityhash64",
+                "--seed",
+                "5",
+                "--seed0",
+                "18446744073709551616",
+            ],
+            b"abc",
+        ),
+        "invalid value '18446744073709551616' for '--seed0 <N>'",
+    );
+}
+
+#[test]
+fn cityhash64_seed0_check_and_expect() {
+    let sandbox = Sandbox::new();
+    sandbox.write("abc.txt", b"abc");
+    sandbox.write("long.bin", &[7; 1000]);
+    let seeds = ["--seed", "5", "--seed0", "7"];
+    let mut args = vec!["hash", "-a", "cityhash64"];
+    args.extend(seeds);
+    args.extend(["abc.txt", "long.bin"]);
+    let sums = sandbox.run(&args);
+    assert_eq!(sums.status.code(), Some(0), "{sums:?}");
+    assert!(
+        stdout(&sums).starts_with(&format!("{CITYHASH64_ABC_SEEDS_7_5}  abc.txt\n")),
+        "{sums:?}"
+    );
+    sandbox.write("sums", &sums.stdout);
+    let mut check = vec!["check", "-a", "cityhash64"];
+    check.extend(seeds);
+    check.push("sums");
+    assert_success(sandbox.run(&check), "abc.txt: OK\nlong.bin: OK\n");
+    // The seeds are not in the digest line: other seeds, the seed alone or no
+    // seed fail.
+    for other in [
+        &["--seed", "5", "--seed0", "8"][..],
+        &["--seed", "6", "--seed0", "7"][..],
+        &["--seed", "5"][..],
+        &[][..],
+    ] {
+        let mut check = vec!["check", "-a", "cityhash64"];
+        check.extend(other);
+        check.push("sums");
+        let output = sandbox.run(&check);
+        assert_eq!(output.status.code(), Some(1), "{other:?}");
+        assert_eq!(
+            stdout(&output),
+            "abc.txt: FAILED\nlong.bin: FAILED\n",
+            "{other:?}"
+        );
+    }
+    for command in ["hash", "check"] {
+        let mut args = vec![command, "-a", "cityhash64"];
+        args.extend(seeds);
+        args.extend(["--expect", CITYHASH64_ABC_SEEDS_7_5, "abc.txt"]);
+        assert_success(sandbox.run(&args), "abc.txt: OK\n");
+    }
+}
+
+#[test]
+fn cityhash64_seed0_without_seed_is_a_usage_error() {
+    let sandbox = Sandbox::new();
+    // A missing file shows that no input is read: reading it would fail
+    // with status 1 instead.
+    for args in [
+        &["hash", "-a", "cityhash64", "--seed0", "7", "missing.bin"][..],
+        &["check", "-a", "cityhash64", "--seed0", "7", "missing.sums"][..],
+        &[
+            "check",
+            "-a",
+            "cityhash64",
+            "--seed0",
+            "7",
+            "--expect",
+            CITYHASH64_ABC,
+            "missing.bin",
+        ][..],
+    ] {
+        assert_usage_error(
+            &sandbox.run(args),
+            "--seed0: cityhash64 takes seed0 only together with seed",
+        );
+    }
+    let output = sandbox.pipe(&["hash", "-a", "cityhash64", "--seed0", "0"], b"abc");
+    assert_usage_error(
+        &output,
+        "--seed0: cityhash64 takes seed0 only together with seed",
+    );
+}
+
+#[test]
+fn cityhash64_seed0_with_another_algorithm_is_a_usage_error() {
+    let sandbox = Sandbox::new();
+    for (name, extra) in [
+        ("xxh64", &["--seed", "5"][..]),
+        ("farmhash-fingerprint64", &[][..]),
+        ("sha256", &[][..]),
+    ] {
+        for command in ["hash", "check"] {
+            let mut args = vec![command, "-a", name];
+            args.extend(extra);
+            args.extend(["--seed0", "7", "missing.bin"]);
+            assert_usage_error(
+                &sandbox.run(&args),
+                &format!("--seed0: {name} does not support the seed0 parameter"),
+            );
+        }
+    }
 }
 
 // FarmHash Fingerprint64. CLI tests use the prefix `farmhash_fingerprint64_`.
@@ -10230,4 +10429,187 @@ fn base64_forced_check_rejects_hex() {
             assert_eq!(output.status.code(), Some(2), "{algorithm} {command}");
         }
     }
+}
+
+/// A 136-byte XXH3 custom secret in hex: byte i is (37 i + 11) mod 256, the
+/// secret of `tests/vectors/xxh3-*/reference-lengths-secret-136.tsv`.
+fn xxh3_secret_136() -> String {
+    (0..136usize)
+        .map(|i| format!("{:02x}", (37 * i + 11) % 256))
+        .collect()
+}
+
+/// The XXH3 default secret, section "Seed and Secret" of the specification.
+const XXH3_DEFAULT_SECRET: &str = "b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db7240a4a4b7b3671f\
+    cb79e64eccc0e578825ad07dccff7221b8084674f743248ee03590e6813a264c\
+    3c2852bb91c300cb88d0658b1b532ea371644897a20df94e3819ef46a9deacd8\
+    a8fa763fe39c343ff9dcbbc7c70b4f1d8a51e04bcdb45931c89f7ec9d9787364\
+    eac5ac8334d3ebc3c581a0fffa1363eb170ddd51b7f0da49d316552629d4689e\
+    2b16be587d47a1fc8ff8b8d17ad031ce45cb3a8f95160428afd7fbcabb4b407e";
+
+/// The pattern input of the reference sets: byte i is i mod 251.
+fn xxh3_pattern(len: usize) -> Vec<u8> {
+    (0..len).map(|i| (i % 251) as u8).collect()
+}
+
+/// `--key` with a 136-byte secret against two rows of the reference set
+/// (`short` for 3 bytes, `long` for 1,000), through `hash`, `check`,
+/// `check --expect` and `hash --expect`.
+fn check_xxh3_key(name: &str, short: &str, long: &str) {
+    let sandbox = Sandbox::new();
+    let key = xxh3_secret_136();
+    sandbox.write("short.bin", &xxh3_pattern(3));
+    sandbox.write("long.bin", &xxh3_pattern(1000));
+    let sums = sandbox.run(&["hash", "-a", name, "--key", &key, "short.bin", "long.bin"]);
+    assert_success(
+        Sandbox::new().pipe(&["hash", "-a", name, "--key", &key], &xxh3_pattern(3)),
+        &format!("{short}  -\n"),
+    );
+    assert_eq!(sums.status.code(), Some(0));
+    assert_eq!(
+        stdout(&sums),
+        format!("{short}  short.bin\n{long}  long.bin\n")
+    );
+    sandbox.write("sums", &sums.stdout);
+    assert_success(
+        sandbox.run(&["check", "-a", name, "--key", &key, "sums"]),
+        "short.bin: OK\nlong.bin: OK\n",
+    );
+    let output = sandbox.run(&["check", "-a", name, "sums"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.stdout, b"short.bin: FAILED\nlong.bin: FAILED\n");
+    assert_success(
+        sandbox.run(&[
+            "check", "-a", name, "--key", &key, "--expect", long, "long.bin",
+        ]),
+        "long.bin: OK\n",
+    );
+    assert_success(
+        sandbox.run(&[
+            "hash", "-a", name, "--key", &key, "--expect", long, "long.bin",
+        ]),
+        "long.bin: OK\n",
+    );
+    // --simd and --jobs change nothing.
+    for extra in [&["--simd"][..], &["--jobs", "4"][..], &["--jobs", "1"][..]] {
+        let mut args = vec!["hash", "-a", name, "--key", &key];
+        args.extend_from_slice(extra);
+        args.extend(["short.bin", "long.bin"]);
+        let output = sandbox.run(&args);
+        if extra == ["--simd"] && output.status.code() == Some(2) {
+            // A build without the `simd` feature rejects --simd.
+            continue;
+        }
+        assert_eq!(output.status.code(), Some(0), "{extra:?}");
+        assert_eq!(output.stdout, sums.stdout, "{extra:?}");
+    }
+}
+
+/// The default secret as `--key` gives the digest without options, for
+/// short, medium and long inputs.
+fn check_xxh3_default_secret_key(name: &str) {
+    let sandbox = Sandbox::new();
+    let key = XXH3_DEFAULT_SECRET.replace(' ', "");
+    assert_eq!(key.len(), 384);
+    for len in [0, 3, 100, 200, 241, 5000] {
+        let input = xxh3_pattern(len);
+        let plain = sandbox.pipe(&["hash", "-a", name], &input);
+        let keyed = sandbox.pipe(&["hash", "-a", name, "--key", &key], &input);
+        assert_eq!(plain.status.code(), Some(0));
+        assert_eq!(keyed.status.code(), Some(0));
+        assert_eq!(keyed.stdout, plain.stdout, "length {len}");
+    }
+}
+
+/// A seed with a key and a key of a wrong length are usage errors before
+/// any input is read.
+fn check_xxh3_bad_keys(name: &str) {
+    let sandbox = Sandbox::new();
+    let key = xxh3_secret_136();
+    for command in ["hash", "check"] {
+        for seed in ["0", "1"] {
+            let output = sandbox.pipe(
+                &[
+                    command,
+                    "-a",
+                    name,
+                    "--seed",
+                    seed,
+                    "--key",
+                    &key,
+                    "missing.txt",
+                ],
+                b"",
+            );
+            assert_usage_error(
+                &output,
+                &format!("--key: {name} takes either seed or key, not both"),
+            );
+            assert!(!String::from_utf8_lossy(&output.stderr).contains("missing"));
+        }
+        for (key, len) in [(key[..270].to_owned(), 135), ("00".repeat(4097), 4097)] {
+            let output = sandbox.pipe(&[command, "-a", name, "--key", &key, "missing.txt"], b"");
+            assert_usage_error(
+                &output,
+                &format!(
+                    "--key: {name} takes a key of 136 to 4096 bytes, not {len} \
+                     (272 to 8192 hex digits)"
+                ),
+            );
+            assert!(!String::from_utf8_lossy(&output.stderr).contains("missing"));
+        }
+    }
+    // The longest key is accepted.
+    let output = sandbox.pipe(&["hash", "-a", name, "--key", &"ab".repeat(4096)], b"abc");
+    assert_eq!(output.status.code(), Some(0));
+}
+
+#[test]
+fn xxh3_64_key_is_a_custom_secret() {
+    check_xxh3_key("xxh3-64", "55306a4a2843af15", "49c26ad7333b0e11");
+}
+
+#[test]
+fn xxh3_128_key_is_a_custom_secret() {
+    check_xxh3_key(
+        "xxh3-128",
+        "0e36fc0b1a16787255306a4a2843af15",
+        "f2e6df669495e1c249c26ad7333b0e11",
+    );
+}
+
+#[test]
+fn xxh3_64_default_secret_as_key_is_the_default() {
+    check_xxh3_default_secret_key("xxh3-64");
+}
+
+#[test]
+fn xxh3_128_default_secret_as_key_is_the_default() {
+    check_xxh3_default_secret_key("xxh3-128");
+}
+
+#[test]
+fn xxh3_64_seed_with_key_and_wrong_key_lengths_are_usage_errors() {
+    check_xxh3_bad_keys("xxh3-64");
+}
+
+#[test]
+fn xxh3_128_seed_with_key_and_wrong_key_lengths_are_usage_errors() {
+    check_xxh3_bad_keys("xxh3-128");
+}
+
+#[test]
+fn xxh3_64_algorithms_shows_the_key() {
+    let output = Sandbox::new().run(&["algorithms", "xxh3-64"]);
+    assert_eq!(output.status.code(), Some(0));
+    let text = stdout(&output);
+    assert!(text.contains("parameters: seed, key\n"), "{text}");
+    assert!(
+        text.contains(
+            "key: --key HEX, a custom secret of 136 to 4096 bytes (272 to 8192 hex digits), \
+             optionally after 0x; used in place of the default secret; no default key; \
+             cannot be combined with --seed;"
+        ),
+        "{text}"
+    );
 }

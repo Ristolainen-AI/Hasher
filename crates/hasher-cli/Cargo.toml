@@ -19,5 +19,5 @@ simd = ["hasher/simd"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-hasher = { path = "../hasher", version = "0.2.0", features = ["all"] }
+hasher = { path = "../hasher", version = "0.2.1", features = ["all"] }
 rayon = "1.12"
