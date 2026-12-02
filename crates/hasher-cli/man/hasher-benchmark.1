@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH hasher-benchmark 1 "" "hasher 0.4.0"
+.SH NAME
+hasher\-benchmark \- Measure in\-memory hashing throughput on this machine
+.SH SYNOPSIS
+\fBhasher benchmark\fR [\fB\-a\fR|\fB\-\-algorithm\fR] [\fB\-j\fR|\fB\-\-jobs\fR] [\fB\-\-size\fR] [\fB\-\-min\-time\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Measure in\-memory hashing throughput on this machine
+.SH OPTIONS
+.TP
+\fB\-a\fR, \fB\-\-algorithm\fR \fI<NAME>\fR
+Algorithm to measure; repeat the option for several [default: every algorithm]
+.TP
+\fB\-\-size\fR \fI<MIB>\fR [default: 64]
+Size of the large input in MiB: an integer from 1 to 1024
+.TP
+\fB\-\-min\-time\fR \fI<MS>\fR [default: 200]
+Minimum time per measurement in milliseconds: an integer from 0 to 10000; 0 times a single pass
+.TP
+\fB\-\-json\fR
+Print the results as one JSON document instead of the header and table
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH PERFORMANCE
+.TP
+\fB\-j\fR, \fB\-\-jobs\fR \fI<N>\fR
+Threads for the JOBS and SIMD+JOBS columns: an unsigned decimal integer from 1 to 32; repeat the option or separate values with commas to measure several counts [default: the logical CPUs, at most 32]
+
+With several counts, such as `\-j 2,4,8` or `\-j 2 \-j 8`, every count gets its own pair of columns, headed `JOBS=N` and `SIMD+JOBS=N`, in ascending order; a count given twice is measured once.

@@ -7,6 +7,11 @@ mod cli;
 mod expect;
 mod hash;
 mod label;
+// The man pages describe the default build: without the `simd` feature
+// `--simd` is hidden from the help, so they are generated and checked only
+// with it.
+#[cfg(all(test, feature = "simd"))]
+mod man;
 mod schedule;
 
 use clap::{Parser, ValueEnum};
@@ -19,8 +24,98 @@ use std::{
     process::ExitCode,
 };
 
-/// Parses `args` (without the program name) and runs the selected command.
+/// The exit status of a run whose standard output was closed by its reader,
+/// as in `hasher hash * | head -1`: 128 + 13 (SIGPIPE), the status a shell
+/// reports for a process that SIGPIPE killed. Rust ignores SIGPIPE, so the
+/// write fails with `BrokenPipe` instead; the same number is used on every
+/// platform.
+const BROKEN_PIPE_STATUS: u8 = 141;
+
+/// Parses `args` (without the program name), runs the selected command and
+/// flushes `output`. A `BrokenPipe` from `output` stops the run with
+/// [`BROKEN_PIPE_STATUS`] and nothing on `errors`; any other failure to write
+/// or flush `output` is reported on `errors` as `hasher: {error}` with exit
+/// status 1. A `BrokenPipe` from `errors` is ignored. Only another failure of
+/// `errors`, or an error that did not arise in `output`, is returned as `Err`.
 fn run(
+    args: impl IntoIterator<Item = OsString>,
+    stdin_is_terminal: bool,
+    input: impl Read,
+    output: impl Write,
+    errors: impl Write,
+) -> io::Result<u8> {
+    let mut output = Output {
+        inner: output,
+        failed: false,
+    };
+    let mut errors = Diagnostics(errors);
+    let result = dispatch(args, stdin_is_terminal, input, &mut output, &mut errors)
+        .and_then(|code| output.flush().map(|()| code));
+    match result {
+        // Told apart by where the error arose, not by its kind alone: a read
+        // error never sets `failed`.
+        Err(error) if output.failed => {
+            if error.kind() == io::ErrorKind::BrokenPipe {
+                Ok(BROKEN_PIPE_STATUS)
+            } else {
+                writeln!(errors, "hasher: {error}")?;
+                errors.flush()?;
+                Ok(1)
+            }
+        }
+        result => result,
+    }
+}
+
+/// Standard output, which records whether a write or flush failed.
+struct Output<W> {
+    inner: W,
+    failed: bool,
+}
+
+impl<W: Write> Write for Output<W> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.inner
+            .write(bytes)
+            .inspect_err(|error| self.record(error))
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush().inspect_err(|error| self.record(error))
+    }
+}
+
+impl<W> Output<W> {
+    /// `write_all` retries an interrupted write, so that is no failure.
+    fn record(&mut self, error: &io::Error) {
+        if error.kind() != io::ErrorKind::Interrupted {
+            self.failed = true;
+        }
+    }
+}
+
+/// Standard error, on which a `BrokenPipe` is ignored: a diagnostic that
+/// cannot be delivered does not change the run or its exit status.
+struct Diagnostics<W>(W);
+
+impl<W: Write> Write for Diagnostics<W> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        match self.0.write(bytes) {
+            Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(bytes.len()),
+            result => result,
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        match self.0.flush() {
+            Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+            result => result,
+        }
+    }
+}
+
+/// Parses `args` and runs the selected command.
+fn dispatch(
     args: impl IntoIterator<Item = OsString>,
     stdin_is_terminal: bool,
     mut input: impl Read,
@@ -368,8 +463,10 @@ mod tests {
         list.iter().map(OsString::from).collect()
     }
 
+    /// Fails every write, or only flushes, with an error of `kind`.
     struct FaultyOutput {
         fail_on_flush: bool,
+        kind: io::ErrorKind,
     }
 
     impl Write for FaultyOutput {
@@ -377,12 +474,42 @@ mod tests {
             if self.fail_on_flush {
                 Ok(bytes.len())
             } else {
-                Err(io::ErrorKind::BrokenPipe.into())
+                Err(io::Error::new(self.kind, "test failure"))
             }
         }
 
         fn flush(&mut self) -> io::Result<()> {
-            Err(io::ErrorKind::BrokenPipe.into())
+            Err(io::Error::new(self.kind, "test failure"))
+        }
+    }
+
+    /// The error kinds the output tests inject: a closed pipe and another.
+    const OUTPUT_FAILURES: [io::ErrorKind; 2] = [io::ErrorKind::BrokenPipe, io::ErrorKind::Other];
+
+    /// Checks the result of a run whose output failed with `kind`: a closed
+    /// pipe ends it with status 141 and no diagnostic, another error with
+    /// status 1 and `hasher: {error}`.
+    fn assert_output_failure(
+        command: &[&str],
+        input: impl Read,
+        output: impl Write,
+        kind: io::ErrorKind,
+    ) {
+        let mut errors = Vec::new();
+        let status = run(args(command), false, input, output, &mut errors).unwrap();
+        let errors = String::from_utf8(errors).unwrap();
+        if kind == io::ErrorKind::BrokenPipe {
+            assert_eq!(
+                (status, errors.as_str()),
+                (BROKEN_PIPE_STATUS, ""),
+                "{command:?}"
+            );
+        } else {
+            assert_eq!(status, 1, "{command:?}");
+            assert!(
+                errors.ends_with("hasher: test failure\n"),
+                "{command:?}: {errors}"
+            );
         }
     }
 
@@ -392,21 +519,38 @@ mod tests {
         for command in [
             &["hash"][..],
             &["list"][..],
+            &["algorithms", "sha256"][..],
             &["--help"][..],
+            &["--version"][..],
             &benchmark[..],
         ] {
             for fail_on_flush in [false, true] {
-                let error = run(
-                    args(command),
-                    false,
-                    &b"abc"[..],
-                    FaultyOutput { fail_on_flush },
-                    io::sink(),
-                )
-                .expect_err("output failure");
-                assert_eq!(error.kind(), io::ErrorKind::BrokenPipe);
+                for kind in OUTPUT_FAILURES {
+                    let output = FaultyOutput {
+                        fail_on_flush,
+                        kind,
+                    };
+                    assert_output_failure(command, &b"abc"[..], output, kind);
+                }
             }
         }
+    }
+
+    /// A read error of kind `BrokenPipe` is a failed input, not a closed
+    /// output: it is reported and the run goes on.
+    #[test]
+    fn a_broken_pipe_on_input_is_a_read_error() {
+        struct BrokenInput;
+        impl Read for BrokenInput {
+            fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+                Err(io::Error::new(io::ErrorKind::BrokenPipe, "input pipe"))
+            }
+        }
+        let (status, output, errors) = run_text(&["hash", "-"], false, BrokenInput);
+        assert_eq!(
+            (status, output.as_str(), errors.as_str()),
+            (1, "", "hasher: -: input pipe\n")
+        );
     }
 
     const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
@@ -414,7 +558,7 @@ mod tests {
     /// A sumfile line naming this crate's manifest, verified or not by `digest`.
     fn manifest_line(digest: &str) -> Vec<u8> {
         let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
-        format!("{digest}  {}\n", label::path_label(manifest.as_os_str())).into_bytes()
+        format!("{}\n", label::digest_line(digest, manifest.as_os_str())).into_bytes()
     }
 
     #[test]
@@ -432,38 +576,51 @@ mod tests {
         ];
         for (command, input) in &cases {
             for fail_on_flush in [false, true] {
-                let error = run(
-                    args(command),
-                    false,
-                    &input[..],
-                    FaultyOutput { fail_on_flush },
-                    io::sink(),
-                )
-                .expect_err("output failure");
-                assert_eq!(error.kind(), io::ErrorKind::BrokenPipe, "{command:?}");
+                for kind in OUTPUT_FAILURES {
+                    let output = FaultyOutput {
+                        fail_on_flush,
+                        kind,
+                    };
+                    assert_output_failure(command, &input[..], output, kind);
+                }
             }
         }
     }
 
     #[test]
     fn reports_error_stream_failures() {
-        let cases: [(&[&str], &[u8]); 4] = [
-            (&["hash", "missing-file"], b""),
-            (&["hash", "-", "-"], b""),
-            (&["check", "-"], b"not a digest line\n"),
-            (&["check", "-"], b""),
+        let cases: [(&[&str], &[u8], u8); 4] = [
+            (&["hash", "missing-file"], b"", 1),
+            (&["hash", "-", "-"], b"", 2),
+            (&["check", "-"], b"not a digest line\n", 1),
+            (&["check", "-"], b"", 1),
         ];
-        for (command, input) in cases {
+        for (command, input, status) in cases {
             for fail_on_flush in [false, true] {
                 let error = run(
                     args(command),
                     false,
                     input,
                     io::sink(),
-                    FaultyOutput { fail_on_flush },
+                    FaultyOutput {
+                        fail_on_flush,
+                        kind: io::ErrorKind::Other,
+                    },
                 )
                 .expect_err("error stream failure");
-                assert_eq!(error.kind(), io::ErrorKind::BrokenPipe, "{command:?}");
+                assert_eq!(error.kind(), io::ErrorKind::Other, "{command:?}");
+                // A closed stderr is ignored: the run ends as it would have.
+                let result = run(
+                    args(command),
+                    false,
+                    input,
+                    io::sink(),
+                    FaultyOutput {
+                        fail_on_flush,
+                        kind: io::ErrorKind::BrokenPipe,
+                    },
+                );
+                assert_eq!(result.unwrap(), status, "{command:?}");
             }
         }
     }
@@ -912,15 +1069,13 @@ mod tests {
         ];
         for (command, input) in cases {
             for fail_on_flush in [false, true] {
-                let error = run(
-                    args(command),
-                    false,
-                    input,
-                    FaultyOutput { fail_on_flush },
-                    io::sink(),
-                )
-                .expect_err("output failure");
-                assert_eq!(error.kind(), io::ErrorKind::BrokenPipe, "{command:?}");
+                for kind in OUTPUT_FAILURES {
+                    let output = FaultyOutput {
+                        fail_on_flush,
+                        kind,
+                    };
+                    assert_output_failure(command, input, output, kind);
+                }
             }
         }
     }
@@ -1038,15 +1193,15 @@ mod tests {
         let check_args = ["check", "-j", "2", sumfile.to_str().unwrap(), "-"];
         for command in [&hash_args[..], &check_args[..]] {
             let reads = Rc::new(Cell::new(0));
-            let error = run(
+            let status = run(
                 args(command),
                 false,
                 CountingReader(Rc::clone(&reads)),
                 FailAfterLines { lines: 20 },
                 io::sink(),
             )
-            .expect_err("output failure");
-            assert_eq!(error.kind(), io::ErrorKind::BrokenPipe, "{command:?}");
+            .unwrap();
+            assert_eq!(status, BROKEN_PIPE_STATUS, "{command:?}");
             // Stdin comes after every window, so it is never read.
             assert_eq!(reads.get(), 0, "{command:?}");
         }

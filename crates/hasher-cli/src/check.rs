@@ -1,7 +1,7 @@
 use crate::{
     cli::{self, AlgorithmName, CheckArgs},
     expect::{self, DigestForm, Verdicts},
-    label::{path_label, unescape_borrowed},
+    label::{self, path_label, unescape_borrowed},
     schedule::{self, Executor, Outcome},
 };
 use clap::{ValueEnum, error::ErrorKind};
@@ -129,18 +129,24 @@ pub(crate) fn run(
                     return None;
                 }
                 lines_seen = true;
-                Some(match parse_line(line, hex_digits, plausible, form) {
-                    Ok((expected, label, path)) => Entry::Verify {
-                        expected,
-                        label,
-                        path,
+                Some(
+                    match parse_line(line, args.algorithm, hex_digits, plausible, form) {
+                        Ok((expected, label, path)) => Entry::Verify {
+                            expected,
+                            label,
+                            path,
+                        },
+                        Err(LineError::Malformed) => Entry::Malformed { line: index + 1 },
+                        Err(LineError::WrongLength { digits }) => Entry::WrongLength {
+                            line: index + 1,
+                            digits,
+                        },
+                        Err(LineError::OtherAlgorithm { algorithm }) => Entry::OtherAlgorithm {
+                            line: index + 1,
+                            algorithm,
+                        },
                     },
-                    Err(LineError::Malformed) => Entry::Malformed { line: index + 1 },
-                    Err(LineError::WrongLength { digits }) => Entry::WrongLength {
-                        line: index + 1,
-                        digits,
-                    },
-                })
+                )
             });
         // Every digest line goes to `work`, which hashes a regular file and
         // returns any other open handle unread, for the sink to read here.
@@ -154,7 +160,9 @@ pub(crate) fn run(
                         cli::digest_reader(algorithm, &params, &execution, file, threads)
                     })
                 }
-                Entry::Malformed { .. } | Entry::WrongLength { .. } => Outcome::Local,
+                Entry::Malformed { .. }
+                | Entry::WrongLength { .. }
+                | Entry::OtherAlgorithm { .. } => Outcome::Local,
             },
             |entry, outcome| {
                 let result = match outcome {
@@ -200,6 +208,16 @@ pub(crate) fn run(
                         )?;
                         failed = true;
                     }
+                    (Entry::OtherAlgorithm { line, algorithm }, _) => {
+                        let tag = &algorithm.names()[0];
+                        let selected = &args.algorithm.names()[0];
+                        writeln!(
+                            errors,
+                            "hasher: {sumfile_label}:{line}: line is for {tag}, not {selected}; \
+                             use -a {tag}"
+                        )?;
+                        failed = true;
+                    }
                     (Entry::Verify { .. }, None) => {
                         unreachable!("every digest line is given to work")
                     }
@@ -224,11 +242,18 @@ enum Entry<'a> {
     /// A digest line whose digest has `digits` hex digits, not the number the
     /// selected algorithm and output length give; numbered from 1.
     WrongLength { line: usize, digits: usize },
+    /// A tagged digest line whose tag names `algorithm`, not the selected
+    /// one; numbered from 1.
+    OtherAlgorithm {
+        line: usize,
+        algorithm: AlgorithmName,
+    },
     /// A digest line, whose file is opened by the scheduler's `work`;
-    /// `expected` is the digest as written, hex or base64.
+    /// `expected` is the digest as written, hex or base64, and `label` the
+    /// escaped name for status lines and diagnostics.
     Verify {
         expected: &'a str,
-        label: &'a str,
+        label: Cow<'a, str>,
         path: Cow<'a, OsStr>,
     },
 }
@@ -241,38 +266,83 @@ enum LineError {
     /// A digest line in every respect but the digest's length: `digits` hex
     /// digits instead of the selected algorithm's.
     WrongLength { digits: usize },
+    /// A tagged line for another algorithm than the selected one.
+    OtherAlgorithm { algorithm: AlgorithmName },
 }
 
-/// Splits `{digest}  {label}` into the digest as written, the label as
-/// written, and the unescaped path. The digest is hex or base64, told apart
-/// as [`expect::decode_digest`] does with `form`: by default a field made
-/// only of hex digits is hex, and any other field must be the canonical
-/// padded base64 of a digest of `hex_digits / 2` bytes; with
-/// [`DigestForm::Base64`] every field must be that base64, and a field that
-/// is not is malformed, never a wrong length. Rejects a malformed line, including an empty
-/// digest, a field that is neither form, an empty label, the label `-`, and
-/// any raw byte outside `0x20` to `0x7E`. A line that is well formed but
-/// whose hex digest is not `hex_digits` hex digits is
-/// [`LineError::WrongLength`] only when the digest is plausible, an even
-/// number of at least `plausible` hex digits (see [`min_plausible_digits`]);
-/// any other width is malformed. Base64 of another length is malformed.
+/// A digest line parsed by [`parse_line`]: the digest as written, the label
+/// for status lines and diagnostics, and the path to open.
+type Parsed<'a> = (&'a str, Cow<'a, str>, Cow<'a, OsStr>);
+
+/// Parses one sumfile line into the digest as written, the label for status
+/// lines and diagnostics, and the path. Three forms are read, each optionally
+/// preceded by one backslash: `{digest}  {name}` (text mode), `{digest}
+/// *{name}` (the GNU binary-mode marker, which has no other effect) and the
+/// BSD tagged form `{TAG} ({name}) = {digest}`, split at the first ` (` and
+/// the last `) = `. After a leading backslash the name is unescaped (`\\`,
+/// `\n`, `\r`, `\xhh`; see [`label::unescape`]); without one it is taken
+/// literally (the GNU rule). A tag is resolved by [`resolve_tag`]: one that
+/// names no algorithm is malformed, and one that names another algorithm than
+/// `selected` is [`LineError::OtherAlgorithm`], checked before the digest.
+///
+/// The digest is hex or base64, told apart as [`expect::decode_digest`] does
+/// with `form`: by default a field made only of hex digits is hex, and any
+/// other field must be the canonical padded base64 of a digest of
+/// `hex_digits / 2` bytes; with [`DigestForm::Base64`] every field must be
+/// that base64, and a field that is not is malformed, never a wrong length.
+/// Rejects a malformed line, including an empty digest, a field that is
+/// neither form, an empty name, the name `-`, and any raw byte outside `0x20`
+/// to `0x7E`. A line that is well formed but whose hex digest is not
+/// `hex_digits` hex digits is [`LineError::WrongLength`] only when the digest
+/// is plausible, an even number of at least `plausible` hex digits (see
+/// [`min_plausible_digits`]); any other width is malformed. Base64 of another
+/// length is malformed.
 fn parse_line(
     line: &[u8],
+    selected: AlgorithmName,
     hex_digits: usize,
     plausible: usize,
     form: DigestForm,
-) -> Result<(&str, &str, Cow<'_, OsStr>), LineError> {
+) -> Result<Parsed<'_>, LineError> {
     let line = std::str::from_utf8(line).map_err(|_| LineError::Malformed)?;
-    let (digest, label) = line.split_once("  ").ok_or(LineError::Malformed)?;
+    let (escaped, line) = match line.strip_prefix('\\') {
+        Some(rest) => (true, rest),
+        None => (false, line),
+    };
+    let plain = line.split_once(' ').and_then(|(digest, rest)| {
+        rest.strip_prefix([' ', '*'])
+            .map(|name| (None, digest, name))
+    });
+    let (tag, digest, name) = match plain {
+        Some(plain) => plain,
+        None => {
+            let (tag, rest) = line.split_once(" (").ok_or(LineError::Malformed)?;
+            let (name, digest) = rest.rsplit_once(") = ").ok_or(LineError::Malformed)?;
+            (Some(tag), digest, name)
+        }
+    };
+    if name.is_empty() || name == "-" {
+        return Err(LineError::Malformed);
+    }
+    let (label, path) = if escaped {
+        (
+            Cow::Borrowed(name),
+            unescape_borrowed(name).ok_or(LineError::Malformed)?,
+        )
+    } else {
+        label::literal(name).ok_or(LineError::Malformed)?
+    };
+    if let Some(tag) = tag {
+        let algorithm = resolve_tag(tag).ok_or(LineError::Malformed)?;
+        if algorithm != selected {
+            return Err(LineError::OtherAlgorithm { algorithm });
+        }
+    }
     let hex = form == DigestForm::Detect && digest.bytes().all(|byte| byte.is_ascii_hexdigit());
-    if digest.is_empty()
-        || (!hex && expect::decode_digest(digest, hex_digits / 2, form).is_none())
-        || label.is_empty()
-        || label == "-"
+    if digest.is_empty() || (!hex && expect::decode_digest(digest, hex_digits / 2, form).is_none())
     {
         return Err(LineError::Malformed);
     }
-    let path = unescape_borrowed(label).ok_or(LineError::Malformed)?;
     if hex && digest.len() != hex_digits {
         if digest.len() % 2 == 0 && digest.len() >= plausible {
             return Err(LineError::WrongLength {
@@ -282,6 +352,18 @@ fn parse_line(
         return Err(LineError::Malformed);
     }
     Ok((digest, label, path))
+}
+
+/// The algorithm a BSD tag names: the tag lowercased, with `/` and `_`
+/// replaced by `-`, equal to a canonical name or alias of [`AlgorithmName`]
+/// treated the same way, so `SHA256`, `SHA512/256` and `SHA3_256` resolve.
+fn resolve_tag(tag: &str) -> Option<AlgorithmName> {
+    let normalize = |name: &str| name.to_ascii_lowercase().replace(['/', '_'], "-");
+    let tag = normalize(tag);
+    AlgorithmName::value_variants()
+        .iter()
+        .copied()
+        .find(|algorithm| algorithm.names().iter().any(|name| normalize(name) == tag))
 }
 
 /// The fewest hex digits a digest field may have to count as a digest of the
@@ -338,6 +420,16 @@ mod tests {
 
     const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
+    /// [`super::parse_line`] with SHA-256 selected, for lines without a tag.
+    fn parse_line(
+        line: &[u8],
+        hex_digits: usize,
+        plausible: usize,
+        form: DigestForm,
+    ) -> Result<Parsed<'_>, LineError> {
+        super::parse_line(line, AlgorithmName::Sha256, hex_digits, plausible, form)
+    }
+
     #[test]
     fn parse_line_rejects_empty_and_stdin_labels() {
         for label in ["", "-"] {
@@ -371,7 +463,7 @@ mod tests {
             format!("{short} file"),
             format!("{short}  "),
             format!("{short}  -"),
-            format!("{short}  bad\\escape"),
+            format!("\\{short}  bad\\escape"),
             format!("{}  file", "z".repeat(60)),
             "  file".to_owned(),
         ] {
@@ -452,7 +544,7 @@ mod tests {
         const ABC64: &str = "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=";
         let line = format!("{ABC64}  file");
         let (digest, label, _) = parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).unwrap();
-        assert_eq!((digest, label), (ABC64, "file"));
+        assert_eq!((digest, label.as_ref()), (ABC64, "file"));
         // CRC-16/XMODEM and CRC-32, where hex and base64 have the same length.
         assert_eq!(
             parse_line(b"ndY=  f", 4, 4, DigestForm::Detect).unwrap().0,
@@ -526,7 +618,121 @@ mod tests {
             DigestForm::Detect,
         )
         .unwrap();
-        assert_eq!((hex, label), (ABC, " two  spaces "));
+        assert_eq!((hex, label.as_ref()), (ABC, " two  spaces "));
         assert_eq!(path, OsStr::new(" two  spaces "));
+    }
+
+    #[test]
+    fn parse_line_reads_the_binary_marker() {
+        let line = format!("{ABC} *a.txt");
+        let (_, label, path) = parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).unwrap();
+        assert_eq!(
+            (label.as_ref(), path.as_ref()),
+            ("a.txt", OsStr::new("a.txt"))
+        );
+        let line = format!("{ABC}  *a.txt");
+        let (_, _, path) = parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).unwrap();
+        assert_eq!(path, OsStr::new("*a.txt"));
+        for line in [format!("{ABC} *"), format!("{ABC} -a"), format!("{ABC} *-")] {
+            assert_eq!(
+                parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).err(),
+                Some(LineError::Malformed),
+                "{line:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_line_unescapes_only_after_a_leading_backslash() {
+        let line = format!("\\{ABC}  a\\\\b\\nc\\rd\\x09");
+        let (digest, label, path) = parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).unwrap();
+        assert_eq!((digest, label.as_ref()), (ABC, "a\\\\b\\nc\\rd\\x09"));
+        assert_eq!(path, OsStr::new("a\\b\nc\rd\t"));
+        let line = format!("{ABC}  a\\\\b\\n");
+        let (_, label, path) = parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).unwrap();
+        assert_eq!(path, OsStr::new("a\\\\b\\n"));
+        assert_eq!(label, "a\\\\\\\\b\\\\n");
+        for line in [
+            format!("\\{ABC}  a\\tb"),
+            format!("\\{ABC}  a\\"),
+            format!("\\\\{ABC}  a"),
+        ] {
+            assert_eq!(
+                parse_line(line.as_bytes(), 64, 4, DigestForm::Detect).err(),
+                Some(LineError::Malformed),
+                "{line:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_line_reads_tagged_lines() {
+        fn parse(
+            line: &str,
+            selected: AlgorithmName,
+        ) -> Result<(String, String, std::ffi::OsString), LineError> {
+            super::parse_line(line.as_bytes(), selected, 64, 4, DigestForm::Detect).map(
+                |(digest, label, path)| (digest.to_owned(), label.into_owned(), path.into_owned()),
+            )
+        }
+        let sha256 = AlgorithmName::Sha256;
+        let (digest, label, path) = parse(&format!("SHA256 (a.txt) = {ABC}"), sha256).unwrap();
+        assert_eq!(
+            (digest.as_str(), label.as_str(), path.as_os_str()),
+            (ABC, "a.txt", OsStr::new("a.txt"))
+        );
+        let (_, _, path) = parse(&format!("SHA256 (x) = y) = {ABC}"), sha256).unwrap();
+        assert_eq!(path, OsStr::new("x) = y"));
+        let (_, _, path) = parse(&format!("\\SHA256 (a\\nb) = {ABC}"), sha256).unwrap();
+        assert_eq!(path, OsStr::new("a\nb"));
+        let (_, _, path) = parse(
+            &format!("SHA512/256 (f) = {ABC}"),
+            AlgorithmName::Sha512_256,
+        )
+        .unwrap();
+        assert_eq!(path, OsStr::new("f"));
+        // The tag is checked before the digest's length.
+        assert_eq!(
+            parse(&format!("SHA512 (f) = {ABC}{ABC}"), sha256).err(),
+            Some(LineError::OtherAlgorithm {
+                algorithm: AlgorithmName::Sha512
+            })
+        );
+        assert_eq!(
+            parse(&format!("SHA256 (f) = {}", &ABC[..60]), sha256).err(),
+            Some(LineError::WrongLength { digits: 60 })
+        );
+        for line in [
+            format!("NOPE (f) = {ABC}"),
+            format!("SHA256 (f)= {ABC}"),
+            format!("SHA256 () = {ABC}"),
+            format!("SHA256 (-) = {ABC}"),
+            format!(" (f) = {ABC}"),
+        ] {
+            assert_eq!(
+                parse(&line, sha256).err(),
+                Some(LineError::Malformed),
+                "{line:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn tags_resolve_to_canonical_names_and_aliases() {
+        for (tag, algorithm) in [
+            ("SHA256", AlgorithmName::Sha256),
+            ("SHA-256", AlgorithmName::Sha256),
+            ("SHA512/256", AlgorithmName::Sha512_256),
+            ("SHA512_224", AlgorithmName::Sha512_224),
+            ("SHA3-256", AlgorithmName::Sha3_256),
+            ("SHA3_256", AlgorithmName::Sha3_256),
+            ("MD5", AlgorithmName::Md5),
+            ("BLAKE3", AlgorithmName::Blake3),
+        ] {
+            assert_eq!(resolve_tag(tag), Some(algorithm), "{tag}");
+        }
+        for tag in ["BLAKE2b", "SHA", "", "sha256 "] {
+            assert_eq!(resolve_tag(tag), None, "{tag}");
+        }
     }
 }

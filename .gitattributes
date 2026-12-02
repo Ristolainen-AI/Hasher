@@ -11,3 +11,5 @@ tests/vectors/keccak-256/kat/*.txt -text
 tests/vectors/siphash-2-4/reference/vectors.h -text
 # The Whirlpool reference package test vectors are vendored byte-for-byte with their checksums recorded.
 tests/vectors/whirlpool/reference/*.txt -text
+# The man pages are generated with LF line endings and compared byte for byte.
+crates/hasher-cli/man/*.1 text eol=lf

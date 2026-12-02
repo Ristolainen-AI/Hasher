@@ -33,7 +33,7 @@ One page per supported algorithm, generated from a local test run by [`scripts/t
 | RIPEMD-160 | 46 | 0 | 0 | passed | [ripemd160.md](ripemd160.md) |
 | SHA-1 | 30 | 0 | 0 | passed | [sha1.md](sha1.md) |
 | SHA-224 | 36 | 0 | 0 | passed | [sha224.md](sha224.md) |
-| SHA-256 | 67 | 0 | 1 | passed | [sha256.md](sha256.md) |
+| SHA-256 | 74 | 0 | 1 | passed | [sha256.md](sha256.md) |
 | SHA-384 | 30 | 0 | 0 | passed | [sha384.md](sha384.md) |
 | SHA-512 | 31 | 0 | 0 | passed | [sha512.md](sha512.md) |
 | SHA-512/224 | 39 | 0 | 0 | passed | [sha512-224.md](sha512-224.md) |

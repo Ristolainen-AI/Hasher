@@ -1,0 +1,61 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH hasher-hash 1 "" "hasher 0.4.0"
+.SH NAME
+hasher\-hash \- Print one digest line per input
+.SH SYNOPSIS
+\fBhasher hash\fR [\fB\-a\fR|\fB\-\-algorithm\fR] [\fB\-\-expect\fR] [\fB\-\-base64\fR] [\fB\-\-seed\fR] [\fB\-\-seed0\fR] [\fB\-\-key\fR] [\fB\-\-output\-length\fR] [\fB\-j\fR|\fB\-\-jobs\fR] [\fB\-\-simd\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fIFILE\fR] 
+.SH DESCRIPTION
+Print one digest line per input
+.SH OPTIONS
+.TP
+\fB\-a\fR, \fB\-\-algorithm\fR \fI<NAME>\fR [default: sha256]
+Digest algorithm; `hasher algorithms` lists the names
+.TP
+\fB\-\-expect\fR \fI<HEX>\fR
+Compare the digest of the single input with HEX and print OK or MISMATCH
+
+HEX must have as many hex digits as the algorithm\*(Aqs digest, in either case, or be the digest in padded standard base64 (as \-\-base64 prints it). A value made only of hex digits is read as hex, anything else as padded base64. Prints `<label>: OK` and exits 0 on a match, or `<label>: MISMATCH` and exits 1. `hasher check \-\-expect` does the same with `check`\*(Aqs verdicts.
+.TP
+\fB\-\-base64\fR
+Print digests in base64 instead of hex
+
+Writes each digest in standard base64 with `=` padding (RFC 4648), as OneDrive and Microsoft Graph show QuickXorHash, instead of lowercase hex. The label and the line format are unchanged. With \-\-expect, reads that value as padded base64 only, never as hex.
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+[\fIFILE\fR]
+Files to hash in order; \- reads stdin. Without FILE, reads stdin unless it is a terminal
+.SH "ALGORITHM OPTIONS"
+.TP
+\fB\-\-seed\fR \fI<N>\fR
+Seed for the seeded algorithms [default: 0; cityhash64: none]
+
+For xxh32, xxh64, xxh3\-64, xxh3\-128 (not together with \-\-key), murmur3\-x86\-32, murmur3\-x64\-128, murmur2, cityhash64, wyhash and rapidhash\-v3. An unsigned integer in decimal, or hexadecimal after 0x; at most 4294967295 (0xffffffff) for xxh32 and the MurmurHash algorithms, a u64 for the others. The default is 0, except for cityhash64, which has no default: without \-\-seed it computes the unseeded function, with one (0 included) the seeded function, so seed 0 gives another digest; with \-\-seed0 as well, \-\-seed is the second seed of the two\-seed function.
+.TP
+\fB\-\-seed0\fR \fI<N>\fR
+First seed of the two\-seed cityhash64; needs \-\-seed [default: none]
+
+For cityhash64 only, and only together with \-\-seed: with both it computes CityHash64WithSeeds(seed0, seed1), where seed1 is \-\-seed. An unsigned 64\-bit integer in decimal, or hexadecimal after 0x. \-\-seed0 0x9ae16a3b2f90404f (k2) gives the same digest as \-\-seed alone.
+.TP
+\fB\-\-key\fR \fI<HEX>\fR
+Key in hex for SipHash, or custom secret for XXH3 (see \-\-help)
+
+Hex digits, two per byte in order, optionally after 0x. For siphash\-2\-4 and siphash\-1\-3: exactly 16 bytes (32 hex digits); the default all\-zero key makes the digest a checksum, not a MAC. For xxh3\-64 and xxh3\-128: a custom secret of 136 to 4096 bytes (272 to 8192 hex digits) used in place of the default secret, as XXH3_64bits_withSecret and XXH3_128bits_withSecret; there is no default key, and it cannot be combined with \-\-seed. Other users of this machine can see a key given here in the process list.
+.TP
+\fB\-\-output\-length\fR \fI<BYTES>\fR
+Output length in bytes for shake256, shake128 and kt128 [default: 64, 32, 32]
+
+An unsigned decimal integer from 1 to 65536. The default is 64 bytes for shake256 and 32 bytes for shake128 and kt128.
+.SH PERFORMANCE
+.TP
+\fB\-j\fR, \fB\-\-jobs\fR \fI<N>\fR
+Most files hashed at once, 1 to 32 [default: logical CPUs, at most 32]
+
+An unsigned decimal integer from 1 to 32. It is also the number of threads one input alone may use if its algorithm can split it (see `supports_parallel` in `hasher algorithms NAME`). The default is the number of logical CPUs, at most 32. The output does not depend on it.
+.TP
+\fB\-\-simd\fR
+Use accelerated back ends where this CPU has them; digests are unchanged
+
+Uses the algorithm\*(Aqs accelerated back end where this CPU supports it (the SIMD column of `hasher algorithms`). The digests and verdicts are the same with and without it.

@@ -2,7 +2,7 @@ use crate::{
     base64,
     cli::{self, HashArgs},
     expect::{self, DigestForm, Verdicts},
-    label::path_label,
+    label::{digest_line, path_label},
     schedule::{self, Executor, Outcome},
 };
 use clap::error::ErrorKind;
@@ -111,7 +111,6 @@ pub(crate) fn run(
                     cli::digest_reader(algorithm, &params, &execution, &mut *input, threads)
                 }
             };
-            let label = path_label(path.as_os_str());
             match result {
                 Ok(digest) => {
                     let text = if in_base64 {
@@ -119,9 +118,10 @@ pub(crate) fn run(
                     } else {
                         digest.to_hex()
                     };
-                    writeln!(output, "{text}  {label}")?;
+                    writeln!(output, "{}", digest_line(&text, path.as_os_str()))?;
                 }
                 Err(error) => {
+                    let label = path_label(path.as_os_str());
                     writeln!(errors, "hasher: {label}: {error}")?;
                     exit_code = 1;
                 }

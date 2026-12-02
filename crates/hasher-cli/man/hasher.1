@@ -1,0 +1,44 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH hasher 1 "" "hasher 0.4.0"
+.SH NAME
+hasher \- Compute file and stream digests from the command line
+.SH SYNOPSIS
+\fBhasher\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Compute file and stream digests from the command line
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+hasher\-hash(1)
+Print one digest line per input
+.TP
+hasher\-check(1)
+Verify files against a list of digests, or one file against a digest
+.TP
+hasher\-algorithms(1)
+Show supported algorithms, or the details of one
+.TP
+hasher\-benchmark(1)
+Measure in\-memory hashing throughput on this machine
+.SH EXTRA
+Examples:
+  Hash a file (SHA\-256 unless \-a selects another algorithm):
+    hasher hash file.iso
+  Check a file against a published digest:
+    hasher check \-\-expect HEX file.iso
+  Create a checksum list, then verify it:
+    hasher hash *.iso > SHA256SUMS
+    hasher check SHA256SUMS
+  Hash piped data:
+    printf \*(Aqhello\*(Aq | hasher hash
+  Look up an algorithm\*(Aqs names, sizes and parameters:
+    hasher algorithms blake3
+.SH VERSION
+v0.4.0

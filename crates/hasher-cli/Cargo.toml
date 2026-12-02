@@ -22,5 +22,8 @@ simd = ["hasher/simd"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-hasher = { package = "hasher-lib", path = "../hasher", version = "0.3.0", features = ["all"] }
+hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.0", features = ["all"] }
 rayon = "1.12"
+
+[dev-dependencies]
+clap_mangen = "0.3.4"

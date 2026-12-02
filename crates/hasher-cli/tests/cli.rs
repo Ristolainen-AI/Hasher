@@ -649,11 +649,11 @@ fn sha256_skips_failed_files_and_reports_failure() {
 #[test]
 fn sha256_escapes_line_break_and_backslash() {
     let sandbox = Sandbox::new();
-    let path = "line\n\\";
+    let path = "line\n\\\r";
     sandbox.write(path, b"abc");
     assert_success(
         sandbox.cli().arg("hash").arg(path).output().unwrap(),
-        &format!("{ABC}  line\\x0a\\\\\n"),
+        &format!("\\{ABC}  line\\n\\\\\\r\n"),
     );
 }
 
@@ -1275,7 +1275,8 @@ fn sha256_check_verifies_hash_output() {
         .map(|line| line.split_once("  ").unwrap().1.to_owned())
         .collect();
     if cfg!(unix) {
-        assert_eq!(labels[4], "back\\\\slash\\x0anewline");
+        assert_eq!(labels[4], "back\\\\slash\\nnewline");
+        assert!(stdout(&digests).lines().nth(4).unwrap().starts_with('\\'));
     }
     let expected: String = labels
         .iter()
@@ -1299,7 +1300,7 @@ fn sha256_check_reports_modified_missing_and_malformed_lines() {
              {ABC} one-space\n\
              {}  short\n\
              {}  nothex\n\
-             {ABC}  bad\\escape\n\
+             \\{ABC}  bad\\escape\n\
              {ABC}  -\n\
              {}  good\r\n",
             &ABC[..60],
@@ -9995,7 +9996,7 @@ fn base64_hash_keeps_the_order_labels_and_errors_of_hex() {
         stdout(&output),
         format!(
             "{BASE64_SHA256_ABC}  abc\n{BASE64_SHA256_EMPTY}  -\n\
-             {BASE64_SHA256_ABC}  back\\\\slash\n{BASE64_SHA256_EMPTY}  empty\n"
+             \\{BASE64_SHA256_ABC}  back\\\\slash\n{BASE64_SHA256_EMPTY}  empty\n"
         )
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -10612,4 +10613,247 @@ fn xxh3_64_algorithms_shows_the_key() {
         ),
         "{text}"
     );
+}
+
+/// Runs `args` with stdout on a pipe whose reading end is already closed, so
+/// the first write fails with a broken pipe whatever the timing.
+fn run_with_closed_stdout(sandbox: &Sandbox, args: &[&str], input: &[u8]) -> Output {
+    let (reader, writer) = io::pipe().unwrap();
+    drop(reader);
+    let mut child = sandbox
+        .cli()
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(writer)
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    match child.stdin.take().unwrap().write_all(input) {
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => {}
+        result => result.unwrap(),
+    }
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn closed_output_pipe_exits_141_silently() {
+    let sandbox = Sandbox::new();
+    sandbox.write("abc", b"abc");
+    for args in [
+        &["hash", "-"][..],
+        &["hash", "abc", "abc"],
+        &["check", "--expect", ABC, "-"],
+        &["algorithms"],
+        &["algorithms", "sha256"],
+        &["--help"],
+        &["--version"],
+    ] {
+        let output = run_with_closed_stdout(&sandbox, args, b"abc");
+        assert_eq!(output.status.code(), Some(141), "{args:?}");
+        assert!(output.stderr.is_empty(), "{args:?}: {:?}", output.stderr);
+    }
+    let sums = format!("{ABC}  abc\n");
+    let output = run_with_closed_stdout(&sandbox, &["check"], sums.as_bytes());
+    assert_eq!(output.status.code(), Some(141));
+    assert!(output.stderr.is_empty(), "{:?}", output.stderr);
+}
+
+/// Closing the output pipe while `hash` is running, as `head -1` does.
+#[cfg(unix)]
+#[test]
+fn sha256_hash_stops_with_141_when_the_reader_goes_away() {
+    let sandbox = Sandbox::new();
+    let mut child = sandbox
+        .cli()
+        .args(["hash", "-"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let mut stdin = child.stdin.take().unwrap();
+    stdin.write_all(b"abc").unwrap();
+    drop(stdin);
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(141));
+    assert!(output.stderr.is_empty(), "{:?}", output.stderr);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn sha256_hash_reports_a_full_disk() {
+    let sandbox = Sandbox::new();
+    sandbox.write("abc", b"abc");
+    let full = fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .unwrap();
+    let output = sandbox
+        .cli()
+        .args(["hash", "abc"])
+        .stdout(full)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.starts_with("hasher: "), "{stderr}");
+    assert!(stderr.contains("No space left on device"), "{stderr}");
+}
+
+/// The names `hash` escapes, and the escaped labels, on platforms whose file
+/// systems accept them.
+#[cfg(unix)]
+#[test]
+fn sha256_escaped_names_round_trip_through_check() {
+    let sandbox = Sandbox::new();
+    let names = [
+        ("back\\slash", "back\\\\slash"),
+        ("line\nfeed", "line\\nfeed"),
+        ("carriage\rreturn", "carriage\\rreturn"),
+        ("tab\there", "tab\\x09here"),
+        ("esc\x1b[0m", "esc\\x1b[0m"),
+    ];
+    for (name, _) in names {
+        sandbox.write(name, b"abc");
+    }
+    let mut hash = sandbox.cli();
+    hash.arg("hash").args(names.iter().map(|(name, _)| name));
+    let digests = hash.output().unwrap();
+    let expected: String = names
+        .iter()
+        .map(|(_, label)| format!("\\{ABC}  {label}\n"))
+        .collect();
+    assert_success(digests.clone(), &expected);
+    let mut base64 = sandbox.cli();
+    base64
+        .args(["hash", "--base64"])
+        .args(names.iter().map(|(name, _)| name));
+    let base64 = base64.output().unwrap();
+    let expected_base64: String = names
+        .iter()
+        .map(|(_, label)| format!("\\{BASE64_SHA256_ABC}  {label}\n"))
+        .collect();
+    assert_success(base64.clone(), &expected_base64);
+    let verdicts: String = names
+        .iter()
+        .map(|(_, label)| format!("{label}: OK\n"))
+        .collect();
+    for sums in [digests.stdout, base64.stdout] {
+        sandbox.write("SUMS", &sums);
+        assert_success(sandbox.run(&["check", "SUMS"]), &verdicts);
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn sha256_non_utf8_names_round_trip_through_check() {
+    use std::os::unix::ffi::OsStrExt;
+    let sandbox = Sandbox::new();
+    let name = std::ffi::OsStr::from_bytes(b"caf\xe9");
+    fs::write(sandbox.0.join(name), b"abc").unwrap();
+    let digests = sandbox.cli().arg("hash").arg(name).output().unwrap();
+    assert_success(digests.clone(), &format!("\\{ABC}  caf\\xe9\n"));
+    sandbox.write("SUMS", &digests.stdout);
+    assert_success(sandbox.run(&["check", "SUMS"]), "caf\\xe9: OK\n");
+}
+
+#[test]
+fn sha256_plain_names_have_no_escape_marker() {
+    let sandbox = Sandbox::new();
+    sandbox.write("plain.txt", b"abc");
+    sandbox.write(" two  spaces", b"abc");
+    let digests = sandbox.run(&["hash", "plain.txt", " two  spaces"]);
+    assert_success(
+        digests.clone(),
+        &format!("{ABC}  plain.txt\n{ABC}   two  spaces\n"),
+    );
+    sandbox.write("SUMS", &digests.stdout);
+    assert_success(
+        sandbox.run(&["check", "SUMS"]),
+        "plain.txt: OK\n two  spaces: OK\n",
+    );
+}
+
+/// Without the leading backslash a name is taken literally, as GNU does.
+#[cfg(unix)]
+#[test]
+fn sha256_check_takes_unmarked_names_literally() {
+    let sandbox = Sandbox::new();
+    sandbox.write("a\\\\b", b"abc");
+    sandbox.write("SUMS", format!("{ABC}  a\\\\b\n").as_bytes());
+    assert_success(sandbox.run(&["check", "SUMS"]), "a\\\\\\\\b: OK\n");
+    // The same name with the marker is `a\b`, which does not exist.
+    sandbox.write("SUMS", format!("\\{ABC}  a\\\\b\n").as_bytes());
+    let output = sandbox.run(&["check", "SUMS"]);
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.starts_with("hasher: a\\\\b: "), "{stderr}");
+}
+
+#[test]
+fn sha256_check_reads_the_binary_marker() {
+    let sandbox = Sandbox::new();
+    sandbox.write("a.txt", b"abc");
+    sandbox.write("SUMS", format!("{ABC} *a.txt\n").as_bytes());
+    assert_success(sandbox.run(&["check", "SUMS"]), "a.txt: OK\n");
+    sandbox.write("SUMS", format!("{ABC}  *a.txt\n").as_bytes());
+    let output = sandbox.run(&["check", "SUMS"]);
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.starts_with("hasher: *a.txt: "), "{stderr}");
+}
+
+#[test]
+fn sha256_check_reads_tagged_lines() {
+    let sandbox = Sandbox::new();
+    sandbox.write("a.txt", b"abc");
+    sandbox.write("x) = y", b"abc");
+    sandbox.write(
+        "SUMS",
+        format!(
+            "SHA256 (a.txt) = {ABC}\n\
+             SHA256 (a.txt) = {BASE64_SHA256_ABC}\n\
+             sha-256 (x) = y) = {ABC}\r\n"
+        )
+        .as_bytes(),
+    );
+    assert_success(
+        sandbox.run(&["check", "SUMS"]),
+        "a.txt: OK\na.txt: OK\nx) = y: OK\n",
+    );
+    sandbox.write(
+        "SUMS",
+        format!("SHA512/256 (a.txt) = {SHA512_256_ABC}\n").as_bytes(),
+    );
+    assert_success(
+        sandbox.run(&["check", "-a", "sha512-256", "SUMS"]),
+        "a.txt: OK\n",
+    );
+    sandbox.write(
+        "SUMS",
+        format!(
+            "SHA512 (a.txt) = {SHA512_ABC}\n\
+             BLAKE2b (a.txt) = {ABC}\n\
+             SHA256 (a.txt) = {ABC}\n"
+        )
+        .as_bytes(),
+    );
+    let output = sandbox.run(&["check", "SUMS"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(stdout(&output), "a.txt: OK\n");
+    assert_eq!(
+        String::from_utf8(output.stderr).unwrap(),
+        "hasher: SUMS:1: line is for sha512, not sha256; use -a sha512\n\
+         hasher: SUMS:2: malformed line\n"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn sha256_check_reads_escaped_tagged_lines() {
+    let sandbox = Sandbox::new();
+    sandbox.write("a\nb", b"abc");
+    sandbox.write("SUMS", format!("\\SHA256 (a\\nb) = {ABC}\n").as_bytes());
+    assert_success(sandbox.run(&["check", "SUMS"]), "a\\nb: OK\n");
 }

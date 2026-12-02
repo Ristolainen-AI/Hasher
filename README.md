@@ -78,6 +78,7 @@ hasher benchmark                      # measure what --simd and --jobs gain on t
 | 0 | Success |
 | 1 | A file could not be read, or a digest did not match |
 | 2 | Usage error |
+| 141 | The output pipe was closed, as by `head` |
 
 Every command, option, alias and message is described in [docs/reference.md](docs/reference.md), and `hasher --help` and `hasher <command> --help` print the same from the binary.
 

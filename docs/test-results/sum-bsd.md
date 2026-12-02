@@ -5,7 +5,7 @@
 ## Environment
 
 - Date (UTC): 2026-12-02
-- Git revision: `417cb17`
+- Git revision: `fe28fd2`
 - Uncommitted changes: yes (uncommitted or untracked changes outside docs/test-results/)
 - Compiler: `rustc 1.100.0 (0ef1bc386 2026-11-09)`
 - OS and architecture: Darwin 27.2.0, arm64
