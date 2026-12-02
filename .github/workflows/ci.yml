@@ -55,7 +55,7 @@ jobs:
     if: needs.guard.outputs.run == 'true'
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [avrea-ubuntu-latest-2-vcpu, avrea-macos-26-8-vcpu, avrea-windows-2025-2-vcpu]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,13 +68,13 @@ jobs:
       # with it.
       - run: cargo test -p hasher --locked
       - run: cargo test -p hasher --features simd --locked
-      - if: matrix.os == 'ubuntu-latest'
+      - if: runner.os == 'Linux'
         run: |
           cargo test --workspace --all-features --locked
           cargo test -p hasher --no-default-features --locked
           cargo test --release --locked -p hasher --test conformance sha256_reader_crosses_four_gibibytes -- --ignored
       - name: Build and test the library with each algorithm feature alone, without and with simd
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
       # sample of subsets whose `cfg` combinations once failed or are easy
       # to get wrong (shared modules, several algorithms in one `match`).
       - name: Lint the library with a sample of feature subsets, without and with simd
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -114,7 +114,7 @@ jobs:
               echo "::endgroup::"
             done
           done
-      # macos-latest is AArch64, the only runner here where `simd/` compiles
+      # The macOS runner is AArch64, the only runner here where `simd/` compiles
       # the AArch64 back ends: SHA-2 (SHA-256, SHA-224, SHA-1), CRC32
       # (CRC-32, CRC-32C), SHA-512 (SHA-512, SHA-384), PMULL (CRC-64/NVME,
       # CRC-64/XZ) and NEON (BLAKE3, XXH3-64, XXH3-128). The x86-64 back ends,
@@ -125,7 +125,7 @@ jobs:
       # the subset sample with `,simd` lint and test them; these are the only
       # modules with `unsafe`.
       - name: Lint and test the AArch64 back ends
-        if: matrix.os == 'macos-latest'
+        if: runner.os == 'macOS'
         shell: bash
         run: |
           set -euo pipefail
@@ -160,7 +160,7 @@ jobs:
             fi
           done
       - name: Build and test the CLI without simd
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         run: |
           cargo clippy --locked -p hasher-cli --no-default-features --all-targets -- -D warnings
           cargo test --locked -p hasher-cli --no-default-features
