@@ -8,7 +8,13 @@ cargo-dist-version = "0.34.0"
 # CI backends to support
 ci = "github"
 # The installers to generate for each app
-installers = ["shell", "powershell"]
+installers = ["shell", "powershell", "homebrew"]
+# The tap the Homebrew formula is pushed to, with the secret HOMEBREW_TAP_TOKEN
+tap = "Ristolainen-AI/homebrew-tap"
+# `brew install Ristolainen-AI/tap/hasher`: the formula is named after the binary
+formula = "hasher"
+# After the release is created: push the formula to the tap
+publish-jobs = ["homebrew"]
 # Target platforms to build apps for (Rust target-triple syntax)
 targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]
 # Before any build: the whole of ci.yml, and the check that the tag is on main

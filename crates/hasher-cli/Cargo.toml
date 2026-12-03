@@ -6,6 +6,7 @@ license.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 description = "Compute file and stream digests from the command line"
+homepage = "https://github.com/Ristolainen-AI/Hasher"
 readme = "README.md"
 keywords = ["hash", "checksum", "cli", "sha256", "crc32"]
 categories = ["command-line-utilities", "cryptography"]
@@ -22,7 +23,7 @@ simd = ["hasher/simd"]
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.0", features = ["all"] }
+hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.1", features = ["all"] }
 rayon = "1.12"
 
 [dev-dependencies]

@@ -1,12 +1,12 @@
 # Publishing
 
-How Hasher can reach users beyond the GitHub release: crates.io, Homebrew, winget, Scoop, the Linux package formats and the distribution repositories. This is a research document, checked on 2026-12-02. Nothing in it is set up yet except the first row of the table below. Statements that could not be confirmed from a primary source are listed under [Not verified](#not-verified), and each of them should be tested before it is relied on.
+How Hasher can reach users beyond the GitHub release: crates.io, Homebrew, winget, Scoop, the Linux package formats and the distribution repositories. This is a research document, checked on 2026-12-02. Set up so far: the first row of the table below, crates.io (both crates are published), and the Homebrew tap (configured in `dist-workspace.toml`; the first formula is pushed by release 0.4.1). Statements that could not be confirmed from a primary source are listed under [Not verified](#not-verified), and each of them should be tested before it is relied on.
 
 ## Where things stand
 
 A version tag runs `.github/workflows/release.yml`, which dist 0.34.0 generates from `dist-workspace.toml`. It builds six targets and creates a GitHub release with `hasher-cli-<target>.tar.xz` or `.zip`, a `.sha256` beside each archive, and the shell and PowerShell installers. No job publishes anywhere else.
 
-Both crates are at 0.4.0 under the MIT licence. Their manifests have what crates.io requires: `description`, `license` and `repository`, and `hasher-cli` declares its dependency as `hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.0", ... }`, the form crates.io needs (a dependency with only a `path` is refused). `cargo package -p hasher-lib` succeeds today: 75 files, 206 KiB compressed, well under the 10 MB limit, and the packaged crate compiles.
+Both crates are at 0.4.1 under the MIT licence. Their manifests have what crates.io requires: `description`, `license` and `repository`, and `hasher-cli` declares its dependency as `hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.1", ... }`, the form crates.io needs (a dependency with only a `path` is refused). `cargo package -p hasher-lib` succeeds today: 75 files, 206 KiB compressed, well under the 10 MB limit, and the packaged crate compiles.
 
 ## Summary
 
@@ -51,7 +51,7 @@ name = "hasher"             # `use hasher::...` stays as it is
 
 # crates/hasher-cli/Cargo.toml
 [dependencies]
-hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.0", features = ["all"] }
+hasher = { package = "hasher-lib", path = "../hasher", version = "0.4.1", features = ["all"] }
 ```
 
 The CLI's `simd = ["hasher/simd"]` keeps working, because it names the dependency key. Every cargo package selector for the library in `AGENTS.md`, `ci.yml`, the scripts and the guides was changed to `-p hasher-lib`, and the `cargo tree` check in CI was changed to expect `hasher-lib`.
@@ -80,7 +80,7 @@ cargo publish -p hasher-cli --locked
 
 Since Rust 1.90, `cargo publish --workspace` publishes all members in one command; later Cargo releases fixed the cases where it waited wrongly for the registry, so use it with the pinned 1.100.0 toolchain, not an older one.
 
-A publish is permanent: "The version can never be overwritten, and the code cannot be deleted." `cargo yank --version 0.4.0 hasher-cli` only stops new resolutions from selecting a version; existing lock files and direct downloads still get it. So a broken release is fixed by a new patch version, and the version in the tag, in `Cargo.toml` and on crates.io must agree before the publish runs.
+A publish is permanent: "The version can never be overwritten, and the code cannot be deleted." `cargo yank --version 0.4.1 hasher-cli` only stops new resolutions from selecting a version; existing lock files and direct downloads still get it. So a broken release is fixed by a new patch version, and the version in the tag, in `Cargo.toml` and on crates.io must agree before the publish runs.
 
 ### Automating it: Trusted Publishing
 
@@ -174,12 +174,12 @@ The README says the Windows ARM64 binary is cross-compiled and has never been ru
 
 ### winget
 
-The community repository `microsoft/winget-pkgs` takes a pull request with three YAML files in `manifests/r/RistolainenAI/Hasher/0.4.0/`. The current manifest schema is 1.12.0. A zip that contains a bare executable is a supported shape: installer type `zip` with a nested `portable` installer. `ajeetdsouza.zoxide` and `sharkdp.fd` ship this way from the same kind of Rust release archive.
+The community repository `microsoft/winget-pkgs` takes a pull request with three YAML files in `manifests/r/RistolainenAI/Hasher/0.4.1/`. The current manifest schema is 1.12.0. A zip that contains a bare executable is a supported shape: installer type `zip` with a nested `portable` installer. `ajeetdsouza.zoxide` and `sharkdp.fd` ship this way from the same kind of Rust release archive.
 
 ```yaml
 # RistolainenAI.Hasher.installer.yaml
 PackageIdentifier: RistolainenAI.Hasher
-PackageVersion: 0.4.0
+PackageVersion: 0.4.1
 InstallerType: zip
 NestedInstallerType: portable
 NestedInstallerFiles:
@@ -187,7 +187,7 @@ NestedInstallerFiles:
     PortableCommandAlias: hasher
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Ristolainen-AI/Hasher/releases/download/v0.4.0/hasher-cli-x86_64-pc-windows-msvc.zip
+    InstallerUrl: https://github.com/Ristolainen-AI/Hasher/releases/download/v0.4.1/hasher-cli-x86_64-pc-windows-msvc.zip
     InstallerSha256: <SHA-256 of the zip, upper-case hex>
 ManifestType: installer
 ManifestVersion: 1.12.0
@@ -196,7 +196,7 @@ ManifestVersion: 1.12.0
 ```yaml
 # RistolainenAI.Hasher.locale.en-US.yaml
 PackageIdentifier: RistolainenAI.Hasher
-PackageVersion: 0.4.0
+PackageVersion: 0.4.1
 PackageLocale: en-US
 Publisher: Ristolainen AI
 PackageName: Hasher
@@ -209,7 +209,7 @@ ManifestVersion: 1.12.0
 ```yaml
 # RistolainenAI.Hasher.yaml
 PackageIdentifier: RistolainenAI.Hasher
-PackageVersion: 0.4.0
+PackageVersion: 0.4.1
 DefaultLocale: en-US
 ManifestType: version
 ManifestVersion: 1.12.0
@@ -229,13 +229,13 @@ A bucket is a Git repository of JSON manifests. `hasher` in the Extras bucket is
 
 ```json
 {
-    "version": "0.4.0",
+    "version": "0.4.1",
     "description": "Compute file and stream digests from the command line",
     "homepage": "https://github.com/Ristolainen-AI/Hasher",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Ristolainen-AI/Hasher/releases/download/v0.4.0/hasher-cli-x86_64-pc-windows-msvc.zip",
+            "url": "https://github.com/Ristolainen-AI/Hasher/releases/download/v0.4.1/hasher-cli-x86_64-pc-windows-msvc.zip",
             "hash": "<sha256>"
         }
     },
@@ -289,9 +289,9 @@ assets = [
 ```
 
 ```sh
-cargo deb -p hasher-cli -- --all-features    # target/debian/hasher_0.4.0-1_amd64.deb
+cargo deb -p hasher-cli -- --all-features    # target/debian/hasher_0.4.1-1_amd64.deb
 cargo build --release --locked --all-features -p hasher-cli
-cargo generate-rpm -p crates/hasher-cli      # target/generate-rpm/hasher-0.4.0-1.x86_64.rpm
+cargo generate-rpm -p crates/hasher-cli      # target/generate-rpm/hasher-0.4.1-1.x86_64.rpm
 ```
 
 Check the exact flags and asset paths against each tool's README when wiring this up; the tables above follow the documented keys but have not been run here. Three points decide how good the packages are:
@@ -300,7 +300,7 @@ Check the exact flags and asset paths against each tool's README when wiring thi
 - **Both architectures.** Avrea has x86-64 and ARM64 Linux runners, so each package can be built natively; no cross toolchain is needed.
 - **Where it runs.** A custom dist job (`post-announce-jobs = ["./linux-packages"]`, the same `workflow_call` shape as above) can build the packages and attach them with `gh release upload`, with a `.sha256` beside each, as the archives have.
 
-Users then run `sudo apt install ./hasher_0.4.0-1_amd64.deb` or `sudo dnf install ./hasher-0.4.0-1.x86_64.rpm`. There are no automatic updates this way.
+Users then run `sudo apt install ./hasher_0.4.1-1_amd64.deb` or `sudo dnf install ./hasher-0.4.1-1.x86_64.rpm`. There are no automatic updates this way.
 
 nFPM builds deb, rpm, apk and Arch packages from one YAML file and is the alternative if Alpine or Arch binary packages are wanted from the same job. Distribution users expect man pages and shell completions. The man pages exist: `crates/hasher-cli/man/` holds `hasher.1` and one page per subcommand, generated from the clap definitions with `clap_mangen`, a dev-dependency only, so the binary still depends on `hasher`, `clap` and `rayon` alone; they are committed and in the crates.io package, so packagers copy them without running anything (the asset lines above). Shell completions do not exist yet; `clap_complete` would generate them, as a decision of its own. Whether the release archives should carry the man pages is open: `dist-workspace.toml` does not include them today.
 
@@ -314,7 +314,7 @@ Anyone with an AUR account and an SSH key can publish a package by pushing a `PK
 
 ```bash
 pkgname=hasher-bin
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc='Compute file and stream digests from the command line'
 url='https://github.com/Ristolainen-AI/Hasher'
@@ -350,7 +350,7 @@ Either a pull request to `NixOS/nixpkgs` adding `pkgs/by-name/ha/hasher/package.
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "hasher";
-  version = "0.4.0";
+  version = "0.4.1";
 
   src = fetchFromGitHub {
     owner = "Ristolainen-AI";
@@ -414,7 +414,7 @@ No channel above requires a signature: Homebrew does not ask for one, and Micros
 The order is decided: crates.io for the library and the CLI, then Homebrew for the CLI, then Linux distribution packages for both. Everything else comes after those three.
 
 1. **crates.io, `hasher-lib` and `hasher-cli`.** The package name, the manifest fields and the licence files are done. What remains: publish both crates by hand once (the library first), configure a trusted publisher for each on crates.io, and add the `publish-crates` job. The Linux library packages in step 3 are generated from the published crate, so they depend on this step.
-2. **Homebrew, the CLI.** Create `Ristolainen-AI/homebrew-tap`, add the three dist settings and the token, run `dist generate`. A library has no place in Homebrew: Rust libraries are compiled into their users, and Homebrew ships none.
+2. **Homebrew, the CLI.** Done except for the token: `Ristolainen-AI/homebrew-tap` exists and the dist settings are in place. The secret `HOMEBREW_TAP_TOKEN` is set, and release 0.4.1 is the first to push the formula. A library has no place in Homebrew: Rust libraries are compiled into their users, and Homebrew ships none.
 3. **Linux distribution packages, the library and the CLI.**
    1. The CLI as `.deb` and `.rpm` on the GitHub release, after deciding between glibc and static musl.
    2. The library as `librust-hasher-lib-dev` and `rust-hasher-lib-devel`, as described under [Library packages](#library-packages).
